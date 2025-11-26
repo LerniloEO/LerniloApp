@@ -302,7 +302,7 @@ class PasswordInput extends StatelessWidget {
       textInputAction: _submit != null
           ? TextInputAction.done
           : TextInputAction.next,
-      onFieldSubmitted: _submit != null ? (_) => _submit!() : null,
+      onFieldSubmitted: _submit != null ? (_) => _submit() : null,
     );
   }
 }
