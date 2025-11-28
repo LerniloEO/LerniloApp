@@ -54,3 +54,9 @@ settings-appearance-theme-mode-light = Light
 settings-appearance-theme-mode-dark = Dark
 settings-appearance-theme-mode-system = System
 settings-appearance-theme-mode-select-label = Select Theme Mode
+
+settings-language = Language
+settings-language-select-label = Select Language
+settings-language-en = English
+settings-language-de = German
+

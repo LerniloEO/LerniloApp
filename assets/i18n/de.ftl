@@ -47,3 +47,9 @@ settings-appearance-theme-mode-light = Hell
 settings-appearance-theme-mode-dark = Dunkel
 settings-appearance-theme-mode-system = System
 settings-appearance-theme-mode-select-label = Wähle den Thema-Modus
+
+settings-language = Sprache
+settings-language-select-label = Sprache auswählen
+settings-language-en = Englisch
+settings-language-de = Deutsch
+

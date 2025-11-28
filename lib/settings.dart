@@ -33,6 +33,23 @@ class Settings extends StatelessWidget {
                   ),
                 ],
               ),
+              SettingsSection(
+                title: TText('settings-language'),
+                tiles: [
+                  SettingsTile.navigation(
+                    leading: const Icon(Icons.language),
+                    title: TText("settings-language"),
+                    value: Text(
+                      _getLanguageName(
+                        context.watch<TranslationProvider>().currentLocale,
+                      ),
+                    ),
+                    onPressed: (context) {
+                      _showLanguageDialog(context);
+                    },
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -43,6 +60,17 @@ class Settings extends StatelessWidget {
   String _getThemeModeName(ThemeMode mode) {
     final asString = themeModeToString(mode);
     return asString[0].toUpperCase() + asString.substring(1);
+  }
+
+  String _getLanguageName(String locale) { // TODO: integrate into locates.txt
+    switch (locale) {
+      case 'en':
+        return 'English';
+      case 'de':
+        return 'Deutsch';
+      default:
+        return locale;
+    }
   }
 
   void _showThemeModeDialog(BuildContext context) {
@@ -62,6 +90,7 @@ class Settings extends StatelessWidget {
                   : null,
               onTap: () {
                 themeProvider.setThemeMode(ThemeMode.light);
+                Navigator.of(context).pop();
               },
             ),
             ListTile(
@@ -71,6 +100,7 @@ class Settings extends StatelessWidget {
                   : null,
               onTap: () {
                 themeProvider.setThemeMode(ThemeMode.dark);
+                Navigator.of(context).pop();
               },
             ),
             ListTile(
@@ -80,6 +110,7 @@ class Settings extends StatelessWidget {
                   : null,
               onTap: () {
                 themeProvider.setThemeMode(ThemeMode.system);
+                Navigator.of(context).pop();
               },
             ),
           ],
@@ -87,5 +118,30 @@ class Settings extends StatelessWidget {
       ),
     );
   }
+
+  void _showLanguageDialog(BuildContext context) {
+    final translationProvider = context.read<TranslationProvider>();
+    final current = translationProvider.currentLocale;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: TText("settings-language-select-label"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: translationProvider.availableLocales.map((locale) {
+            return ListTile(
+              title: TText("settings-language-$locale"),
+              trailing: current == locale
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () {
+                translationProvider.switchLocale(locale);
+                Navigator.of(context).pop();
+              },
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
 }
-// TODO: add language settings
