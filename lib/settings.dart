@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:vokabeltrainerapp/translation_provider.dart';
 
 import 'theme_provider.dart';
 
@@ -10,17 +11,17 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: TText("nav-settings")),
       body: SafeArea(
         child: Center(
           child: SettingsList(
             sections: [
               SettingsSection(
-                title: const Text('Appearance'),
+                title: TText('settings-appearance'),
                 tiles: [
                   SettingsTile.navigation(
                     leading: const Icon(Icons.brightness_6),
-                    title: const Text('Theme Mode'),
+                    title: TText("settings-appearance-theme-mode"),
                     value: Text(
                       _getThemeModeName(
                         context.watch<ThemeProvider>().themeMode,
@@ -50,12 +51,12 @@ class Settings extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Theme Mode'),
+        title: TText("settings-appearance-theme-mode-select-label"),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('Light'),
+              title: TText("settings-appearance-theme-mode-light"),
               trailing: current == ThemeMode.light
                   ? const Icon(Icons.check)
                   : null,
@@ -64,7 +65,7 @@ class Settings extends StatelessWidget {
               },
             ),
             ListTile(
-              title: const Text('Dark'),
+              title: TText("settings-appearance-theme-mode-dark"),
               trailing: current == ThemeMode.dark
                   ? const Icon(Icons.check)
                   : null,
@@ -73,7 +74,7 @@ class Settings extends StatelessWidget {
               },
             ),
             ListTile(
-              title: const Text('System'),
+              title: TText("settings-appearance-theme-mode-system"),
               trailing: current == ThemeMode.system
                   ? const Icon(Icons.check)
                   : null,
@@ -87,3 +88,4 @@ class Settings extends StatelessWidget {
     );
   }
 }
+// TODO: add language settings

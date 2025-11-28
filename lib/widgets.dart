@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vokabeltrainerapp/providers.dart';
 import 'package:vokabeltrainerapp/settings.dart';
+import 'package:vokabeltrainerapp/translation_provider.dart';
 import 'package:vokabeltrainerapp/utils.dart';
 
 class PageSelector extends StatefulWidget {
@@ -20,8 +21,16 @@ class _PageSelectorState extends State<PageSelector> {
         return HomePage();
       },
     ),
-    const NotImplementedPage(label: 'Search'),
-    const NotImplementedPage(label: 'Favorites'),
+    NotImplementedPage(
+      label: context.watch<TranslationProvider>().t(
+        'nav-search-not-implemented',
+      ),
+    ),
+    NotImplementedPage(
+      label: context.watch<TranslationProvider>().t(
+        'nav-favorites-not-implemented',
+      ),
+    ),
     const Settings(),
   ];
 
@@ -36,11 +45,23 @@ class _PageSelectorState extends State<PageSelector> {
             _selectedIndex = index;
           });
         },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
-          NavigationDestination(icon: Icon(Icons.favorite), label: 'Favorites'),
-          NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
+        destinations: [
+          NavigationDestination(
+            icon: Icon(Icons.home),
+            label: context.watch<TranslationProvider>().t('nav-home'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.search),
+            label: context.watch<TranslationProvider>().t('nav-search'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite),
+            label: context.watch<TranslationProvider>().t('nav-favorites'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings),
+            label: context.watch<TranslationProvider>().t('nav-settings'),
+          ),
         ],
       ),
     );
@@ -75,10 +96,17 @@ class HomePage extends StatelessWidget {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text("Name: ${user.name}", style: style),
-                                Text("Email: ${user.email}", style: style),
-                                Text("IsSuperuser: ${user.isSuperuser}"),
-                                Text("ID: ${user.id}", style: style),
+                                TText(
+                                  "home-user-info",
+                                  args: {
+                                    "name": user.name,
+                                    "email": user.email,
+                                    "isSuperuser": user.isSuperuser
+                                        ? "true"
+                                        : "false",
+                                    "id": user.id,
+                                  },
+                                ),
                               ],
                             ),
                           ),
@@ -86,7 +114,7 @@ class HomePage extends StatelessWidget {
                       },
                     );
                   },
-                  child: Text("See user data"),
+                  child: TText("home-user-info-button"),
                 ),
               ),
               Padding(
@@ -95,7 +123,7 @@ class HomePage extends StatelessWidget {
                   onPressed: () async {
                     await context.read<APIProvider>().logout();
                   },
-                  child: Text("Logout"),
+                  child: TText("home-logout-button"),
                 ),
               ),
             ],

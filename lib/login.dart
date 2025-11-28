@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vokabeltrainerapp/navigation_service.dart';
 import 'package:vokabeltrainerapp/providers.dart';
+import 'package:vokabeltrainerapp/translation_provider.dart';
 import 'package:vokabeltrainerapp/utils.dart';
 
 class LoginWidget extends StatefulWidget {
@@ -50,8 +51,8 @@ class _LoginWidgetState extends State<LoginWidget> {
               color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(height: 16),
-            Text(
-              "Please log in to continue",
+            TText(
+              "login-title",
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
@@ -77,7 +78,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                           onPressed: () async {
                             _submit();
                           },
-                          child: Text("Login"),
+                          child: TText("login-submit-button"),
                         ),
                       ),
                       const SizedBox(height: 32),
@@ -86,9 +87,13 @@ class _LoginWidgetState extends State<LoginWidget> {
                         children: [
                           TextButton(
                             onPressed: () {
-                              showNotImplementedDialog("Passwort resetting");
+                              showNotImplementedDialog(
+                                child: TText(
+                                  "auth-password-reset-not-implemented",
+                                ),
+                              );
                             },
-                            child: Text("Forgot password"),
+                            child: TText("login-forgot-password"),
                           ),
                           const SizedBox(width: 16),
                           TextButton(
@@ -99,7 +104,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                                 ),
                               );
                             },
-                            child: Text("Create account"),
+                            child: TText("login-create-account"),
                           ),
                         ],
                       ),
@@ -148,12 +153,12 @@ class _SignupWidgetState extends State<SignupWidget> {
         showDialog(
           context: appNavigatorKey.currentContext!,
           builder: (context) => AlertDialog(
-            title: Text("Signup failed"),
-            content: Text("The email address is already registered."),
+            title: TText("signup-failed"),
+            content: TText("signup-email-already-in-use"),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text("OK"),
+                child: TText("signup-failed-dismiss"),
               ),
             ],
           ),
@@ -191,11 +196,11 @@ class _SignupWidgetState extends State<SignupWidget> {
               Icon(
                 Icons.how_to_reg,
                 size: 64,
-                color: Theme.of(context).primaryColor,
+                color: Theme.of(context).primaryColor, // FIXME: not shown!
               ),
               const SizedBox(height: 24),
-              Text(
-                "Please signup to continue",
+              TText(
+                "signup-title",
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 24),
@@ -210,9 +215,18 @@ class _SignupWidgetState extends State<SignupWidget> {
                       children: [
                         EmailInput(controller: _emailController),
                         PasswordInput(controller: _passwordController),
-                        PasswordInput(controller: _passwordConfirmController),
+                        PasswordInput(
+                          controller: _passwordConfirmController,
+                          hintText: context.watch<TranslationProvider>().t(
+                            "auth-password-confirm-label",
+                          ),
+                        ),
                         TextFormField(
-                          decoration: InputDecoration(labelText: "Name"),
+                          decoration: InputDecoration(
+                            labelText: context.watch<TranslationProvider>().t(
+                              "auth-username-label",
+                            ),
+                          ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return "Please enter your name.";
@@ -233,7 +247,7 @@ class _SignupWidgetState extends State<SignupWidget> {
                             onPressed: () async {
                               _submit();
                             },
-                            child: Text("Signup"),
+                            child: TText("signup-submit-button"),
                           ),
                         ),
                       ],
@@ -258,7 +272,9 @@ class EmailInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      decoration: const InputDecoration(labelText: "Email"),
+      decoration: InputDecoration(
+        labelText: context.watch<TranslationProvider>().t("auth-email-label"),
+      ),
       validator: (value) => EmailValidator.validate(value ?? "")
           ? null
           : "Please enter a valid email address!",
@@ -274,6 +290,7 @@ class PasswordInput extends StatelessWidget {
   const PasswordInput({
     super.key,
     required TextEditingController controller,
+    this.hintText,
     String? Function(String?)? validator,
     void Function()? onSubmit,
   }) : _controller = controller,
@@ -281,6 +298,7 @@ class PasswordInput extends StatelessWidget {
 
   final TextEditingController _controller;
   final void Function()? _submit;
+  final String? hintText;
 
   String? _validatePassword(String? value) {
     if (value == null || value.length < 8) {
@@ -294,9 +312,17 @@ class PasswordInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final decoration = (hintText == null)
+        ? InputDecoration(
+            labelText: context.watch<TranslationProvider>().t(
+              "auth-password-label",
+            ),
+          )
+        : InputDecoration(labelText: hintText);
+
     return TextFormField(
       obscureText: true,
-      decoration: const InputDecoration(labelText: "Password"),
+      decoration: decoration,
       validator: _validatePassword,
       controller: _controller,
       textInputAction: _submit != null

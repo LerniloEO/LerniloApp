@@ -1,0 +1,116 @@
+import 'package:fluent/fluent.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+class TranslationProvider extends ChangeNotifier {
+  bool _initialized = false;
+  List<String> availableLocales = [];
+  final Map<String, FluentBundle> _bundles = {};
+
+  String currentLocale = 'en';
+
+  Future<void> initialize() async {
+    availableLocales = (await rootBundle.loadString(
+      "assets/i18n/locales.txt",
+    )).split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+
+    for (var locale in availableLocales) {
+      final ftlString = await rootBundle.loadString("assets/i18n/$locale.ftl");
+      final bundle = FluentBundle(locale);
+      bundle.addMessages(ftlString);
+      _bundles[locale] = bundle;
+    }
+    _initialized = true;
+  }
+
+  String translate(String messageId, [Map<String, Object>? args]) {
+    if (!_initialized) {
+      throw Exception('Translator not initialized');
+    }
+    final bundle = _bundles[currentLocale];
+    if (bundle == null) {
+      throw Exception('No bundle for locale $currentLocale');
+    }
+
+    final result = bundle.format(messageId, args: args ?? {});
+    if (result == null) {
+      print(_bundles[currentLocale]?.messages);
+    }
+    return result ?? '[$messageId]';
+  }
+
+  String t(String messageId, [Map<String, Object>? args]) {
+    return translate(messageId, args);
+  }
+
+  void switchLocale(String locale) {
+    if (!_bundles.containsKey(locale)) {
+      throw Exception('Locale $locale not available');
+    }
+    currentLocale = locale;
+    notifyListeners();
+  }
+}
+
+class TText extends StatelessWidget {
+  final String messageId;
+  final Map<String, Object>? args;
+
+  final TextStyle? style;
+  final StrutStyle? strutStyle;
+  final TextAlign? textAlign;
+  final TextDirection? textDirection;
+  final Locale? locale;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final TextScaler? textScaler;
+  final int? maxLines;
+  final String? semanticsLabel;
+  final String? semanticsIdentifier;
+  final TextWidthBasis? textWidthBasis;
+  final TextHeightBehavior? textHeightBehavior;
+  final Color? selectionColor;
+
+  const TText(
+    this.messageId, {
+    this.args,
+    super.key,
+    this.style,
+    this.strutStyle,
+    this.textAlign,
+    this.textDirection,
+    this.locale,
+    this.softWrap,
+    this.overflow,
+    this.textScaler,
+    this.maxLines,
+    this.semanticsLabel,
+    this.semanticsIdentifier,
+    this.textWidthBasis,
+    this.textHeightBehavior,
+    this.selectionColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final translator = Provider.of<TranslationProvider>(context);
+    final translatedText = translator.translate(messageId, args);
+    return Text(
+      translatedText,
+      style: style,
+      strutStyle: strutStyle,
+      textAlign: textAlign,
+      textDirection: textDirection,
+      locale: locale,
+      softWrap: softWrap,
+      overflow: overflow,
+      textScaler: textScaler,
+      maxLines: maxLines,
+      semanticsLabel: semanticsLabel,
+      textWidthBasis: textWidthBasis,
+      textHeightBehavior: textHeightBehavior,
+      selectionColor: selectionColor,
+    );
+  }
+}
