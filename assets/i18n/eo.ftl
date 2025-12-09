@@ -31,7 +31,6 @@ auth-username-label = Uzantnomo
 auth-password-reset-not-implemented = Restarigo de pasvorto ankoraŭ ne estas efektivigita.
 
 auth-validation-invalid-email = Bonvolu enmeti validan retpoŝtadreson!
-# TODO: translate!!!
 auth-validation-password-too-short = La pasvorto devas esti almenaŭ {$minChars} {$minChars ->
         [one] signo
        *[other] signoj
