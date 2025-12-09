@@ -23,17 +23,11 @@ class TranslationProvider extends ChangeNotifier {
         .where((e) => e.isNotEmpty);
 
     for (var line in lines) {
-      if (line.contains(':')) {
-        final parts = line.split(':');
-        final locale = parts[0].trim();
-        final name = parts[1].trim();
-        availableLocales.add(locale);
-        _localeNames[locale] = name;
-      } else {
-        // Fallback for old format
-        availableLocales.add(line);
-        _localeNames[line] = line;
-      }
+      final parts = line.split(':');
+      final locale = parts[0].trim();
+      final name = parts[1].trim();
+      availableLocales.add(locale);
+      _localeNames[locale] = name;
     }
 
     for (var locale in availableLocales) {
