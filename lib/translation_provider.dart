@@ -2,6 +2,7 @@ import 'package:fluent/fluent.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TranslationProvider extends ChangeNotifier {
   bool _initialized = false;
@@ -16,7 +17,8 @@ class TranslationProvider extends ChangeNotifier {
       "assets/i18n/locales.txt",
     );
 
-    final lines = localesContent.split('\n')
+    final lines = localesContent
+        .split('\n')
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty);
 
@@ -40,6 +42,8 @@ class TranslationProvider extends ChangeNotifier {
       bundle.addMessages(ftlString);
       _bundles[locale] = bundle;
     }
+
+    _loadCurrentLocale();
     _initialized = true;
   }
 
@@ -71,8 +75,23 @@ class TranslationProvider extends ChangeNotifier {
     if (!_bundles.containsKey(locale)) {
       throw Exception('Locale $locale not available');
     }
+    _saveCurrentLocale(locale);
     currentLocale = locale;
     notifyListeners();
+  }
+
+  Future<void> _saveCurrentLocale(String locale) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_locale', locale);
+  }
+
+  Future<void> _loadCurrentLocale() async {
+    final prefs = await SharedPreferences.getInstance();
+    final locale = prefs.getString('app_locale');
+    if (locale != null && _bundles.containsKey(locale)) {
+      currentLocale = locale;
+      notifyListeners();
+    }
   }
 }
 
