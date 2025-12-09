@@ -60,3 +60,9 @@ settings-language-select-label = Select Language
 settings-language-en = English
 settings-language-de = German
 
+settings-theme = {$themeMode ->
+        [dark] Dark
+        [light] Light
+        [system] System
+        *[other] Unknown Theme
+    }

@@ -53,3 +53,9 @@ settings-language-select-label = Sprache auswählen
 settings-language-en = Englisch
 settings-language-de = Deutsch
 
+settings-theme = {$themeMode ->
+        [dark] Dunkel
+        [light] Hell
+        [system] System
+        *[other] Unbekanntes Thema
+    }

@@ -13,7 +13,6 @@ Future<void> main() async {
 
   final translationProvider = TranslationProvider();
   await translationProvider.initialize();
-  translationProvider.switchLocale("de");
 
   runApp(
     MultiProvider(
