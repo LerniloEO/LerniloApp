@@ -42,78 +42,80 @@ class _LoginWidgetState extends State<LoginWidget> {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.lock,
-              size: 64,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            TText(
-              "login-title",
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: 350,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      EmailInput(controller: _emailController),
-                      PasswordInput(
-                        controller: _passwordController,
-                        onSubmit: _submit,
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: 250,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            _submit();
-                          },
-                          child: TText("login-submit-button"),
+        child: AutofillGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.lock,
+                size: 64,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              TText(
+                "login-title",
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: 350,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        EmailInput(controller: _emailController),
+                        PasswordInput(
+                          controller: _passwordController,
+                          onSubmit: _submit,
                         ),
-                      ),
-                      const SizedBox(height: 32),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              showNotImplementedDialog(
-                                child: TText(
-                                  "auth-password-reset-not-implemented",
-                                ),
-                              );
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: 250,
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              _submit();
                             },
-                            child: TText("login-forgot-password"),
+                            child: TText("login-submit-button"),
                           ),
-                          const SizedBox(width: 16),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => SignupWidget(),
-                                ),
-                              );
-                            },
-                            child: TText("login-create-account"),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        const SizedBox(height: 32),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                showNotImplementedDialog(
+                                  child: TText(
+                                    "auth-password-reset-not-implemented",
+                                  ),
+                                );
+                              },
+                              child: TText("login-forgot-password"),
+                            ),
+                            const SizedBox(width: 16),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => SignupWidget(),
+                                  ),
+                                );
+                              },
+                              child: TText("login-create-account"),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -213,8 +215,14 @@ class _SignupWidgetState extends State<SignupWidget> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        EmailInput(controller: _emailController),
-                        PasswordInput(controller: _passwordController),
+                        EmailInput(
+                          controller: _emailController,
+                          isNewUser: true,
+                        ),
+                        PasswordInput(
+                          controller: _passwordController,
+                          isNewPassword: true,
+                        ),
                         PasswordInput(
                           controller: _passwordConfirmController,
                           hintText: context.watch<TranslationProvider>().t(
@@ -228,6 +236,7 @@ class _SignupWidgetState extends State<SignupWidget> {
                             }
                             return null;
                           },
+                          noAutofillHints: true,
                         ),
                         TextFormField(
                           decoration: InputDecoration(
@@ -278,10 +287,14 @@ class _SignupWidgetState extends State<SignupWidget> {
 }
 
 class EmailInput extends StatelessWidget {
-  const EmailInput({super.key, required TextEditingController controller})
-    : _controller = controller;
+  const EmailInput({
+    super.key,
+    required TextEditingController controller,
+    this.isNewUser = false,
+  }) : _controller = controller;
 
   final TextEditingController _controller;
+  final bool isNewUser;
 
   @override
   Widget build(BuildContext context) {
@@ -299,6 +312,11 @@ class EmailInput extends StatelessWidget {
       controller: _controller,
       textInputAction: TextInputAction.next,
       autovalidateMode: AutovalidateMode.onUserInteraction,
+      keyboardType: TextInputType.emailAddress,
+      autofillHints: [
+        isNewUser ? AutofillHints.newUsername : AutofillHints.username,
+        AutofillHints.email,
+      ],
     );
   }
 }
@@ -308,6 +326,8 @@ class PasswordInput extends StatelessWidget {
     super.key,
     required TextEditingController controller,
     this.hintText,
+    this.isNewPassword = false,
+    this.noAutofillHints = false,
     String? Function(String?)? validator,
     void Function()? onSubmit,
   }) : _controller = controller,
@@ -315,6 +335,8 @@ class PasswordInput extends StatelessWidget {
        additionalValidator = validator;
 
   final TextEditingController _controller;
+  final bool isNewPassword;
+  final bool noAutofillHints;
   final void Function()? _submit;
   final String? hintText;
   final Function(String?)? additionalValidator;
@@ -355,6 +377,13 @@ class PasswordInput extends StatelessWidget {
           : TextInputAction.next,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       onFieldSubmitted: _submit != null ? (_) => _submit() : null,
+      autofillHints: noAutofillHints
+          ? null
+          : [
+              isNewPassword
+                  ? AutofillHints.newPassword
+                  : AutofillHints.password,
+            ],
     );
   }
 }
