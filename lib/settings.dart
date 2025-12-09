@@ -44,9 +44,11 @@ class Settings extends StatelessWidget {
                   SettingsTile.navigation(
                     leading: const Icon(Icons.language),
                     title: TText("settings-language"),
-                    value: Text(
-                      _getLanguageName(
-                        context.watch<TranslationProvider>().currentLocale,
+                    value: Consumer<TranslationProvider>(
+                      builder: (_, translationProvider, __) => Text(
+                        translationProvider.getLocaleName(
+                          translationProvider.currentLocale,
+                        ),
                       ),
                     ),
                     onPressed: (context) {
@@ -62,17 +64,6 @@ class Settings extends StatelessWidget {
     );
   }
 
-  String _getLanguageName(String locale) {
-    // TODO: integrate into locates.txt
-    switch (locale) {
-      case 'en':
-        return 'English';
-      case 'de':
-        return 'Deutsch';
-      default:
-        return locale;
-    }
-  }
 
   void _showThemeModeDialog(BuildContext context) {
     final themeProvider = context.read<ThemeProvider>();
@@ -131,7 +122,7 @@ class Settings extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: translationProvider.availableLocales.map((locale) {
             return ListTile(
-              title: TText("settings-language-$locale"),
+              title: Text(translationProvider.getLocaleName(locale)),
               trailing: current == locale ? const Icon(Icons.check) : null,
               onTap: () {
                 translationProvider.switchLocale(locale);

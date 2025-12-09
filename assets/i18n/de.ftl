@@ -50,8 +50,6 @@ settings-appearance-theme-mode-select-label = Wähle den Thema-Modus
 
 settings-language = Sprache
 settings-language-select-label = Sprache auswählen
-settings-language-en = Englisch
-settings-language-de = Deutsch
 
 settings-theme = {$themeMode ->
         [dark] Dunkel

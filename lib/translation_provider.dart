@@ -7,13 +7,32 @@ class TranslationProvider extends ChangeNotifier {
   bool _initialized = false;
   List<String> availableLocales = [];
   final Map<String, FluentBundle> _bundles = {};
+  final Map<String, String> _localeNames = {};
 
   String currentLocale = 'en';
 
   Future<void> initialize() async {
-    availableLocales = (await rootBundle.loadString(
+    final localesContent = await rootBundle.loadString(
       "assets/i18n/locales.txt",
-    )).split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    );
+
+    final lines = localesContent.split('\n')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty);
+
+    for (var line in lines) {
+      if (line.contains(':')) {
+        final parts = line.split(':');
+        final locale = parts[0].trim();
+        final name = parts[1].trim();
+        availableLocales.add(locale);
+        _localeNames[locale] = name;
+      } else {
+        // Fallback for old format
+        availableLocales.add(line);
+        _localeNames[line] = line;
+      }
+    }
 
     for (var locale in availableLocales) {
       final ftlString = await rootBundle.loadString("assets/i18n/$locale.ftl");
@@ -22,6 +41,10 @@ class TranslationProvider extends ChangeNotifier {
       _bundles[locale] = bundle;
     }
     _initialized = true;
+  }
+
+  String getLocaleName(String locale) {
+    return _localeNames[locale] ?? locale;
   }
 
   String translate(String messageId, [Map<String, Object>? args]) {

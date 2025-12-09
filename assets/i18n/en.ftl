@@ -57,8 +57,6 @@ settings-appearance-theme-mode-select-label = Select Theme Mode
 
 settings-language = Language
 settings-language-select-label = Select Language
-settings-language-en = English
-settings-language-de = German
 
 settings-theme = {$themeMode ->
         [dark] Dark
