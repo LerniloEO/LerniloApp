@@ -15,7 +15,6 @@ user-logout = Logout
 user-see-data = See user data
 
 # Login and Signup Screen
-# TODO: add validation messages?
 login-title = Please log in to continue
 login-submit-button = Log In
 login-forgot-password = Forgot password
@@ -32,6 +31,22 @@ auth-password-label = Password
 auth-password-confirm-label = Confirm Password
 auth-username-label = Username
 auth-password-reset-not-implemented = Password reset is not implemented yet.
+
+auth-validation-invalid-email = Please enter a valid email address!
+auth-validation-password-too-short = Password must be at least {$minChars} {$minChars ->
+        [one] character
+       *[other] characters
+    } long!
+auth-validation-password-too-long = Password must be at most {$maxChars} {$maxChars ->
+        [one] character
+       *[other] characters
+    } long!
+auth-validation-passwords-no-match = Passwords do not match!
+auth-validation-username-required = Please enter your username!
+auth-validation-username-too-long = Username must be at most {$maxChars} {$maxChars ->
+        [one] character
+       *[other] characters
+    } long!
 
 
 # Misc

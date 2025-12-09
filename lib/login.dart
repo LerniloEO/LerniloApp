@@ -196,7 +196,7 @@ class _SignupWidgetState extends State<SignupWidget> {
               Icon(
                 Icons.how_to_reg,
                 size: 64,
-                color: Theme.of(context).primaryColor, // FIXME: not shown!
+                color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(height: 24),
               TText(
@@ -220,6 +220,14 @@ class _SignupWidgetState extends State<SignupWidget> {
                           hintText: context.watch<TranslationProvider>().t(
                             "auth-password-confirm-label",
                           ),
+                          validator: (value) {
+                            if (value != _passwordController.text) {
+                              return context.read<TranslationProvider>().t(
+                                "auth-validation-passwords-no-match",
+                              );
+                            }
+                            return null;
+                          },
                         ),
                         TextFormField(
                           decoration: InputDecoration(
@@ -229,13 +237,19 @@ class _SignupWidgetState extends State<SignupWidget> {
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return "Please enter your name.";
+                              return context.read<TranslationProvider>().t(
+                                "auth-validation-username-required",
+                              );
                             }
                             if (value.length > 255) {
-                              return "Name cannot be longer than 255 characters.";
+                              return context.read<TranslationProvider>().t(
+                                "auth-validation-username-to-long",
+                                {"maxChars": "255"},
+                              );
                             }
                             return null;
                           },
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           keyboardType: TextInputType.name,
                           controller: _nameController,
                           textInputAction: TextInputAction.done,
@@ -277,11 +291,14 @@ class EmailInput extends StatelessWidget {
       ),
       validator: (value) => EmailValidator.validate(value ?? "")
           ? null
-          : "Please enter a valid email address!",
+          : context.read<TranslationProvider>().t(
+              "auth-validation-invalid-email",
+            ),
       autocorrect: false,
       autofocus: true,
       controller: _controller,
       textInputAction: TextInputAction.next,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
     );
   }
 }
@@ -294,20 +311,28 @@ class PasswordInput extends StatelessWidget {
     String? Function(String?)? validator,
     void Function()? onSubmit,
   }) : _controller = controller,
-       _submit = onSubmit;
+       _submit = onSubmit,
+       additionalValidator = validator;
 
   final TextEditingController _controller;
   final void Function()? _submit;
   final String? hintText;
+  final Function(String?)? additionalValidator;
 
-  String? _validatePassword(String? value) {
+  String? _validatePassword(String? value, BuildContext context) {
     if (value == null || value.length < 8) {
-      return "Please input at least 8 characters.";
+      return context.read<TranslationProvider>().t(
+        "auth-validation-password-too-short",
+        {"minChars": "8"},
+      );
     }
     if (value.length > 128) {
-      return "Please input max 128 characters.";
+      return context.read<TranslationProvider>().t(
+        "auth-validation-password-too-long",
+        {"maxChars": "128"},
+      );
     }
-    return null;
+    return additionalValidator?.call(value);
   }
 
   @override
@@ -323,11 +348,12 @@ class PasswordInput extends StatelessWidget {
     return TextFormField(
       obscureText: true,
       decoration: decoration,
-      validator: _validatePassword,
+      validator: (value) => _validatePassword(value, context),
       controller: _controller,
       textInputAction: _submit != null
           ? TextInputAction.done
           : TextInputAction.next,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       onFieldSubmitted: _submit != null ? (_) => _submit() : null,
     );
   }

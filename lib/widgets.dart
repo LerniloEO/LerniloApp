@@ -21,16 +21,8 @@ class _PageSelectorState extends State<PageSelector> {
         return HomePage();
       },
     ),
-    NotImplementedPage(
-      label: context.watch<TranslationProvider>().t(
-        'nav-search-not-implemented',
-      ),
-    ),
-    NotImplementedPage(
-      label: context.watch<TranslationProvider>().t(
-        'nav-favorites-not-implemented',
-      ),
-    ),
+    NotImplementedPage(label: 'nav-search-not-implemented'),
+    NotImplementedPage(label: 'nav-favorites-not-implemented'),
     const Settings(),
   ];
 

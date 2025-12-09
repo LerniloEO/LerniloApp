@@ -30,6 +30,13 @@ auth-password-confirm-label = Passwort bestätigen
 auth-username-label = Anzeigename
 auth-password-reset-not-implemented = Passwort-Zurücksetzung ist noch nicht implementiert.
 
+auth-validation-invalid-email = Bitte gib eine gültige E-Mail-Adresse ein!
+auth-validation-password-too-short = Das Passwort muss mindestens {$minChars} Zeichen lang sein!
+auth-validation-password-too-long = Das Passwort darf maximal {$maxChars} Zeichen lang sein!
+auth-validation-passwords-no-match = Die Passwörter stimmen nicht überein!
+auth-validation-username-required = Bitte gib deinen Anzeigenamen ein!
+auth-validation-username-too-long = Der Anzeigename darf maximal {$maxChars} Zeichen lang sein!
+
 # Home Screen
 home-user-info =
     Name : { $name }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vokabeltrainerapp/navigation_service.dart';
+import 'package:vokabeltrainerapp/translation_provider.dart';
 
 class NotImplementedPage extends StatelessWidget {
   final String label;
@@ -9,8 +10,8 @@ class NotImplementedPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(label)),
-      body: Center(child: NotImplementedWidget(child: Text(label))),
+      appBar: AppBar(title: TText(label)),
+      body: Center(child: NotImplementedWidget(child: TText(label))),
     );
   }
 }
