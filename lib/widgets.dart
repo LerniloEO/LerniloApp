@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vokabeltrainerapp/providers.dart';
-import 'package:vokabeltrainerapp/settings.dart';
-import 'package:vokabeltrainerapp/translation_provider.dart';
-import 'package:vokabeltrainerapp/utils.dart';
+import 'package:lernilo/providers.dart';
+import 'package:lernilo/settings.dart';
+import 'package:lernilo/translation_provider.dart';
+import 'package:lernilo/utils.dart';
 
 class PageSelector extends StatefulWidget {
   const PageSelector({super.key});

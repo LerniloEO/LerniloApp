@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import "package:vokabeltrainerapp/login.dart";
-import 'package:vokabeltrainerapp/navigation_service.dart';
-import 'package:vokabeltrainerapp/providers.dart';
-import 'package:vokabeltrainerapp/translation_provider.dart';
-import 'package:vokabeltrainerapp/widgets.dart';
+import "package:lernilo/login.dart";
+import 'package:lernilo/navigation_service.dart';
+import 'package:lernilo/providers.dart';
+import 'package:lernilo/translation_provider.dart';
+import 'package:lernilo/widgets.dart';
 
 import 'theme_provider.dart';
 

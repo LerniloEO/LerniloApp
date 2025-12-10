@@ -2,10 +2,10 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vokabeltrainerapp/navigation_service.dart';
-import 'package:vokabeltrainerapp/providers.dart';
-import 'package:vokabeltrainerapp/translation_provider.dart';
-import 'package:vokabeltrainerapp/utils.dart';
+import 'package:lernilo/navigation_service.dart';
+import 'package:lernilo/providers.dart';
+import 'package:lernilo/translation_provider.dart';
+import 'package:lernilo/utils.dart';
 
 class LoginWidget extends StatefulWidget {
   const LoginWidget({super.key});

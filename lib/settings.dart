@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:vokabeltrainerapp/translation_provider.dart';
+import 'package:lernilo/translation_provider.dart';
 
 import 'theme_provider.dart';
 

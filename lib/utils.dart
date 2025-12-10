@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:vokabeltrainerapp/navigation_service.dart';
-import 'package:vokabeltrainerapp/translation_provider.dart';
+import 'package:lernilo/navigation_service.dart';
+import 'package:lernilo/translation_provider.dart';
 
 class NotImplementedPage extends StatelessWidget {
   final String label;
