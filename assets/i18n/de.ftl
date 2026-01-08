@@ -1,16 +1,10 @@
 # Navigation
 nav-home = Home
-nav-search = Suche
+nav-vocabularies = Vokabeln
 nav-favorites = Favoriten
 nav-settings = Einstellungen
 
 nav-favorites-not-implemented = Favoriten sind noch nicht implementiert.
-nav-search-not-implemented = Suche ist noch nicht implementiert.
-
-# User
-user-login = Anmelden
-user-logout = Abmelden
-user-see-data = Siehe deine Daten
 
 # Login and Signup Screen
 login-title = Bitte melde dich an, um fortzufahren
@@ -64,3 +58,42 @@ settings-theme = {$themeMode ->
         [system] System
         *[other] Unbekanntes Thema
     }
+
+# Vocabulary Lists
+vocab-list-list-subtitle = { $count ->
+        [one] { $count } Vokabel
+       *[other] { $count } Vokabeln
+    }
+vocab-list-empty = Leere Vokabelliste.
+vocab-id-clipboard-copy = Vokabel-ID in die Zwischenablage kopiert
+
+vocab-list-name = Name
+vocab-list-update-button = Aktualisieren
+vocab-list-delete-button = Löschen
+
+vocab-source = Wort
+vocab-translation = Übersetzung
+vocab-update-button = Aktualisieren
+vocab-delete-button = Löschen
+
+# Vocab Practice
+vocab-practice-title = Vokabeltraining
+vocab-practice-multiple-choice-question-label = Was ist die Übersetzung von:
+vocab-practice-next-question-button = Nächste Frage
+vocab-practice-finish-button = Beenden
+vocab-practice-progress = Frage { $current } von { $total }
+vocab-practice-results-title = Ergebnisse
+vocab-practice-results-passed = Gut gemacht!
+vocab-practice-results-failed = Versuche es noch einmal!
+vocab-practice-results-score = Dein Ergebnis
+vocab-practice-results-score-percentage = { $percentage }%
+vocab-practice-results-back-button = Zurück zur Vokabelliste
+
+# Error Messages
+error-title = Fehler
+error-loading-vocab-lists = Fehler beim Laden der Vokabellisten
+error-loading-vocab-list-details = Fehler beim Laden der Vokabellistendetails
+error-loading-practice = Fehler beim Laden der Vokabeltrainingsdaten
+error-no-data = Keine Daten verfügbar
+error-practice-type-unknown = Unbekannter Übungstyp: { $type }
+errror-retry-button = Erneut versuchen

@@ -1,18 +1,10 @@
 # Navigation
-# TODO: should they be used as app bar labels too?
 nav-home = Home
-nav-search = Search
+nav-vocabularies = Vocabularies
 nav-favorites = Favorites
 nav-settings = Settings
 
 nav-favorites-not-implemented = Favorites is not implemented yet.
-nav-search-not-implemented = Search is not implemented yet.
-
-# User
-# TODO: remove?
-user-login = Login
-user-logout = Logout
-user-see-data = See user data
 
 # Login and Signup Screen
 login-title = Please log in to continue
@@ -79,3 +71,42 @@ settings-theme = {$themeMode ->
         [system] System
         *[other] Unknown Theme
     }
+
+# Vocabulary Lists
+vocab-list-list-subtitle = { $count ->
+        [one] { $count } vocabulary
+       *[other] { $count } vocabularies
+    }
+vocab-list-empty = Empty vocabulary list.
+vocab-id-clipboard-copy = Copied vocab ID to clipboard
+
+vocab-list-name = Name
+vocab-list-update-button = Update
+vocab-list-delete-button = Delete
+
+vocab-source = Source
+vocab-translation = Translation
+vocab-update-button = Update
+vocab-delete-button = Delete
+
+# Vocab Practice
+vocab-practice-title = Vocabulary Practice
+vocab-practice-multiple-choice-question-label = What is the translation of:
+vocab-practice-next-question-button = Next Question
+vocab-practice-finish-button = Finish
+vocab-practice-progress = Question { $current } of { $total }
+vocab-practice-results-title = Practice Results
+vocab-practice-results-passed = Great job!
+vocab-practice-results-failed = Keep practicing!
+vocab-practice-results-score = Your Score
+vocab-practice-results-score-percentage = { $percentage }%
+vocab-practice-results-back-button = Back to Vocabulary List
+
+# Error Messages
+error-title = Error
+error-loading-vocab-lists = Failed to load vocabulary lists
+error-loading-vocab-list-details = Failed to load vocabulary list details
+error-loading-practice = Failed to load vocabulary practice data
+error-no-data = No data available
+error-practice-type-unknown = Unknown practice type: { $type }
+errror-retry-button = Retry

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:lernilo/translation_provider.dart';
+import 'package:provider/provider.dart';
 
 import 'theme_provider.dart';
 
@@ -45,7 +45,7 @@ class Settings extends StatelessWidget {
                     leading: const Icon(Icons.language),
                     title: TText("settings-language"),
                     value: Consumer<TranslationProvider>(
-                      builder: (_, translationProvider, __) => Text(
+                      builder: (_, translationProvider, _) => Text(
                         translationProvider.getLocaleName(
                           translationProvider.currentLocale,
                         ),
@@ -63,7 +63,6 @@ class Settings extends StatelessWidget {
       ),
     );
   }
-
 
   void _showThemeModeDialog(BuildContext context) {
     final themeProvider = context.read<ThemeProvider>();

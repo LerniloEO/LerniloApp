@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lernilo/navigation_service.dart';
+import 'package:lernilo/shared_config.dart';
 import 'package:lernilo/translation_provider.dart';
 
 class NotImplementedPage extends StatelessWidget {
@@ -65,4 +65,69 @@ Future<void> showNotImplementedDialog({Widget? child, String? label}) async {
       ),
     ),
   );
+}
+
+class ErrorDisplay extends StatelessWidget {
+  final String message;
+  final String? error;
+  final Function()? retry;
+
+  const ErrorDisplay({
+    super.key,
+    required this.message,
+    this.error,
+    this.retry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.error_outline, size: 64, color: Colors.red),
+        const SizedBox(height: 16),
+        Text(
+          message,
+          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        if (error != null)
+          Text(
+            error!,
+            style: Theme.of(context).textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+        const SizedBox(height: 24),
+        if (retry != null)
+          ElevatedButton(onPressed: retry, child: TText("error-retry-button")),
+      ],
+    );
+  }
+}
+
+class ErrorScaffold extends StatelessWidget {
+  final String message;
+  final String? error;
+  final Function()? retry;
+
+  const ErrorScaffold({
+    super.key,
+    required this.message,
+    this.error,
+    this.retry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: TText("error-title")),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: ErrorDisplay(message: message, error: error, retry: retry),
+        ),
+      ),
+    );
+  }
 }

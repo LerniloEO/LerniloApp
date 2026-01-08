@@ -30,9 +30,17 @@ class TranslationProvider extends ChangeNotifier {
       _localeNames[locale] = name;
     }
 
+    // Locales not recognized by the intl package need a fallback
+    const unsupportedLocales = {'eo'};
+    const fallbackLocale = 'en';
+
     for (var locale in availableLocales) {
       final ftlString = await rootBundle.loadString("assets/i18n/$locale.ftl");
-      final bundle = FluentBundle(locale);
+      // Use fallback locale for FluentBundle if the locale is not supported by intl
+      final bundleLocale = unsupportedLocales.contains(locale)
+          ? fallbackLocale
+          : locale;
+      final bundle = FluentBundle(bundleLocale);
       bundle.addMessages(ftlString);
       _bundles[locale] = bundle;
     }
@@ -55,9 +63,6 @@ class TranslationProvider extends ChangeNotifier {
     }
 
     final result = bundle.format(messageId, args: args ?? {});
-    if (result == null) {
-      print(_bundles[currentLocale]?.messages);
-    }
     return result ?? '[$messageId]';
   }
 

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:lernilo/api_provider.dart';
 import "package:lernilo/login.dart";
-import 'package:lernilo/navigation_service.dart';
-import 'package:lernilo/providers.dart';
+import 'package:lernilo/shared_config.dart';
 import 'package:lernilo/translation_provider.dart';
 import 'package:lernilo/widgets.dart';
+import 'package:provider/provider.dart';
 
 import 'theme_provider.dart';
 

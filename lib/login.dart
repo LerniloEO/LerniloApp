@@ -1,11 +1,12 @@
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:lernilo/navigation_service.dart';
-import 'package:lernilo/providers.dart';
+import 'package:lernilo/api_provider.dart';
+import 'package:lernilo/models.dart';
+import 'package:lernilo/shared_config.dart';
 import 'package:lernilo/translation_provider.dart';
 import 'package:lernilo/utils.dart';
+import 'package:provider/provider.dart';
 
 class LoginWidget extends StatefulWidget {
   const LoginWidget({super.key});
@@ -395,11 +396,24 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLoggedIn = context.select<APIProvider, Object?>(
-      (state) => state.user,
+    final isLoggedIn = context.select<APIProvider, bool>(
+      (state) => state.isLoggedIn,
+    );
+    final isLoading = context.select<APIProvider, bool>(
+      (state) => state.isLoading,
     );
 
-    return isLoggedIn != null ? child : LoginOverlay();
+    if (isLoading) {
+      return Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      );
+    }
+
+    return isLoggedIn ? child : LoginOverlay();
   }
 }
 

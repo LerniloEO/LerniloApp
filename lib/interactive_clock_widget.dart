@@ -80,10 +80,6 @@ class _InteractiveClockState extends State<InteractiveClock> {
 
   // Determine which hand is closer to the touch point
   String _hitTestHand(Offset localPosition) {
-    final touchVec = localPosition - _center;
-    final touchAngle =
-        atan2(touchVec.dy, touchVec.dx) + pi / 2; // convert so 0 is up
-
     // Convert angles to points on circle for distance comparison
     final hourPoint = _angleToPoint(_hourAngle, _radius);
     final minutePoint = _angleToPoint(_minuteAngle, _radius);

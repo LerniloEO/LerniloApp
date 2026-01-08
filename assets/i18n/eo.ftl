@@ -1,16 +1,10 @@
 # Navigation
 nav-home = Hejmo
-nav-search = Serĉo
+nav-vocabularies = Vortprovizoj
 nav-favorites = Fovoritoj
 nav-settings = Agordoj
 
 nav-favorites-not-implemented = Fovoritoj ankoraŭ ne estas efektivigita.
-nav-search-not-implemented = Serĉo ankoraŭ ne estas efektivigita.
-
-# User
-user-login = Ensaluti
-user-logout = Elsaluti
-user-see-data = Vidi uzantajn datumojn
 
 # Login and Signup Screen
 login-title = Bonvolu ensaluti por daŭrigi
@@ -76,3 +70,42 @@ settings-theme = {$themeMode ->
         [system] Sistemo
         *[other] Nekonata temo
     }
+
+# Vocabulary Lists
+vocab-list-list-subtitle = { $count ->
+        [one] { $count } vorto
+       *[other] { $count } vortoj
+    }
+vocab-list-empty = Malplena vortlisto.
+vocab-id-clipboard-copy = Vorta ID kopiita al tondujo
+
+vocab-list-name = Nomo
+vocab-list-update-button = Ĝisdatigi
+vocab-list-delete-button = Forigi
+
+vocab-source = Fonto
+vocab-translation = Traduko
+vocab-update-button = Ĝisdatigi
+vocab-delete-button = Forigi
+
+# Vocab Practice
+vocab-practice-title = Vorttrejnado
+vocab-practice-multiple-choice-question-label = Kio estas la traduko de:
+vocab-practice-next-question-button = Sekva demando
+vocab-practice-finish-button = Fini
+vocab-practice-progress = Demando { $current } el { $total }
+vocab-practice-results-title = Rezultoj de trejnado
+vocab-practice-results-passed = Bone farite!
+vocab-practice-results-failed = Daŭrigu praktikon!
+vocab-practice-results-score = Via rezulto
+vocab-practice-results-score-percentage = { $percentage }%
+vocab-practice-results-back-button = Reen al vortlisto
+
+# Error Messages
+error-title = Eraro
+error-loading-vocab-lists = Malsukcesis ŝargi vortlistojn
+error-loading-vocab-list-details = Malsukcesis ŝargi vortlistajn detalojn
+error-loading-practice = Malsukcesis ŝargi vortprovizan trejnaddatumojn
+error-no-data = Neniu disponebla datumoj
+error-practice-type-unknown = Nekonata trejnada tipo: { $type }
+errror-retry-button = Reprovi
