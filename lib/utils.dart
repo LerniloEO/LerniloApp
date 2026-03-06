@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lernilo/shared_config.dart';
 import 'package:lernilo/translation_provider.dart';
@@ -130,4 +132,61 @@ class ErrorScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+class LoadingIndicator extends StatelessWidget {
+  const LoadingIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(child: CircularProgressIndicator());
+  }
+}
+
+Future<bool?> _showGenericDialog(
+  BuildContext context,
+  Widget content,
+  Widget title, {
+  Widget trueChild = const TText("button-ok"),
+  Widget falseChild = const TText("button-cancel"),
+}) async {
+  return showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: title,
+      content: content,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: falseChild,
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: trueChild,
+        ),
+      ],
+    ),
+  );
+}
+
+Future<bool?> showDeleteConfirmationDialog(
+  BuildContext context,
+  String itemName,
+) {
+  return _showGenericDialog(
+    context,
+    TText('confirm-delete-message', args: {'item': itemName}),
+    TText('confirm-delete-title'),
+    trueChild: TText('button-delete'),
+  );
+}
+
+Future<bool?> showDiscardChangesDialog(BuildContext context) {
+  return _showGenericDialog(
+    context,
+    const TText('confirm-discard-changes-message'),
+    const TText('confirm-discard-changes-title'),
+    trueChild: const TText('button-discard'),
+  );
 }

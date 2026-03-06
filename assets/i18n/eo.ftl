@@ -74,10 +74,9 @@ settings-theme = {$themeMode ->
 # Vocabulary Lists
 vocab-list-list-subtitle = { $count ->
         [one] { $count } vorto
-       *[other] { $count } vortoj
+        *[other] { $count } vortoj
     }
 vocab-list-empty = Malplena vortlisto.
-vocab-id-clipboard-copy = Vorta ID kopiita al tondujo
 
 vocab-list-name = Nomo
 vocab-list-update-button = Ĝisdatigi

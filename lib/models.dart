@@ -61,6 +61,23 @@ class Vocab {
   Map<String, String> toJson() {
     return {'id': id, 'source': source, 'translation': translation};
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+
+    return other is Vocab &&
+        other.id == id &&
+        other.source == source &&
+        other.translation == translation;
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(id, source, translation);
+  }
 }
 
 class VocabList {

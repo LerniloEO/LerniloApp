@@ -150,6 +150,13 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    try {
+      await _authDio.post(
+        "/login/logout",
+        data: {"refresh_token": _tokenManager.refreshToken},
+      );
+    } catch (_) {}
+
     await _refreshStorage.clear();
     _tokenManager.setToken(_emptyTokenStore);
   }

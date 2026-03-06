@@ -75,10 +75,9 @@ settings-theme = {$themeMode ->
 # Vocabulary Lists
 vocab-list-list-subtitle = { $count ->
         [one] { $count } vocabulary
-       *[other] { $count } vocabularies
+        *[other] { $count } vocabularies
     }
 vocab-list-empty = Empty vocabulary list.
-vocab-id-clipboard-copy = Copied vocab ID to clipboard
 
 vocab-list-name = Name
 vocab-list-update-button = Update
