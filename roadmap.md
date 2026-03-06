@@ -2,6 +2,6 @@
 
 * [ ] Add logging
 * [ ] Change default background color to dark gray
-* [ ] Rewrite vocab list view and update page to reflect any changes instead in the UI. Introduce new modify page for
-  vocab list including all vocabs.
+* [ ] Rewrite vocab list view to reflect changes locally in the UI instead of re-fetching from the API.
 * [ ] Use the returned updated vocab lists and vocabs when updating (APIProvider)
+* Move the `*_provider` files into a new folder `providers`
