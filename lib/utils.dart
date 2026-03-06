@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lernilo/shared_config.dart';
 import 'package:lernilo/translation_provider.dart';
+import 'package:provider/provider.dart';
 
 class NotImplementedPage extends StatelessWidget {
   final String label;
@@ -140,6 +141,35 @@ class LoadingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(child: CircularProgressIndicator());
+  }
+}
+
+class Loader extends StatelessWidget {
+  final Future future;
+  final AsyncWidgetBuilder builder;
+
+  const Loader({super.key, required this.future, required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return LoadingIndicator();
+        } else if (snapshot.hasError) {
+          return ErrorScaffold(
+            message: context.read<TranslationProvider>().t(
+              'error-loading-data',
+            ),
+            error: snapshot.error.toString(),
+          );
+        } else if (!snapshot.hasData) {
+          return Center(child: TText("error-no-data"));
+        }
+        return builder(context, snapshot);
+      },
+    );
   }
 }
 

@@ -17,7 +17,6 @@ class _VocabListsViewState extends State<VocabListsView> {
   late Future<({int count, List<VocabList> lists})> _future;
 
   @override
-  @override
   void initState() {
     super.initState();
     _future = context.read<APIProvider>().getVocabLists();
@@ -39,42 +38,30 @@ class _VocabListsViewState extends State<VocabListsView> {
   }
 
   Widget buildItem(BuildContext context, VocabList vocabList) {
-    return FutureBuilder(
+    return Loader(
       future: getVocabListNameAndVocabCount(context, vocabList),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return LoadingIndicator();
-        } else if (snapshot.hasError) {
-          return ErrorDisplay(
-            message: context.read<TranslationProvider>().t(
-              'error-loading-vocab-list-details',
-            ),
-            error: snapshot.error.toString(),
-          );
-        } else if (snapshot.hasData) {
-          final data = snapshot.data!;
-          return ListTile(
-            title: Text(data.name),
-            subtitle: TText(
-              "vocab-list-list-subtitle",
-              args: {"count": data.count},
-            ),
-            onTap: () async {
-              final updated = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      VocabListDetailPage(vocabListId: vocabList.id),
-                ),
-              );
-              if (updated == true) {
-                _refresh();
-              }
-            },
-            trailing: Icon(Icons.arrow_forward_ios),
-          );
-        }
-        return LoadingIndicator();
+        final data = snapshot.data!;
+        return ListTile(
+          title: Text(data.name),
+          subtitle: TText(
+            "vocab-list-list-subtitle",
+            args: {"count": data.count},
+          ),
+          onTap: () async {
+            final updated = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    VocabListDetailPage(vocabListId: vocabList.id),
+              ),
+            );
+            if (updated == true) {
+              _refresh();
+            }
+          },
+          trailing: Icon(Icons.arrow_forward_ios),
+        );
       },
     );
   }
@@ -99,27 +86,14 @@ class _VocabListsViewState extends State<VocabListsView> {
             MaterialPageRoute(builder: (context) => vocabUpdateWidget),
           ).then((result) {
             if (result != null && result.deleted == false) {
-              print("refreshed");
               _refresh();
             }
           });
         },
       ),
-      body: FutureBuilder<({int count, List<VocabList> lists})>(
+      body: Loader(
         future: _future,
         builder: (context, asyncSnapshot) {
-          if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-            return LoadingIndicator();
-          } else if (asyncSnapshot.hasError) {
-            return ErrorDisplay(
-              message: context.read<TranslationProvider>().t(
-                'error-loading-vocab-lists',
-              ),
-              error: asyncSnapshot.error.toString(),
-            );
-          } else if (!asyncSnapshot.hasData) {
-            return Center(child: TText("error-no-data"));
-          }
           return ListView.builder(
             shrinkWrap: true,
             itemCount: asyncSnapshot.data!.lists.length,
@@ -165,22 +139,9 @@ class _VocabListDetailPageState extends State<VocabListDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
+    return Loader(
       future: _future,
       builder: (context, snapshot) {
-        // TODO: create new Loader class to reduce code duplication
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return LoadingIndicator();
-        } else if (snapshot.hasError) {
-          return ErrorScaffold(
-            message: context.read<TranslationProvider>().t(
-              'error-loading-vocab-list-details',
-            ),
-            error: snapshot.error.toString(),
-          );
-        } else if (!snapshot.hasData) {
-          return Center(child: TText("error-no-data"));
-        }
         return Scaffold(
           appBar: AppBar(
             title: Text(snapshot.data!.name),
@@ -331,10 +292,65 @@ class _VocabListUpdateState extends State<VocabListUpdate> {
     });
   }
 
+  ({
+    List<Vocab> newVocabs,
+    List<Vocab> deletedVocabs,
+    List<({Vocab vocab, String source, String translation})> updatedVocabs,
+  })
+  _computeVocabChanges() {
+    List<Vocab> newVocabs = [];
+    List<Vocab> deletedVocabs = [];
+    List<({Vocab vocab, String source, String translation})> updatedVocabs = [];
+
+    for (var change in performedChanges) {
+      switch (change['action']) {
+        case 'add':
+          newVocabs.add(change['vocab']);
+
+        case 'update':
+          assert(!deletedVocabs.contains(change['vocab']));
+          if (newVocabs.contains(change['vocab'])) {
+            final index = newVocabs.indexOf(change['vocab']);
+            newVocabs[index] = Vocab(
+              id: change['vocab'].id,
+              source: change['source'],
+              translation: change['translation'],
+            );
+            break;
+          }
+          updatedVocabs.add((
+            vocab: change['vocab'],
+            source: change['source'],
+            translation: change['translation'],
+          ));
+
+        case 'delete':
+          if (newVocabs.contains(change['vocab'])) {
+            newVocabs.remove(change['vocab']);
+            break;
+          }
+          updatedVocabs.removeWhere(
+            (element) => element.vocab == change['vocab'],
+          );
+          deletedVocabs.add(change['vocab']);
+      }
+    }
+
+    return (
+      newVocabs: newVocabs,
+      deletedVocabs: deletedVocabs,
+      updatedVocabs: updatedVocabs,
+    );
+  }
+
   void _closePage() async {
-    // TODO: add deep comparison (adding and deleting => no changes)
-    if (performedChanges.isNotEmpty ||
-        nameController.text != widget.vocabListDetail.name) {
+    final vocabChanges = _computeVocabChanges();
+    final hasVocabChanges =
+        vocabChanges.newVocabs.isNotEmpty ||
+        vocabChanges.deletedVocabs.isNotEmpty ||
+        vocabChanges.updatedVocabs.isNotEmpty;
+    final hasNameChange = nameController.text != widget.vocabListDetail.name;
+    if (hasVocabChanges || hasNameChange) {
       final discardChanges = await showDiscardChangesDialog(context);
       if (discardChanges != true) return;
     }
@@ -490,54 +506,14 @@ class _VocabListUpdateState extends State<VocabListUpdate> {
   }
 
   void submitChanges(BuildContext context) async {
-    List<Vocab> newVocabs = [];
-    List<Vocab> deletedVocabs = [];
-    List<({Vocab vocab, String source, String translation})> updatedVocabs = [];
+    final (:newVocabs, :deletedVocabs, :updatedVocabs) = _computeVocabChanges();
 
-    for (var change in performedChanges) {
-      switch (change['action']) {
-        case 'add':
-          newVocabs.add(change['vocab']);
-
-        case 'update':
-          assert(!deletedVocabs.contains(change['vocab']));
-          if (newVocabs.contains(change['vocab'])) {
-            final index = newVocabs.indexOf(change['vocab']);
-            newVocabs[index] = Vocab(
-              id: change['vocab'].id,
-              source: change['source'],
-              translation: change['translation'],
-            );
-            break;
-          }
-          updatedVocabs.add((
-            vocab: change['vocab'],
-            source: change['source'],
-            translation: change['translation'],
-          ));
-
-        case 'delete':
-          if (newVocabs.contains(change['vocab'])) {
-            newVocabs.remove(change['vocab']);
-            break;
-          }
-          updatedVocabs.removeWhere(
-            (element) => element.vocab == change['vocab'],
-          );
-          deletedVocabs.add(change['vocab']);
-      }
-    }
-
-    print("New Vocabs: $newVocabs");
-    print("Deleted Vocabs: $deletedVocabs");
-    print("Updated Vocabs: $updatedVocabs");
-
-    final deleteConfirmed = (await showDeleteConfirmationDialog(
+    final deleteConfirmed = await showDeleteConfirmationDialog(
       context,
       "vocabs",
-    ))!;
+    );
 
-    if (deleteConfirmed) {
+    if (deleteConfirmed != null && deleteConfirmed) {
       final apiProvider = context.read<APIProvider>();
 
       for (var vocab in newVocabs) {
