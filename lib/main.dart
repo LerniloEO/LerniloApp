@@ -11,6 +11,8 @@ import 'theme_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await resolveBaseUrl();
+
   final translationProvider = TranslationProvider();
   await translationProvider.initialize();
 

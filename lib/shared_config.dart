@@ -1,4 +1,33 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
-final String baseUrl = 'http://192.168.178.43:9000/';
+
+/// Ordered list of candidate API server base URLs.
+const List<String> _candidateBaseUrls = [
+  'http://192.168.178.43:9000/',
+  'http://192.168.178.59:9000/',
+];
+
+String baseUrl = _candidateBaseUrls.first;
+
+Future<void> resolveBaseUrl() async {
+  for (final candidate in _candidateBaseUrls) {
+    try {
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: candidate,
+          connectTimeout: const Duration(seconds: 3),
+          receiveTimeout: const Duration(seconds: 3),
+        ),
+      );
+      final response = await dio.get('/');
+      if (response.statusCode != null && response.statusCode! < 500) {
+        baseUrl = candidate;
+        return;
+      }
+    } catch (e) {}
+  }
+  // None responded; keep the default (first candidate)
+  baseUrl = _candidateBaseUrls.first;
+}
