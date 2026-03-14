@@ -1,10 +1,10 @@
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:lernilo/api_provider.dart';
+import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/models.dart';
 import 'package:lernilo/shared_config.dart';
-import 'package:lernilo/translation_provider.dart';
+import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/utils.dart';
 import 'package:provider/provider.dart';
 

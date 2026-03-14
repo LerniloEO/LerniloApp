@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
-import 'package:lernilo/translation_provider.dart';
+import 'package:lernilo/provider/translation_provider.dart';
 import 'package:provider/provider.dart';
 
-import 'theme_provider.dart';
+import 'package:lernilo/provider/theme_provider.dart';
 
 class Settings extends StatelessWidget {
   const Settings({super.key});

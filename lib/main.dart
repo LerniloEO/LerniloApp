@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:lernilo/api_provider.dart';
 import "package:lernilo/login.dart";
+import 'package:lernilo/provider/api_provider.dart';
+import 'package:lernilo/provider/theme_provider.dart';
+import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/shared_config.dart';
-import 'package:lernilo/translation_provider.dart';
 import 'package:lernilo/widgets.dart';
 import 'package:provider/provider.dart';
-
-import 'theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
