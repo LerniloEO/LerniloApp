@@ -253,7 +253,7 @@ class _SignupWidgetState extends State<SignupWidget> {
                             }
                             if (value.length > 255) {
                               return context.read<TranslationProvider>().t(
-                                "auth-validation-username-to-long",
+                                "auth-validation-username-too-long",
                                 {"maxChars": "255"},
                               );
                             }

@@ -43,16 +43,6 @@ auth-validation-username-too-long = La uzantnomo devas esti maksimume {$maxChars
 # Misc
 not-implemented = { $name } akoraŭ ne estas efektivigita.
 
-# Home Screen
-home-user-info =
-    Nomo: { $name }
-    Retpoŝtadreso: { $email }
-    Ĉu superuzanto: { $isSuperuser }
-    ID: { $id }
-home-user-info-button = Vidi uzantajn datumojn
-home-logout-button = Elsaluti
-
-
 # Settings
 settings-appearance = Aspekto
 settings-appearance-theme-mode = Temo
@@ -100,11 +90,34 @@ vocab-practice-results-score = Via rezulto
 vocab-practice-results-score-percentage = { $percentage }%
 vocab-practice-results-back-button = Reen al vortlisto
 
-# Error Messages
+# Eraraj mesaĝoj
 error-title = Eraro
+error-loading-data = Ne eblis ŝargi datumojn
 error-loading-vocab-lists = Malsukcesis ŝargi vortlistojn
 error-loading-vocab-list-details = Malsukcesis ŝargi vortlistajn detalojn
 error-loading-practice = Malsukcesis ŝargi vortprovizan trejnaddatumojn
 error-no-data = Neniu disponebla datumoj
 error-practice-type-unknown = Nekonata trejnada tipo: { $type }
-errror-retry-button = Reprovi
+error-retry-button = Reprovi
+
+# Dialogoj
+button-ok = Bone
+button-cancel = Nuligi
+button-delete = Forigi
+button-discard = Forĵeti ŝanĝojn
+
+confirm-delete-title = Konfirmi forigos
+confirm-delete-message = Ĉu vi certe volas forigi { $item }?
+confirm-discard-changes-title = Forĵeti ŝanĝojn?
+confirm-discard-changes-message = Ĉu vi certe volas forĵeti viajn ŝanĝojn?
+
+# Vortredakta dialogo
+vocab-update-dialog-title = Redakti vorton
+vocab-update-dialog-submit = Konservi
+
+# Course View
+course-progress = { $completed }/{ $total }
+unit-progress = { $completed }/{ $total } { $total ->
+        [one] leciono
+       *[other] lecionoj
+    } kompletigitaj

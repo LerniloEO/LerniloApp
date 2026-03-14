@@ -44,16 +44,6 @@ auth-validation-username-too-long = Username must be at most {$maxChars} {$maxCh
 # Misc
 not-implemented = { $name } is not implemented yet.
 
-# Home Screen
-home-user-info =
-    Name : { $name }
-    Email: { $email }
-    IsSuperuser: { $isSuperuser }
-    ID: { $id }
-home-user-info-button = See User Data
-home-logout-button = Log Out
-
-
 # Settings
 settings-appearance = Appearance
 settings-appearance-theme-mode = Theme
@@ -103,9 +93,32 @@ vocab-practice-results-back-button = Back to Vocabulary List
 
 # Error Messages
 error-title = Error
+error-loading-data = Failed to load data
 error-loading-vocab-lists = Failed to load vocabulary lists
 error-loading-vocab-list-details = Failed to load vocabulary list details
 error-loading-practice = Failed to load vocabulary practice data
 error-no-data = No data available
 error-practice-type-unknown = Unknown practice type: { $type }
-errror-retry-button = Retry
+error-retry-button = Retry
+
+# Dialogs
+button-ok = OK
+button-cancel = Cancel
+button-delete = Delete
+button-discard = Discard
+
+confirm-delete-title = Confirm Deletion
+confirm-delete-message = Are you sure you want to delete { $item }?
+confirm-discard-changes-title = Discard Changes?
+confirm-discard-changes-message = Are you sure you want to discard your changes?
+
+# Vocabulary Update Dialog
+vocab-update-dialog-title = Edit Vocabulary
+vocab-update-dialog-submit = Save
+
+# Course View
+course-progress = { $completed }/{ $total }
+unit-progress = { $completed }/{ $total } { $total ->
+        [one] lesson
+       *[other] lessons
+    } completed

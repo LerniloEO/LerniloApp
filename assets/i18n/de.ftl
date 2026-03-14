@@ -31,16 +31,6 @@ auth-validation-passwords-no-match = Die Passwörter stimmen nicht überein!
 auth-validation-username-required = Bitte gib deinen Anzeigenamen ein!
 auth-validation-username-too-long = Der Anzeigename darf maximal {$maxChars} Zeichen lang sein!
 
-# Home Screen
-home-user-info =
-    Name : { $name }
-    Email: { $email }
-    IsSuperuser: { $isSuperuser }
-    ID: { $id }
-home-user-info-button = Siehe deine Daten
-home-logout-button = Abmelden
-
-
 # Settings
 settings-appearance = Aussehen
 settings-appearance-theme-mode = Thema
@@ -90,9 +80,32 @@ vocab-practice-results-back-button = Zurück zur Vokabelliste
 
 # Error Messages
 error-title = Fehler
+error-loading-data = Daten konnten nicht geladen werden
 error-loading-vocab-lists = Fehler beim Laden der Vokabellisten
 error-loading-vocab-list-details = Fehler beim Laden der Vokabellistendetails
 error-loading-practice = Fehler beim Laden der Vokabeltrainingsdaten
 error-no-data = Keine Daten verfügbar
 error-practice-type-unknown = Unbekannter Übungstyp: { $type }
-errror-retry-button = Erneut versuchen
+error-retry-button = Erneut versuchen
+
+# Dialoge
+button-ok = OK
+button-cancel = Abbrechen
+button-delete = Löschen
+button-discard = Verwerfen
+
+confirm-delete-title = Löschen bestätigen
+confirm-delete-message = Möchtest du { $item } wirklich löschen?
+confirm-discard-changes-title = Änderungen verwerfen?
+confirm-discard-changes-message = Möchtest du deine Änderungen wirklich verwerfen?
+
+# Vokabel-Bearbeitungsdialog
+vocab-update-dialog-title = Vokabel bearbeiten
+vocab-update-dialog-submit = Speichern
+
+# Course View
+course-progress = { $completed }/{ $total }
+unit-progress = { $completed }/{ $total } { $total ->
+        [one] Lektion
+       *[other] Lektionen
+    } abgeschlossen
