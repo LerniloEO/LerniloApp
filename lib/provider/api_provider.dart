@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lernilo/models.dart';
 import 'package:lernilo/services/auth_service.dart';
-import 'package:lernilo/services/vocab_service.dart';
 import 'package:lernilo/shared_config.dart';
 
 final TokenStore _emptyTokenStore = TokenStore(
@@ -18,24 +17,16 @@ class APIProvider extends ChangeNotifier {
 
   final Dio dio;
   final AuthService authService;
-  final VocabService vocabService;
 
   APIProvider({
     Dio? dio,
     FlutterSecureStorage? secureStorage,
     BaseOptions? baseOptions,
     AuthService? authService,
-    VocabService? vocabService,
   }) : dio = dio ?? Dio(baseOptions ?? BaseOptions(baseUrl: baseUrl)),
        authService =
            authService ??
-           AuthService(secureStorage: secureStorage, baseOptions: baseOptions),
-       vocabService =
-           vocabService ??
-           VocabService(
-             // the dio instance will be replaced below
-             dio: dio ?? Dio(baseOptions ?? BaseOptions(baseUrl: baseUrl)),
-           ) {
+           AuthService(secureStorage: secureStorage, baseOptions: baseOptions) {
     _initializeAuth();
 
     this.dio.interceptors.add(
@@ -66,7 +57,6 @@ class APIProvider extends ChangeNotifier {
         },
       ),
     );
-    this.vocabService.setDio(this.dio);
   }
 
   Future<void> _initializeAuth() async {
@@ -119,80 +109,5 @@ class APIProvider extends ChangeNotifier {
     await authService.logout();
     user = null;
     _stopLoading();
-  }
-
-  Future<({int count, List<VocabList> lists})> getVocabLists({
-    int offset = 0,
-    int limit = 100,
-  }) async {
-    return await vocabService.getVocabLists(offset: offset, limit: limit);
-  }
-
-  Future<VocabListDetail> getVocabListDetail(String listId) async {
-    return await vocabService.getVocabListDetail(listId);
-  }
-
-  Future<VocabList> createVocabList(String name, String description) async {
-    return await vocabService.createVocabList(name, description);
-  }
-
-  Future<void> updateVocabList(String listId, String name) async {
-    return await vocabService.updateVocabList(listId, name);
-  }
-
-  Future<void> deleteVocabList(String listId) async {
-    return await vocabService.deleteVocabList(listId);
-  }
-
-  Future<({int count, List<Vocab> vocabs})> getVocabs({
-    int offset = 0,
-    int limit = 100,
-    String? listId,
-  }) async {
-    return await vocabService.getVocabs(
-      offset: offset,
-      limit: limit,
-      listId: listId,
-    );
-  }
-
-  Future<Vocab> getVocabDetail(String vocabId) async {
-    return await vocabService.getVocabDetail(vocabId);
-  }
-
-  Future<Vocab> createVocab(
-    String source,
-    String translation,
-    String listId,
-  ) async {
-    return await vocabService.createVocab(source, translation, listId);
-  }
-
-  Future<void> updateVocab(
-    String vocabId,
-    String? source,
-    String? translation,
-  ) async {
-    return await vocabService.updateVocab(vocabId, source, translation);
-  }
-
-  Future<void> deleteVocab(String vocabId) async {
-    return await vocabService.deleteVocab(vocabId);
-  }
-
-  /// Fetches all practice items for the given vocab list.
-  Future<List<PracticeType>> getPractice(String vocabListId) async {
-    return await vocabService.getPractice(vocabListId);
-  }
-
-  /// Submits an answer for a practice item and returns the rating.
-  Future<(Rating, dynamic)> checkAnswer({
-    required dynamic answer,
-    required PracticeType practiceType,
-  }) async {
-    return await vocabService.checkAnswer(
-      answer: answer,
-      practiceType: practiceType,
-    );
   }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lernilo/debug.dart';
 import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/settings.dart';
-import 'package:lernilo/vocab_management_widgets.dart';
 import 'package:provider/provider.dart';
 
 class PageSelector extends StatefulWidget {
@@ -15,12 +14,7 @@ class PageSelector extends StatefulWidget {
 class _PageSelectorState extends State<PageSelector> {
   int _selectedIndex = 0;
 
-  late final List<Widget> _pages = [
-    HomePage(),
-    VocabListsView(),
-    DebugPage(),
-    const Settings(),
-  ];
+  late final List<Widget> _pages = [HomePage(), DebugPage(), const Settings()];
 
   @override
   Widget build(BuildContext context) {
@@ -37,10 +31,6 @@ class _PageSelectorState extends State<PageSelector> {
           NavigationDestination(
             icon: Icon(Icons.home),
             label: context.watch<TranslationProvider>().t('nav-home'),
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.search),
-            label: context.watch<TranslationProvider>().t('nav-vocabularies'),
           ),
           NavigationDestination(
             icon: Icon(Icons.bug_report),
