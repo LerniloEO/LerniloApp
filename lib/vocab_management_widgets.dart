@@ -22,10 +22,12 @@ class _VocabListsViewState extends State<VocabListsView> {
     _future = context.read<APIProvider>().getVocabLists();
   }
 
-  void _refresh() {
+  Future<void> _refresh() async {
+    final future = context.read<APIProvider>().getVocabLists();
     setState(() {
-      _future = context.read<APIProvider>().getVocabLists();
+      _future = future;
     });
+    await future;
   }
 
   Future<({String name, int count})> getVocabListNameAndVocabCount(
@@ -94,13 +96,16 @@ class _VocabListsViewState extends State<VocabListsView> {
       body: Loader(
         future: _future,
         builder: (context, asyncSnapshot) {
-          return ListView.builder(
-            shrinkWrap: true,
-            itemCount: asyncSnapshot.data!.lists.length,
-            itemBuilder: (context, index) {
-              final vocabList = asyncSnapshot.data!.lists[index];
-              return buildItem(context, vocabList);
-            },
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: asyncSnapshot.data!.lists.length,
+              itemBuilder: (context, index) {
+                final vocabList = asyncSnapshot.data!.lists[index];
+                return buildItem(context, vocabList);
+              },
+            ),
           );
         },
       ),

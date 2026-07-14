@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lernilo/course_widgets.dart';
-import 'package:lernilo/settings.dart';
+import 'package:lernilo/debug.dart';
 import 'package:lernilo/provider/translation_provider.dart';
-import 'package:lernilo/utils.dart';
+import 'package:lernilo/settings.dart';
 import 'package:lernilo/vocab_management_widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -19,7 +18,7 @@ class _PageSelectorState extends State<PageSelector> {
   late final List<Widget> _pages = [
     HomePage(),
     VocabListsView(),
-    NotImplementedPage(label: 'nav-favorites-not-implemented'),
+    DebugPage(),
     const Settings(),
   ];
 
@@ -44,8 +43,8 @@ class _PageSelectorState extends State<PageSelector> {
             label: context.watch<TranslationProvider>().t('nav-vocabularies'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.favorite),
-            label: context.watch<TranslationProvider>().t('nav-favorites'),
+            icon: Icon(Icons.bug_report),
+            label: 'Debug', // TODO: translate or remove
           ),
           NavigationDestination(
             icon: Icon(Icons.settings),
@@ -65,62 +64,7 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: TText("nav-home")),
       backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                        final user = context.read<APIProvider>().user!;
-                        final style = TextStyle(fontSize: 15);
-
-                        return Dialog(
-                          child: Padding(
-                            padding: const EdgeInsets.all(15),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TText(
-                                  "home-user-info",
-                                  args: {
-                                    "name": user.name,
-                                    "email": user.email,
-                                    "isSuperuser": user.isSuperuser
-                                        ? "true"
-                                        : "false",
-                                    "id": user.id,
-                                  },
-                                  style: style,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                  child: TText("home-user-info-button"),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: ElevatedButton(
-                  onPressed: () async {
-                    await context.read<APIProvider>().logout();
-                  },
-                  child: TText("home-logout-button"),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      body: SafeArea(child: Center(child: Text("Temporary home page"))),
     );
   }
 }
