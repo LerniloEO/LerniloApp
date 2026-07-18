@@ -149,8 +149,8 @@ class _SignupWidgetState extends State<SignupWidget> {
         final api = context.read<APIProvider>();
         await api.signup(
           _emailController.text,
-          _passwordController.text,
           _nameController.text,
+          _passwordController.text,
         );
       } on EmailAddressAlreadyExists {
         showDialog(
