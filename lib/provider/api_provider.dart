@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:dio_refresh/dio_refresh.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lernilo/models.dart';
 import 'package:lernilo/services/auth_service.dart';
+import 'package:lernilo/services/practice_service.dart';
 import 'package:lernilo/shared_config.dart';
 
 final TokenStore _emptyTokenStore = TokenStore(
@@ -15,8 +18,18 @@ class APIProvider extends ChangeNotifier {
   User? user;
   bool isLoading = true;
 
+  List<Language> supportedLanguages = [];
+
+  bool isPracticeRunning = false;
+  PracticeQuestionMessage? currentPracticeQuestion;
+  PracticeFeedbackMessage? lastPracticeFeedback;
+  PracticeUnitDoneMessage? lastUnitDone;
+  String? practiceError;
+
   final Dio dio;
   final AuthService authService;
+
+  late final PracticeSocketClient practiceSocketClient;
 
   APIProvider({
     Dio? dio,
@@ -28,6 +41,13 @@ class APIProvider extends ChangeNotifier {
            authService ??
            AuthService(secureStorage: secureStorage, baseOptions: baseOptions) {
     _initializeAuth();
+
+    // TODO: what happens when the access token is invalid?
+    practiceSocketClient = PracticeSocketClient(
+      baseUrl: Uri.parse(baseUrl).replace(scheme: "ws").toString(),
+      accessTokenProvider: () async =>
+          this.authService.tokenManager.accessToken,
+    );
 
     this.dio.interceptors.add(
       DioRefreshInterceptor(
@@ -61,6 +81,12 @@ class APIProvider extends ChangeNotifier {
 
   Future<void> _initializeAuth() async {
     await authService.loadRefreshToken();
+
+    if (isLoggedIn) {
+      user = await _getUserData();
+      await _startup();
+    }
+
     isLoading = false;
     notifyListeners();
   }
@@ -77,18 +103,35 @@ class APIProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<List<Language>> getSupportedLanguages() async {
+    final response = await dio.get("/course/languages");
+    final body = response.data;
+    return (body as List).map((e) => Language.fromJson(e)).toList();
+  }
+
   Future<void> login(String username, String password) async {
     _startLoading();
 
     await authService.login(username, password);
     user = await _getUserData();
+    await _startup();
     _stopLoading();
   }
 
-  Future<void> signup(String email, String name, String password) async {
+  Future<void> signup(
+    String email,
+    String name,
+    String password,
+    String lang,
+  ) async {
     _startLoading();
-    user = await authService.signup(email, name, password);
+    user = await authService.signup(email, name, password, lang);
+    await _startup();
     _stopLoading();
+  }
+
+  Future<void> _startup() async {
+    supportedLanguages = await getSupportedLanguages();
   }
 
   Future<bool> testConnection() async {
@@ -109,5 +152,49 @@ class APIProvider extends ChangeNotifier {
     await authService.logout();
     user = null;
     _stopLoading();
+  }
+
+  void resetPracticeState() {
+    isPracticeRunning = false;
+    currentPracticeQuestion = null;
+    lastPracticeFeedback = null;
+    lastUnitDone = null;
+    practiceError = null;
+  }
+
+  Future<void> startPracticeSession({
+    required FutureOr<int> Function(PracticeQuestion question)
+    answerForQuestion,
+  }) async {
+    resetPracticeState();
+    isPracticeRunning = true;
+    notifyListeners();
+
+    try {
+      await practiceSocketClient.run(
+        answerForQuestion: answerForQuestion,
+        onQuestion: (message) {
+          currentPracticeQuestion = message;
+          notifyListeners();
+        },
+        onFeedback: (message) {
+          lastPracticeFeedback = message;
+          notifyListeners();
+        },
+        onUnitDone: (message) {
+          lastUnitDone = message;
+          notifyListeners();
+        },
+        onFinished: () {
+          isPracticeRunning = false;
+          notifyListeners();
+        },
+      );
+    } catch (e) {
+      practiceError = e.toString();
+      isPracticeRunning = false;
+      notifyListeners();
+      rethrow;
+    }
   }
 }

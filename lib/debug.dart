@@ -22,6 +22,17 @@ class DebugPage extends StatelessWidget {
               },
               child: Text("Logout"),
             ),
+            SizedBox(height: 20),
+            Consumer<APIProvider>(
+              builder: (_, apiProvider, _) {
+                return Column(
+                  children: [
+                    for (var lang in apiProvider.supportedLanguages)
+                      Text("${lang.name} (${lang.id})"),
+                  ],
+                );
+              },
+            ),
           ],
         ),
       ),

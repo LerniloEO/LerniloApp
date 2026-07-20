@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 class EmailAddressAlreadyExists implements Exception {}
 
 class User {
@@ -7,29 +5,144 @@ class User {
   final String name;
   final bool isSuperuser;
   final String id;
+  final String lang;
 
   const User({
     required this.email,
     required this.name,
     required this.isSuperuser,
     required this.id,
+    required this.lang,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      email: json['email'] as String,
-      name: json['name'] as String,
-      isSuperuser: json['is_superuser'] as bool,
-      id: json['id'] as String,
+      email: json["email"] as String,
+      name: json["name"] as String,
+      isSuperuser: json["is_superuser"] as bool,
+      id: json["id"] as String,
+      lang: json["lang"] as String,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'email': email,
-      'name': name,
-      'is_superuser': isSuperuser,
-      'id': id,
+      "email": email,
+      "name": name,
+      "is_superuser": isSuperuser,
+      "id": id,
+      "lang": lang,
     };
+  }
+}
+
+class PracticeQuestion {
+  final String type;
+  final String question;
+  final List<String> options;
+
+  const PracticeQuestion({
+    required this.type,
+    required this.question,
+    required this.options,
+  });
+
+  factory PracticeQuestion.fromJson(Map<String, dynamic> json) {
+    return PracticeQuestion(
+      type: json["type"] as String,
+      question: json["question"] as String,
+      options: List<String>.from(json["options"] as List),
+    );
+  }
+}
+
+sealed class PracticeWSMessage {
+  const PracticeWSMessage();
+
+  factory PracticeWSMessage.fromJson(Map<String, dynamic> json) {
+    final type = json["type"] as String;
+
+    switch (type) {
+      case "question":
+        return PracticeQuestionMessage.fromJson(json);
+      case "feedback":
+        return PracticeFeedbackMessage.fromJson(json);
+      case "unit_done":
+        return PracticeUnitDoneMessage.fromJson(json);
+      case "finish":
+        return PracticeFinishMessage();
+      default:
+        throw ArgumentError("Unknown message type: $type");
+    }
+  }
+}
+
+class PracticeQuestionMessage extends PracticeWSMessage {
+  final int questionId;
+  final int total;
+  final PracticeQuestion payload;
+
+  const PracticeQuestionMessage({
+    required this.questionId,
+    required this.total,
+    required this.payload,
+  });
+
+  factory PracticeQuestionMessage.fromJson(Map<String, dynamic> json) {
+    return PracticeQuestionMessage(
+      questionId: json["question_id"] as int,
+      total: json["total"] as int,
+      payload: PracticeQuestion.fromJson(
+        json["payload"] as Map<String, dynamic>,
+      ),
+    );
+  }
+}
+
+class PracticeFeedbackMessage extends PracticeWSMessage {
+  final int questionId;
+  final bool correct;
+
+  const PracticeFeedbackMessage({
+    required this.questionId,
+    required this.correct,
+  });
+
+  factory PracticeFeedbackMessage.fromJson(Map<String, dynamic> json) {
+    return PracticeFeedbackMessage(
+      questionId: json["question_id"] as int,
+      correct: json["correct"] as bool,
+    );
+  }
+}
+
+class PracticeUnitDoneMessage extends PracticeWSMessage {
+  final bool courseFinished;
+
+  const PracticeUnitDoneMessage({required this.courseFinished});
+
+  factory PracticeUnitDoneMessage.fromJson(Map<String, dynamic> json) {
+    return PracticeUnitDoneMessage(
+      courseFinished: json["course_finished"] as bool,
+    );
+  }
+}
+
+class PracticeFinishMessage extends PracticeWSMessage {
+  const PracticeFinishMessage();
+}
+
+class Language {
+  final String id;
+  final String name;
+
+  Language({required this.id, required this.name});
+
+  factory Language.fromJson(Map<String, dynamic> json) {
+    return Language(id: json["id"] as String, name: json["name"] as String);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {"id": id, "name": name};
   }
 }

@@ -28,15 +28,13 @@ auth-validation-username-required = Bitte gib deinen Anzeigenamen ein!
 auth-validation-username-too-long = Der Anzeigename darf maximal {$maxChars} Zeichen lang sein!
 
 # Settings
-settings-appearance = Aussehen
+settings-appearance = Darstellung
 settings-appearance-theme-mode = Thema
 settings-appearance-theme-mode-light = Hell
 settings-appearance-theme-mode-dark = Dunkel
 settings-appearance-theme-mode-system = System
-settings-appearance-theme-mode-select-label = Wähle den Thema-Modus
 
 settings-language = Sprache
-settings-language-select-label = Sprache auswählen
 
 settings-theme = {$themeMode ->
         [dark] Dunkel

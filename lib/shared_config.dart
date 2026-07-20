@@ -5,9 +5,10 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Ordered list of candidate API server base URLs.
 const List<String> _candidateBaseUrls = [
-'http://192.168.178.43:9000/',
-'http://192.168.178.59:9000/',
-  'https://lernilotest.scaui.dev/'
+  'http://192.168.178.43:9000/',
+  'http://192.168.178.57:9000/',
+  'http://192.168.178.59:9000/',
+  'https://lernilotest.scaui.dev/',
 ];
 
 String baseUrl = _candidateBaseUrls.first;
@@ -28,8 +29,7 @@ Future<void> resolveBaseUrl() async {
         print("using url $candidate");
         baseUrl = candidate;
         return;
-      }
-      else {
+      } else {
         print(response.data);
       }
     } catch (e) {

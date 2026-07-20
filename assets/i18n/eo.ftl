@@ -42,10 +42,8 @@ settings-appearance-theme-mode = Temo
 settings-appearance-theme-mode-light = Luma
 settings-appearance-theme-mode-dark = Malluma
 settings-appearance-theme-mode-system = Sistemo
-settings-appearance-theme-mode-select-label = Elekti temreĝimon
 
 settings-language = Lingvo
-settings-language-select-label = Elekti lingvon
 
 settings-theme = {$themeMode ->
         [dark] Malluma

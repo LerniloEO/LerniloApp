@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Public helpers to convert ThemeMode <-> String consistently across the app.
 ThemeMode themeModeFromString(String mode) {
   switch (mode) {
     case 'light':

@@ -1,6 +1,5 @@
 # Roadmap
 
+* [ ] Add option for updating profile
 * [ ] Add logging
 * [ ] Change default background color to dark gray
-* [ ] Rewrite vocab list view to reflect changes locally in the UI instead of re-fetching from the API.
-* [ ] Use the returned updated vocab lists and vocabs when updating (APIProvider)

@@ -142,6 +142,31 @@ class _SignupWidgetState extends State<SignupWidget> {
   final TextEditingController _nameController = TextEditingController(
     text: kDebugMode ? "Franz Weingartz" : "",
   );
+  String _selectedLanguage = "eng";
+
+  bool _isLoading = true;
+  List<Language> _languages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLanguages();
+  }
+
+  /*
+  TODO: remove _isLoading since it is no longer required
+   (languages are loaded on startup)
+  */
+  Future<void> _loadLanguages() async {
+    final languages = context.read<APIProvider>().supportedLanguages;
+
+    if (!mounted) return;
+
+    setState(() {
+      _languages = languages;
+      _isLoading = false;
+    });
+  }
 
   Future<void> _submit() async {
     if (_formKey.currentState!.validate()) {
@@ -151,6 +176,7 @@ class _SignupWidgetState extends State<SignupWidget> {
           _emailController.text,
           _nameController.text,
           _passwordController.text,
+          _selectedLanguage,
         );
       } on EmailAddressAlreadyExists {
         showDialog(
@@ -192,96 +218,119 @@ class _SignupWidgetState extends State<SignupWidget> {
     return Scaffold(
       appBar: AppBar(),
       body: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.how_to_reg,
-                size: 64,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 24),
-              TText(
-                "signup-title",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: 350,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        EmailInput(
-                          controller: _emailController,
-                          isNewUser: true,
-                        ),
-                        PasswordInput(
-                          controller: _passwordController,
-                          isNewPassword: true,
-                        ),
-                        PasswordInput(
-                          controller: _passwordConfirmController,
-                          hintText: context.watch<TranslationProvider>().t(
-                            "auth-password-confirm-label",
-                          ),
-                          validator: (value) {
-                            if (value != _passwordController.text) {
-                              return context.read<TranslationProvider>().t(
-                                "auth-validation-passwords-no-match",
-                              );
-                            }
-                            return null;
-                          },
-                          noAutofillHints: true,
-                        ),
-                        TextFormField(
-                          decoration: InputDecoration(
-                            labelText: context.watch<TranslationProvider>().t(
-                              "auth-username-label",
-                            ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return context.read<TranslationProvider>().t(
-                                "auth-validation-username-required",
-                              );
-                            }
-                            if (value.length > 255) {
-                              return context.read<TranslationProvider>().t(
-                                "auth-validation-username-too-long",
-                                {"maxChars": "255"},
-                              );
-                            }
-                            return null;
-                          },
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          keyboardType: TextInputType.name,
-                          controller: _nameController,
-                          textInputAction: TextInputAction.done,
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: 250,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              _submit();
-                            },
-                            child: TText("signup-submit-button"),
-                          ),
-                        ),
-                      ],
+        child: _isLoading
+            ? CircularProgressIndicator()
+            : SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.how_to_reg,
+                      size: 64,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
-                  ),
+                    const SizedBox(height: 24),
+                    TText(
+                      "signup-title",
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: 350,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              EmailInput(
+                                controller: _emailController,
+                                isNewUser: true,
+                              ),
+                              PasswordInput(
+                                controller: _passwordController,
+                                isNewPassword: true,
+                              ),
+                              PasswordInput(
+                                controller: _passwordConfirmController,
+                                hintText: context
+                                    .watch<TranslationProvider>()
+                                    .t("auth-password-confirm-label"),
+                                validator: (value) {
+                                  if (value != _passwordController.text) {
+                                    return context
+                                        .read<TranslationProvider>()
+                                        .t(
+                                          "auth-validation-passwords-no-match",
+                                        );
+                                  }
+                                  return null;
+                                },
+                                noAutofillHints: true,
+                              ),
+                              TextFormField(
+                                decoration: InputDecoration(
+                                  labelText: context
+                                      .watch<TranslationProvider>()
+                                      .t("auth-username-label"),
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return context
+                                        .read<TranslationProvider>()
+                                        .t("auth-validation-username-required");
+                                  }
+                                  if (value.length > 255) {
+                                    return context
+                                        .read<TranslationProvider>()
+                                        .t(
+                                          "auth-validation-username-too-long",
+                                          {"maxChars": "255"},
+                                        );
+                                  }
+                                  return null;
+                                },
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                keyboardType: TextInputType.name,
+                                controller: _nameController,
+                                textInputAction: TextInputAction.done,
+                              ),
+                              DropdownButtonFormField<String>(
+                                initialValue: _selectedLanguage,
+                                items: [
+                                  for (var lang in _languages)
+                                    DropdownMenuItem(
+                                      value: lang.id,
+                                      child: Text(lang.name),
+                                    ),
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  setState(() {
+                                    _selectedLanguage = value;
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 24),
+                              SizedBox(
+                                width: 250,
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    _submit();
+                                  },
+                                  child: TText("signup-submit-button"),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }

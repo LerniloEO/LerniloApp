@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
+import 'package:lernilo/provider/theme_provider.dart';
 import 'package:lernilo/provider/translation_provider.dart';
 import 'package:provider/provider.dart';
-
-import 'package:lernilo/provider/theme_provider.dart';
 
 class Settings extends StatelessWidget {
   const Settings({super.key});
@@ -32,15 +31,10 @@ class Settings extends StatelessWidget {
                             }),
                           ),
                     ),
-                    onPressed: (context) {
-                      _showThemeModeDialog(context);
+                    onPressed: (context) async {
+                      await _showThemeSelection(context);
                     },
                   ),
-                ],
-              ),
-              SettingsSection(
-                title: TText('settings-language'),
-                tiles: [
                   SettingsTile.navigation(
                     leading: const Icon(Icons.language),
                     title: TText("settings-language"),
@@ -51,8 +45,8 @@ class Settings extends StatelessWidget {
                         ),
                       ),
                     ),
-                    onPressed: (context) {
-                      _showLanguageDialog(context);
+                    onPressed: (context) async {
+                      await _showLanguageSelection(context);
                     },
                   ),
                 ],
@@ -64,73 +58,70 @@ class Settings extends StatelessWidget {
     );
   }
 
-  void _showThemeModeDialog(BuildContext context) {
+  Future<void> _showThemeSelection(BuildContext context) async {
     final themeProvider = context.read<ThemeProvider>();
-    final current = themeProvider.themeMode;
-    showDialog(
+    final currentTheme = themeProvider.themeMode;
+
+    final theme = await showPicker(
       context: context,
-      builder: (context) => AlertDialog(
-        title: TText("settings-appearance-theme-mode-select-label"),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: TText("settings-appearance-theme-mode-light"),
-              trailing: current == ThemeMode.light
-                  ? const Icon(Icons.check)
-                  : null,
-              onTap: () {
-                themeProvider.setThemeMode(ThemeMode.light);
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              title: TText("settings-appearance-theme-mode-dark"),
-              trailing: current == ThemeMode.dark
-                  ? const Icon(Icons.check)
-                  : null,
-              onTap: () {
-                themeProvider.setThemeMode(ThemeMode.dark);
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              title: TText("settings-appearance-theme-mode-system"),
-              trailing: current == ThemeMode.system
-                  ? const Icon(Icons.check)
-                  : null,
-              onTap: () {
-                themeProvider.setThemeMode(ThemeMode.system);
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        ),
-      ),
+      values: ThemeMode.values,
+      currentValue: currentTheme,
+      labelBuilder: (theme) {
+        switch (theme) {
+          case ThemeMode.system:
+            return TText("settings-appearance-theme-mode-system");
+          case ThemeMode.light:
+            return TText("settings-appearance-theme-mode-light");
+          case ThemeMode.dark:
+            return TText("settings-appearance-theme-mode-dark");
+        }
+      },
     );
+    if (theme != null) {
+      themeProvider.setThemeMode(theme);
+    }
   }
 
-  void _showLanguageDialog(BuildContext context) {
+  Future<void> _showLanguageSelection(BuildContext context) async {
     final translationProvider = context.read<TranslationProvider>();
-    final current = translationProvider.currentLocale;
-    showDialog(
+    final currentLocale = translationProvider.currentLocale;
+
+    final locale = await showPicker(
       context: context,
-      builder: (context) => AlertDialog(
-        title: TText("settings-language-select-label"),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: translationProvider.availableLocales.map((locale) {
-            return ListTile(
-              title: Text(translationProvider.getLocaleName(locale)),
-              trailing: current == locale ? const Icon(Icons.check) : null,
-              onTap: () {
-                translationProvider.switchLocale(locale);
-                Navigator.of(context).pop();
-              },
-            );
-          }).toList(),
-        ),
-      ),
+      values: translationProvider.availableLocales,
+      currentValue: currentLocale,
+      labelBuilder: (locale) => Text(translationProvider.getLocaleName(locale)),
+    );
+    if (locale != null) {
+      translationProvider.switchLocale(locale);
+    }
+  }
+
+  Future<T?> showPicker<T>({
+    required BuildContext context,
+    required List<T> values,
+    required T currentValue,
+    required Widget Function(T) labelBuilder,
+  }) {
+    return showModalBottomSheet<T>(
+      showDragHandle: true,
+      enableDrag: true,
+      context: context,
+      builder: (context) {
+        return RadioGroup<T>(
+          groupValue: currentValue,
+          onChanged: (value) => Navigator.pop(context, value),
+          child: SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final value in values)
+                  RadioListTile<T>(value: value, title: labelBuilder(value)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
