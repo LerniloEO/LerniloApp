@@ -84,8 +84,8 @@ class APIProvider extends ChangeNotifier {
 
     if (isLoggedIn) {
       user = await _getUserData();
-      await _startup();
     }
+    await _startup();
 
     isLoading = false;
     notifyListeners();
@@ -114,7 +114,6 @@ class APIProvider extends ChangeNotifier {
 
     await authService.login(username, password);
     user = await _getUserData();
-    await _startup();
     _stopLoading();
   }
 
@@ -126,7 +125,6 @@ class APIProvider extends ChangeNotifier {
   ) async {
     _startLoading();
     user = await authService.signup(email, name, password, lang);
-    await _startup();
     _stopLoading();
   }
 
