@@ -31,16 +31,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
       await feedbackGate.future;
     }
 
-    // TODO: why?
-    // if (!mounted) {
-    //   return Future<int>.error(
-    //     StateError('Practice widget is no longer mounted.'),
-    //   );
-    // }
-
     final previousAnswer = _pendingAnswer;
     if (previousAnswer != null && !previousAnswer.isCompleted) {
-      // TODO: How is this possible?
+      // Should never happen.
       previousAnswer.completeError(
         StateError(
           'Received a new question before answering the previous one.',
@@ -56,7 +49,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _queueFeedback(PracticeFeedbackMessage feedback) {
-    // TODO: again, why?
     if (!mounted) {
       return;
     }
@@ -113,16 +105,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         return;
       }
 
-      /*
-      TODO: since the practice is done after the last question, its
-       feedback will never be shown. We need to call the setState block below
-       after the last feedback was shown (and the user clicked "ok")
-      */
-
       setState(() {
-        _pendingAnswer = null;
-        _feedbackAcknowledgeGate = null;
-        _pendingFeedback = null;
         ended = true;
       });
     }
@@ -153,7 +136,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startPractice();
-      started = true;
+      setState(() {
+        started = true;
+      });
     });
   }
 
@@ -163,8 +148,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final questionMessage = apiProvider.currentPracticeQuestion;
     final feedback = apiProvider.lastPracticeFeedback;
     final unitDone = apiProvider.lastUnitDone;
-
-    print("build: ${apiProvider.lastPracticeFeedback}");
 
     if (feedback != null &&
         feedback.questionId != _lastHandledFeedbackQuestionId) {
