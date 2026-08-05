@@ -134,11 +134,21 @@ class AuthService {
     return (accessToken: accessToken, refreshToken: refreshToken);
   }
 
-  Future<User> signup(String email, String name, String password, String lang) async {
+  Future<User> signup(
+    String email,
+    String name,
+    String password,
+    String lang,
+  ) async {
     try {
       final response = await _authDio.post(
         "/login/signup",
-        data: {"email": email, "name": name, "password": password, "lang": lang},
+        data: {
+          "email": email,
+          "name": name,
+          "password": password,
+          "lang": lang,
+        },
       );
       return User.fromJson(response.data);
     } on DioException catch (e) {

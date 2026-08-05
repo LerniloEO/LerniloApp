@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lernilo/shared_config.dart';
 import 'package:lernilo/provider/translation_provider.dart';
+import 'package:lernilo/shared_config.dart';
 import 'package:provider/provider.dart';
 
 class NotImplementedPage extends StatelessWidget {

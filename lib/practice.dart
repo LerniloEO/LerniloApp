@@ -82,9 +82,7 @@ class _PracticePageState extends State<PracticePage> {
       ),
       body: apiProvider.practiceError != null
           ? ErrorDisplay(
-              message: context.read<TranslationProvider>().t(
-                'error-generic',
-              ),
+              message: context.read<TranslationProvider>().t('error-generic'),
             )
           : Padding(
               padding: EdgeInsets.all(16),
