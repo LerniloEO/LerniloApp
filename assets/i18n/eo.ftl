@@ -54,6 +54,7 @@ settings-theme = {$themeMode ->
 
 # Eraraj mesaĝoj
 error-title = Eraro
+error-generic = Okazis eraro
 error-loading-data = Ne eblis ŝargi datumojn
 error-no-data = Neniu disponebla datumoj
 error-retry-button = Reprovi

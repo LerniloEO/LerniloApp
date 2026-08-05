@@ -22,7 +22,6 @@ class APIProvider extends ChangeNotifier {
 
   bool isPracticeRunning = false;
   PracticeQuestionMessage? currentPracticeQuestion;
-  PracticeFeedbackMessage? lastPracticeFeedback;
   PracticeUnitDoneMessage? lastUnitDone;
   String? practiceError;
 
@@ -155,7 +154,6 @@ class APIProvider extends ChangeNotifier {
   void resetPracticeState() {
     isPracticeRunning = false;
     currentPracticeQuestion = null;
-    lastPracticeFeedback = null;
     lastUnitDone = null;
     practiceError = null;
   }
@@ -163,6 +161,7 @@ class APIProvider extends ChangeNotifier {
   Future<void> startPracticeSession({
     required FutureOr<int> Function(PracticeQuestion question)
     answerForQuestion,
+    FutureOr<void> Function(PracticeFeedbackMessage message)? onFeedback,
   }) async {
     resetPracticeState();
     isPracticeRunning = true;
@@ -175,9 +174,8 @@ class APIProvider extends ChangeNotifier {
           currentPracticeQuestion = message;
           notifyListeners();
         },
-        onFeedback: (message) {
-          lastPracticeFeedback = message;
-          notifyListeners();
+        onFeedback: (message) async {
+          await onFeedback?.call(message);
         },
         onUnitDone: (message) {
           lastUnitDone = message;

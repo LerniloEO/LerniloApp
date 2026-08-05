@@ -17,14 +17,15 @@ class PracticeSocketClient {
     required FutureOr<int> Function(PracticeQuestion question)
     answerForQuestion,
     void Function(PracticeQuestionMessage message)? onQuestion,
-    void Function(PracticeFeedbackMessage message)? onFeedback,
+    FutureOr<void> Function(PracticeFeedbackMessage message)? onFeedback,
     void Function(PracticeUnitDoneMessage message)? onUnitDone,
     void Function()? onFinished,
+    void Function(Object error)? onError,
   }) async {
     final token = await accessTokenProvider();
     final uri = Uri.parse(
       baseUrl,
-    ).replace(path: "/course/practice", queryParameters: null);
+    ).replace(path: '/course/practice', queryParameters: null);
 
     final channel = IOWebSocketChannel.connect(
       uri,
@@ -42,21 +43,23 @@ class PracticeSocketClient {
 
           channel.sink.add(
             jsonEncode({
-              "type": "answer",
-              "question_id": message.questionId,
-              "answer": answer,
+              'type': 'answer',
+              'question_id': message.questionId,
+              'answer': answer,
             }),
           );
         } else if (message is PracticeFeedbackMessage) {
-          onFeedback?.call(message);
+          await onFeedback?.call(message);
         } else if (message is PracticeUnitDoneMessage) {
           onUnitDone?.call(message);
-          continue;
         } else if (message is PracticeFinishMessage) {
           onFinished?.call();
-          break;
+          return;
         }
       }
+    } catch (error) {
+      onError?.call(error);
+      rethrow;
     } finally {
       await channel.sink.close();
     }

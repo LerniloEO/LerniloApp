@@ -54,6 +54,7 @@ settings-theme = {$themeMode ->
 
 # Error Messages
 error-title = Error
+error-generic = An error has occurred
 error-loading-data = Failed to load data
 error-no-data = No data available
 error-retry-button = Retry

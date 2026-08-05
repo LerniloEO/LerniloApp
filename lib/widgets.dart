@@ -16,11 +16,7 @@ class PageSelector extends StatefulWidget {
 class _PageSelectorState extends State<PageSelector> {
   int _selectedIndex = 0;
 
-  late final List<Widget> _pages = [
-    HomePage(),
-    DebugPage(),
-    const Settings(),
-  ];
+  late final List<Widget> _pages = [HomePage(), DebugPage(), const Settings()];
 
   @override
   Widget build(BuildContext context) {
@@ -62,25 +58,22 @@ class HomePage extends StatelessWidget {
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
-          child: ElevatedButton(
-            onPressed: () {
-              final apiProvider = context.read<APIProvider>();
-              apiProvider.resetPracticeState();
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ElevatedButton(
+                onPressed: () {
+                  final apiProvider = context.read<APIProvider>();
+                  apiProvider.resetPracticeState();
 
-              print("opened");
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PracticeScreen(
-                    onFinish: () {
-                      print("closed");
-                      Navigator.pop(context);
-                    },
-                  ),
-                ),
-              );
-            },
-            child: Text("Start lesson"),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => PracticePage()),
+                  );
+                },
+                child: Text("Start lesson"),
+              ),
+            ],
           ),
         ),
       ),
