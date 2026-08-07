@@ -1,5 +1,7 @@
 class EmailAddressAlreadyExists implements Exception {}
 
+class InvalidEmailAddress implements Exception {}
+
 class User {
   final String email;
   final String name;

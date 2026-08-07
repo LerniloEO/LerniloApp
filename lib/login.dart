@@ -28,9 +28,12 @@ class _LoginWidgetState extends State<LoginWidget> {
 
   Future<void> _submit() async {
     if (_formKey.currentState!.validate()) {
-      final api = context.read<APIProvider>();
+      final apiProvider = context.read<APIProvider>();
       try {
-        await api.login(_emailController.text, _passwordController.text);
+        await apiProvider.login(
+          _emailController.text,
+          _passwordController.text,
+        );
       } on DioException {
         showDialog(
           context: appNavigatorKey.currentContext!,
@@ -162,51 +165,46 @@ class _SignupWidgetState extends State<SignupWidget> {
   String _selectedLanguage = "eng";
 
   Future<void> _submit() async {
+    final apiProvider = context.read<APIProvider>();
+
     if (_formKey.currentState!.validate()) {
+      Widget? errorMessage;
+
       try {
-        final api = context.read<APIProvider>();
-        await api.signup(
+        await apiProvider.signup(
           _emailController.text,
           _nameController.text,
           _passwordController.text,
           _selectedLanguage,
         );
       } on EmailAddressAlreadyExists {
-        showDialog(
-          context: appNavigatorKey.currentContext!,
-          builder: (context) => AlertDialog(
-            title: TText("signup-failed"),
-            content: TText("signup-email-already-in-use"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: TText("signup-failed-dismiss"),
-              ),
-            ],
-          ),
-        );
+        errorMessage = TText("signup-email-already-in-use");
+      } on InvalidEmailAddress {
+        errorMessage = TText("signup-email-invalid");
       } catch (e) {
+        errorMessage = Text(e.toString());
+        rethrow;
+      }
+
+      if (errorMessage != null) {
         showDialog(
           context: appNavigatorKey.currentContext!,
           builder: (context) => AlertDialog(
             title: TText("signup-failed"),
-            content: Text(e.toString()),
+            content: errorMessage,
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Navigator.pop(context),
                 child: TText("signup-failed-dismiss"),
               ),
             ],
           ),
         );
-        rethrow;
       }
 
       if (!mounted) return;
 
-      final api = context.read<APIProvider>();
-
-      if (api.user != null) {
+      if (apiProvider.user != null) {
         Navigator.of(context).pop();
       }
     }

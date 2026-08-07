@@ -18,12 +18,13 @@ signup-title = Please sign up to continue
 signup-submit-button = Sign Up
 signup-failed = Signup failed
 signup-email-already-in-use = An account with this email already exists.
+signup-email-invalid = Invalid email.
 signup-failed-dismiss = Dismiss
 
 auth-email-label = Email
 auth-password-label = Password
 auth-password-confirm-label = Confirm Password
-auth-password-old-label = Currentflutt password
+auth-password-old-label = Current password
 auth-username-label = Username
 auth-password-reset-not-implemented = Password reset is not implemented yet.
 

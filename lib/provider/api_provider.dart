@@ -102,12 +102,15 @@ class APIProvider extends ChangeNotifier {
     return (body as List).map((e) => Language.fromJson(e)).toList();
   }
 
-  Future<void> login(String username, String password) async {
+  Future<void> login(String email, String password) async {
     _startLoading();
 
-    await authService.login(username, password);
-    user = await _getUserData();
-    _stopLoading();
+    try {
+      await authService.login(email, password);
+      user = await _getUserData();
+    } finally {
+      _stopLoading();
+    }
   }
 
   Future<void> signup(
@@ -117,8 +120,12 @@ class APIProvider extends ChangeNotifier {
     String lang,
   ) async {
     _startLoading();
-    user = await authService.signup(email, name, password, lang);
-    _stopLoading();
+    try {
+      user = await authService.signup(email, name, password, lang);
+      login(email, password);
+    } finally {
+      _stopLoading();
+    }
   }
 
   Future<void> _startup() async {
@@ -160,11 +167,12 @@ class APIProvider extends ChangeNotifier {
 
   Future<void> deleteAccount() async {
     await dio.delete("/me");
+    logout(callServer: false);
   }
 
-  Future<void> logout() async {
+  Future<void> logout({bool callServer = true}) async {
     _startLoading();
-    await authService.logout();
+    await authService.logout(callServer: callServer);
     user = null;
     _stopLoading();
   }

@@ -18,6 +18,7 @@ signup-title = Bitte registriere dich, um fortzufahren
 signup-submit-button = Registrieren
 signup-failed = Registrierung fehlgeschlagen
 signup-email-already-in-use = Ein Konto mit dieser E-Mail existiert bereits.
+signup-email-invalid = Ungültige Email-Adresse.
 signup-failed-dismiss = Schließen
 
 auth-email-label = E-Mail

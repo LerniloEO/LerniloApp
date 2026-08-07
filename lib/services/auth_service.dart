@@ -151,17 +151,27 @@ class AuthService {
       if (e.response?.statusCode == 409) {
         throw EmailAddressAlreadyExists();
       }
+      if (e.response?.statusCode == 422) {
+        final data = e.response!.data;
+        if (data is Map<String, dynamic> &&
+            data["status_code"] == 422 &&
+            data["message"] is String) {
+          throw InvalidEmailAddress();
+        }
+      }
       rethrow;
     }
   }
 
-  Future<void> logout() async {
-    try {
-      await _authDio.post(
-        "/login/logout",
-        data: {"refresh_token": _tokenManager.refreshToken},
-      );
-    } catch (_) {}
+  Future<void> logout({bool callServer = true}) async {
+    if (callServer) {
+      try {
+        await _authDio.post(
+          "/login/logout",
+          data: {"refresh_token": _tokenManager.refreshToken},
+        );
+      } catch (_) {}
+    }
 
     await _refreshStorage.clear();
     _tokenManager.setToken(_emptyTokenStore);

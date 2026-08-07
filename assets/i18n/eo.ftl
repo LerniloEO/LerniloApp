@@ -18,6 +18,7 @@ signup-title = Bonvoli registriĝi por daŭrigi
 signup-submit-button = Registriĝi
 signup-failed = Registriĝo malsukcesis
 signup-email-already-in-use = Jam eksistas konto kun ĉi tiu retpoŝtadreso.
+signup-email-invalid = Malĝusta retpoŝtadreso.
 signup-failed-dismiss = Fermi
 
 auth-email-label = Retpoŝtadreso
