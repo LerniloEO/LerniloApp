@@ -112,6 +112,8 @@ class _LoginWidgetState extends State<LoginWidget> {
                                 showNotImplementedDialog(
                                   child: TText(
                                     "auth-password-reset-not-implemented",
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context).textTheme.bodyLarge,
                                   ),
                                 );
                               },
