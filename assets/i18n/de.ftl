@@ -1,12 +1,18 @@
 # Navigation
-nav-home = Home
+nav-home = Zuhause
+nav-debug = Entwicklung
 nav-settings = Einstellungen
+nav-practice = Üben
 
 # Login and Signup Screen
 login-title = Bitte melde dich an, um fortzufahren
 login-submit-button = Anmelden
 login-forgot-password = Passwort vergessen
 login-create-account = Konto erstellen
+
+login-failed = Anmeldung fehlgeschlagen
+login-failed-credentials = Falscher Name oder Passwort.
+login-failed-dismiss = Schließen
 
 signup-title = Bitte registriere dich, um fortzufahren
 signup-submit-button = Registrieren
@@ -17,8 +23,11 @@ signup-failed-dismiss = Schließen
 auth-email-label = E-Mail
 auth-password-label = Passwort
 auth-password-confirm-label = Passwort bestätigen
+auth-password-old-label = Aktuelles Passwort
 auth-username-label = Anzeigename
 auth-password-reset-not-implemented = Passwort-Zurücksetzung ist noch nicht implementiert.
+
+auth-logout = Abmelden
 
 auth-validation-invalid-email = Bitte gib eine gültige E-Mail-Adresse ein!
 auth-validation-password-too-short = Das Passwort muss mindestens {$minChars} Zeichen lang sein!
@@ -43,6 +52,12 @@ settings-theme = {$themeMode ->
         *[other] Unbekanntes Thema
     }
 
+settings-account = Konto
+settings-account-change-password = Passwort ändern
+settings-account-export-data = Kontodaten exportieren
+settings-account-delete = Konto löschen
+settings-account-delete-confirm-subject = dein Konto
+
 # Error Messages
 error-title = Fehler
 error-generic = Ein Fehler ist aufgetreten
@@ -55,8 +70,18 @@ button-ok = OK
 button-cancel = Abbrechen
 button-delete = Löschen
 button-discard = Verwerfen
+button-save = Speichern
 
 confirm-delete-title = Löschen bestätigen
 confirm-delete-message = Möchtest du { $item } wirklich löschen?
 confirm-discard-changes-title = Änderungen verwerfen?
 confirm-discard-changes-message = Möchtest du deine Änderungen wirklich verwerfen?
+
+# Debug
+debug-server = Du bist mir {$server} verbunden
+
+# Practice
+practice-feedback-correct = Richtig
+practice-feedback-wrong = Falsch
+practice-feedback-continue = Weiter
+practice-start = Übung starten

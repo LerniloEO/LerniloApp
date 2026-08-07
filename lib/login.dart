@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,23 @@ class _LoginWidgetState extends State<LoginWidget> {
   Future<void> _submit() async {
     if (_formKey.currentState!.validate()) {
       final api = context.read<APIProvider>();
-      await api.login(_emailController.text, _passwordController.text);
+      try {
+        await api.login(_emailController.text, _passwordController.text);
+      } on DioException {
+        showDialog(
+          context: appNavigatorKey.currentContext!,
+          builder: (context) => AlertDialog(
+            title: TText("login-failed"),
+            content: TText("login-failed-credentials"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: TText("login-failed-dismiss"),
+              ),
+            ],
+          ),
+        );
+      }
     }
   }
 
@@ -78,7 +95,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                           width: 250,
                           child: ElevatedButton(
                             onPressed: () async {
-                              _submit();
+                              await _submit();
                             },
                             child: TText("login-submit-button"),
                           ),
@@ -168,6 +185,21 @@ class _SignupWidgetState extends State<SignupWidget> {
             ],
           ),
         );
+      } catch (e) {
+        showDialog(
+          context: appNavigatorKey.currentContext!,
+          builder: (context) => AlertDialog(
+            title: TText("signup-failed"),
+            content: Text(e.toString()),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: TText("signup-failed-dismiss"),
+              ),
+            ],
+          ),
+        );
+        rethrow;
       }
 
       if (!mounted) return;
@@ -291,7 +323,7 @@ class _SignupWidgetState extends State<SignupWidget> {
                           width: 250,
                           child: ElevatedButton(
                             onPressed: () async {
-                              _submit();
+                              await _submit();
                             },
                             child: TText("signup-submit-button"),
                           ),

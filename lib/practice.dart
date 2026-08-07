@@ -43,12 +43,18 @@ class _PracticePageState extends State<PracticePage> {
       builder: (context) => ListView(
         shrinkWrap: true,
         children: [
-          ListTile(title: Text(feedback.correct ? "Correct" : "Wrong")),
+          ListTile(
+            title: TText(
+              feedback.correct
+                  ? "practice-feedback-correct"
+                  : "practice-feedback-wrong",
+            ),
+          ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: Text("Continue"),
+            child: TText("practice-feedback-continue"),
           ),
         ],
       ),
@@ -74,7 +80,7 @@ class _PracticePageState extends State<PracticePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Practice"),
+        title: TText("nav-practice"),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
           child: LinearProgressIndicator(value: progressValue),

@@ -144,6 +144,30 @@ class APIProvider extends ChangeNotifier {
     return User.fromJson(body);
   }
 
+  Future<void> updateUser({String? name, String? email, String? lang}) async {
+    final response = await dio.patch(
+      "/me",
+      data: {"name": ?name, "email": ?email, "lang": ?lang},
+    );
+    final body = response.data;
+    user = User.fromJson(body);
+    notifyListeners();
+  }
+
+  Future<void> changePassword({
+    required String current,
+    required String newPassword,
+  }) async {
+    await dio.post(
+      "/login/change-password",
+      data: {"current_password": current, "new_password": newPassword},
+    );
+  }
+
+  Future<void> deleteAccount() async {
+    await dio.delete("/me");
+  }
+
   Future<void> logout() async {
     _startLoading();
     await authService.logout();

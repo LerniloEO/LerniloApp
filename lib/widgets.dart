@@ -20,6 +20,8 @@ class _PageSelectorState extends State<PageSelector> {
 
   @override
   Widget build(BuildContext context) {
+    var translationProvider = context.watch<TranslationProvider>();
+
     return Scaffold(
       body: _pages[_selectedIndex],
       bottomNavigationBar: NavigationBar(
@@ -32,15 +34,15 @@ class _PageSelectorState extends State<PageSelector> {
         destinations: [
           NavigationDestination(
             icon: Icon(Icons.home),
-            label: context.watch<TranslationProvider>().t('nav-home'),
+            label: translationProvider.t("nav-home"),
           ),
           NavigationDestination(
             icon: Icon(Icons.bug_report),
-            label: 'Debug', // TODO: translate or remove
+            label: translationProvider.t("nav-debug"),
           ),
           NavigationDestination(
             icon: Icon(Icons.settings),
-            label: context.watch<TranslationProvider>().t('nav-settings'),
+            label: translationProvider.t("nav-settings"),
           ),
         ],
       ),
@@ -71,7 +73,7 @@ class HomePage extends StatelessWidget {
                     MaterialPageRoute(builder: (context) => PracticePage()),
                   );
                 },
-                child: Text("Start lesson"),
+                child: TText("practice-start"),
               ),
             ],
           ),

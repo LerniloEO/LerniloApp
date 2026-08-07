@@ -1,12 +1,18 @@
 # Navigation
 nav-home = Home
+nav-debug = Debug
 nav-settings = Settings
+nav-practice = Practice
 
 # Login and Signup Screen
 login-title = Please log in to continue
 login-submit-button = Log In
 login-forgot-password = Forgot password
 login-create-account = Create account
+
+login-failed = Login failed
+login-failed-credentials = Wrong username or password.
+login-failed-dismiss = Dismiss
 
 signup-title = Please sign up to continue
 signup-submit-button = Sign Up
@@ -17,8 +23,11 @@ signup-failed-dismiss = Dismiss
 auth-email-label = Email
 auth-password-label = Password
 auth-password-confirm-label = Confirm Password
+auth-password-old-label = Currentflutt password
 auth-username-label = Username
 auth-password-reset-not-implemented = Password reset is not implemented yet.
+
+auth-logout = Logout
 
 auth-validation-invalid-email = Please enter a valid email address!
 auth-validation-password-too-short = Password must be at least {$minChars} {$minChars ->
@@ -52,6 +61,12 @@ settings-theme = {$themeMode ->
         *[other] Unknown Theme
     }
 
+settings-account = Account
+settings-account-change-password = Change password
+settings-account-export-data = Export your account data
+settings-account-delete = Delete account
+settings-account-delete-confirm-subject = your account
+
 # Error Messages
 error-title = Error
 error-generic = An error has occurred
@@ -64,8 +79,18 @@ button-ok = OK
 button-cancel = Cancel
 button-delete = Delete
 button-discard = Discard
+button-save = Save
 
 confirm-delete-title = Confirm Deletion
 confirm-delete-message = Are you sure you want to delete { $item }?
 confirm-discard-changes-title = Discard Changes?
 confirm-discard-changes-message = Are you sure you want to discard your changes?
+
+# Debug
+debug-server = You are connected to {$server}
+
+# Practice
+practice-feedback-correct = Correct
+practice-feedback-wrong = Wrong
+practice-feedback-continue = Continue
+practice-start = Start lesson

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lernilo/provider/api_provider.dart';
+import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/shared_config.dart';
 import 'package:provider/provider.dart';
 
@@ -9,19 +10,12 @@ class DebugPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Debug")),
+      appBar: AppBar(title: TText("nav-debug")),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text("You are connected to $baseUrl"),
-            SizedBox(height: 100),
-            ElevatedButton(
-              onPressed: () async {
-                await context.read<APIProvider>().logout();
-              },
-              child: Text("Logout"),
-            ),
+            TText("debug-server", args: {"server": baseUrl}),
             SizedBox(height: 20),
             Consumer<APIProvider>(
               builder: (_, apiProvider, _) {

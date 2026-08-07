@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
+import 'package:lernilo/login.dart';
+import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/provider/theme_provider.dart';
 import 'package:lernilo/provider/translation_provider.dart';
+import 'package:lernilo/utils.dart';
 import 'package:provider/provider.dart';
 
 class Settings extends StatelessWidget {
@@ -51,6 +54,7 @@ class Settings extends StatelessWidget {
                   ),
                 ],
               ),
+              _buildAccountSettings(context),
             ],
           ),
         ),
@@ -122,6 +126,261 @@ class Settings extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<({String username, String email, String lang})?> showAccountDialog({
+    required BuildContext context,
+    required String username,
+    required String email,
+    required String lang,
+  }) async {
+    final formKey = GlobalKey<FormState>();
+
+    final TextEditingController usernameController = TextEditingController(
+      text: username,
+    );
+    final TextEditingController emailController = TextEditingController(
+      text: email,
+    );
+    String selectedLanguage = lang;
+
+    void submit() async {
+      if (formKey.currentState!.validate()) {
+        Navigator.pop(context, (
+          username: usernameController.text,
+          email: emailController.text,
+          lang: selectedLanguage,
+        ));
+      }
+    }
+
+    return showDialog<({String username, String email, String lang})>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EmailInput(controller: emailController),
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: context.watch<TranslationProvider>().t(
+                    "auth-username-label",
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return context.read<TranslationProvider>().t(
+                      "auth-validation-username-required",
+                    );
+                  }
+                  if (value.length > 255) {
+                    return context.read<TranslationProvider>().t(
+                      "auth-validation-username-too-long",
+                      {"maxChars": "255"},
+                    );
+                  }
+                  return null;
+                },
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                keyboardType: TextInputType.name,
+                controller: usernameController,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => submit(),
+              ),
+
+              // Consumer<APIProvider>(
+              //   builder: (_, apiProvider, _) => DropdownButtonFormField<String>(
+              //     initialValue: selectedLanguage,
+              //     items: [
+              //       for (var lang in apiProvider.supportedLanguages)
+              //         DropdownMenuItem(value: lang.id, child: Text(lang.name)),
+              //     ],
+              //     onChanged: (value) {
+              //       if (value == null) return;
+              //       selectedLanguage = value;
+              //     },
+              //   ),
+              // ),
+              SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: TText("button-cancel"),
+                  ),
+                  ElevatedButton(
+                    onPressed: submit,
+                    child: TText("button-save"),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<({String currentPassword, String newPassword})?> showPasswordDialog({
+    required BuildContext context,
+  }) {
+    final formKey = GlobalKey<FormState>();
+
+    TextEditingController oldPasswordController = TextEditingController();
+    TextEditingController newPasswordController = TextEditingController();
+    TextEditingController newPasswordConfirmController =
+        TextEditingController();
+
+    void submit() {
+      if (formKey.currentState!.validate()) {
+        Navigator.pop(context, (
+          currentPassword: oldPasswordController.text,
+          newPassword: newPasswordController.text,
+        ));
+      }
+    }
+
+    final translationProvider = context.read<TranslationProvider>();
+
+    return showDialog<({String currentPassword, String newPassword})>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PasswordInput(
+                controller: oldPasswordController,
+                hintText: translationProvider.t("auth-password-old-label"),
+              ),
+              PasswordInput(
+                controller: newPasswordController,
+                hintText: translationProvider.t("auth-password-label"),
+                isNewPassword: true,
+              ),
+              PasswordInput(
+                controller: newPasswordConfirmController,
+                hintText: translationProvider.t("auth-password-confirm-label"),
+                isNewPassword: true,
+                validator: (value) {
+                  if (value != newPasswordController.text) {
+                    return context.read<TranslationProvider>().t(
+                      "auth-validation-passwords-no-match",
+                    );
+                  }
+                  return null;
+                },
+                onSubmit: submit,
+              ),
+              SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: TText("button-cancel"),
+                  ),
+                  ElevatedButton(
+                    onPressed: submit,
+                    child: TText("button-save"),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  SettingsSection _buildAccountSettings(BuildContext context) {
+    final apiProvider = context.watch<APIProvider>();
+    final translationProvider = context.watch<TranslationProvider>();
+
+    return SettingsSection(
+      title: TText("settings-account"),
+      tiles: [
+        SettingsTile.navigation(
+          title: Text(apiProvider.user!.name),
+          leading: Icon(Icons.person),
+          value: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(apiProvider.user!.email)],
+          ),
+          onPressed: (context) async {
+            final changes = await showAccountDialog(
+              context: context,
+              username: apiProvider.user!.name,
+              email: apiProvider.user!.email,
+              lang: apiProvider.user!.lang,
+            );
+            if (changes != null &&
+                (changes.username != apiProvider.user!.name ||
+                    changes.email != apiProvider.user!.email)) {
+              await apiProvider.updateUser(
+                name: changes.username == apiProvider.user!.name
+                    ? null
+                    : changes.username,
+                email: changes.email == apiProvider.user!.email
+                    ? null
+                    : changes.email,
+                // TODO: language changes are not yet working in the server
+                // lang: changes.lang == apiProvider.user!.lang
+                //     ? null
+                //     : changes.lang,
+              );
+            }
+          },
+        ),
+        SettingsTile.navigation(
+          title: TText("settings-account-change-password"),
+          leading: Icon(Icons.lock),
+          onPressed: (context) async {
+            final changes = await showPasswordDialog(context: context);
+            if (changes != null &&
+                changes.currentPassword != changes.newPassword) {
+              await apiProvider.changePassword(
+                current: changes.currentPassword,
+                newPassword: changes.newPassword,
+              );
+            }
+          },
+        ),
+        SettingsTile.navigation(
+          title: TText("auth-logout"),
+          leading: Icon(Icons.logout),
+          onPressed: (context) async {
+            await apiProvider.logout();
+          },
+        ),
+        // SettingsTile.navigation(
+        //   title: TText("settings-account-export-data"),
+        //   leading: Icon(Icons.download),
+        //   onPressed: (context) async {},
+        // ),
+        SettingsTile.navigation(
+          title: TText("settings-account-delete"),
+          leading: Icon(Icons.delete),
+          onPressed: (context) async {
+            final confirm = await showDeleteConfirmationDialog(
+              context,
+              translationProvider.t("settings-account-delete-confirm-subject"),
+            );
+            if (confirm != null && confirm) {
+              await apiProvider.deleteAccount();
+            }
+          },
+        ),
+      ],
     );
   }
 }
