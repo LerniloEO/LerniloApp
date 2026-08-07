@@ -46,13 +46,6 @@ settings-appearance-theme-mode-system = System
 
 settings-language = Sprache
 
-settings-theme = {$themeMode ->
-        [dark] Dunkel
-        [light] Hell
-        [system] System
-        *[other] Unbekanntes Thema
-    }
-
 settings-account = Konto
 settings-account-change-password = Passwort ändern
 settings-account-export-data = Kontodaten exportieren

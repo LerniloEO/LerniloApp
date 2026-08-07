@@ -55,13 +55,6 @@ settings-appearance-theme-mode-system = Sistemo
 
 settings-language = Lingvo
 
-settings-theme = {$themeMode ->
-        [dark] Malluma
-        [light] Luma
-        [system] Sistemo
-        *[other] Nekonata temo
-    }
-
 settings-account = Konto
 settings-account-change-password = Ŝanĝi pasvorton
 settings-account-export-data = Eksporti viajn kontajn datumojn

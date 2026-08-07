@@ -24,15 +24,9 @@ class Settings extends StatelessWidget {
                   SettingsTile.navigation(
                     leading: const Icon(Icons.brightness_6),
                     title: TText("settings-appearance-theme-mode"),
-                    value: Consumer2<ThemeProvider, TranslationProvider>(
-                      builder: (_, themeProvider, translationProvider, _) =>
-                          Text(
-                            translationProvider.t("settings-theme", {
-                              "themeMode": themeModeToString(
-                                themeProvider.themeMode,
-                              ),
-                            }),
-                          ),
+                    value: Consumer<ThemeProvider>(
+                      builder: (_, themeProvider, _) =>
+                          getThemeLabel(themeProvider.themeMode),
                     ),
                     onPressed: (context) async {
                       await _showThemeSelection(context);
@@ -62,6 +56,17 @@ class Settings extends StatelessWidget {
     );
   }
 
+  Widget getThemeLabel(ThemeMode theme) {
+    switch (theme) {
+      case ThemeMode.system:
+        return TText("settings-appearance-theme-mode-system");
+      case ThemeMode.light:
+        return TText("settings-appearance-theme-mode-light");
+      case ThemeMode.dark:
+        return TText("settings-appearance-theme-mode-dark");
+    }
+  }
+
   Future<void> _showThemeSelection(BuildContext context) async {
     final themeProvider = context.read<ThemeProvider>();
     final currentTheme = themeProvider.themeMode;
@@ -70,16 +75,7 @@ class Settings extends StatelessWidget {
       context: context,
       values: ThemeMode.values,
       currentValue: currentTheme,
-      labelBuilder: (theme) {
-        switch (theme) {
-          case ThemeMode.system:
-            return TText("settings-appearance-theme-mode-system");
-          case ThemeMode.light:
-            return TText("settings-appearance-theme-mode-light");
-          case ThemeMode.dark:
-            return TText("settings-appearance-theme-mode-dark");
-        }
-      },
+      labelBuilder: getThemeLabel,
     );
     if (theme != null) {
       themeProvider.setThemeMode(theme);
