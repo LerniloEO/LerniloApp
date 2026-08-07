@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:dio_refresh/dio_refresh.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lernilo/models.dart';
-import 'package:lernilo/shared_config.dart';
 
 final TokenStore _emptyTokenStore = TokenStore(
   accessToken: null,
@@ -29,12 +28,9 @@ class AuthService {
   final TokenManager _tokenManager = TokenManager.instance;
   final _SecureRefreshStorage _refreshStorage;
 
-  AuthService({
-    Dio? authDio,
-    FlutterSecureStorage? secureStorage,
-    BaseOptions? baseOptions,
-  }) : _authDio = authDio ?? Dio(baseOptions ?? BaseOptions(baseUrl: baseUrl)),
-       _refreshStorage = _SecureRefreshStorage(secureStorage);
+  AuthService({required String baseUrl, Dio? authDio})
+    : _authDio = authDio ?? Dio(BaseOptions(baseUrl: baseUrl)),
+      _refreshStorage = _SecureRefreshStorage();
 
   bool get isLoggedIn => _tokenManager.refreshToken != null;
 

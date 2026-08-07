@@ -64,6 +64,8 @@ error-generic = Ein Fehler ist aufgetreten
 error-loading-data = Daten konnten nicht geladen werden
 error-no-data = Keine Daten verfügbar
 error-retry-button = Erneut versuchen
+error-offline = Keine Verbindung zum Server möglich
+error-offline-subtitle = Bitte prüfe deine Internetverbindung und versuche es erneut.
 
 # Dialoge
 button-ok = OK
@@ -78,7 +80,7 @@ confirm-discard-changes-title = Änderungen verwerfen?
 confirm-discard-changes-message = Möchtest du deine Änderungen wirklich verwerfen?
 
 # Debug
-debug-server = Du bist mir {$server} verbunden
+debug-server = Du bist mit {$server} verbunden
 
 # Practice
 practice-feedback-correct = Richtig

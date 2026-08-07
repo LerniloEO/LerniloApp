@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/provider/translation_provider.dart';
-import 'package:lernilo/shared_config.dart';
 import 'package:provider/provider.dart';
 
 class DebugPage extends StatelessWidget {
@@ -12,22 +11,18 @@ class DebugPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: TText("nav-debug")),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TText("debug-server", args: {"server": baseUrl}),
-            SizedBox(height: 20),
-            Consumer<APIProvider>(
-              builder: (_, apiProvider, _) {
-                return Column(
-                  children: [
-                    for (var lang in apiProvider.supportedLanguages)
-                      Text("${lang.name} (${lang.id})"),
-                  ],
-                );
-              },
-            ),
-          ],
+        child: Consumer<APIProvider>(
+          builder: (_, apiProvider, _) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TText("debug-server", args: {"server": apiProvider.baseUrl}),
+                SizedBox(height: 20),
+                for (var lang in apiProvider.supportedLanguages)
+                  Text("${lang.name} (${lang.id})"),
+              ],
+            );
+          },
         ),
       ),
     );

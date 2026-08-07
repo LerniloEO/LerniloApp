@@ -74,6 +74,8 @@ error-generic = Okazis eraro
 error-loading-data = Ne eblis ŝargi datumojn
 error-no-data = Neniu disponebla datumoj
 error-retry-button = Reprovi
+error-offline = Ne eblas konektiĝi al la servilo
+error-offline-subtitle = Bonvolu kontroli vian retkonekton kaj provi denove.
 
 # Dialogoj
 button-ok = Bone

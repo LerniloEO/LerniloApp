@@ -4,13 +4,14 @@ import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/provider/theme_provider.dart';
 import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/shared_config.dart';
+import 'package:lernilo/utils.dart';
 import 'package:lernilo/widgets.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await resolveBaseUrl();
+  final baseUrl = await resolveBaseUrl();
 
   final translationProvider = TranslationProvider();
   await translationProvider.initialize();
@@ -18,27 +19,43 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => APIProvider()),
+        if (baseUrl != null)
+          ChangeNotifierProvider(
+            create: (context) => APIProvider(baseUrl: baseUrl),
+          ),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ChangeNotifierProvider(create: (context) => translationProvider),
       ],
-      child: App(),
+      child: App(serverFound: baseUrl != null),
     ),
   );
 }
 
 class App extends StatelessWidget {
-  const App({super.key});
+  final bool serverFound;
+
+  const App({super.key, required this.serverFound});
 
   @override
   Widget build(BuildContext context) {
+    final translationProvider = context.watch<TranslationProvider>();
+
     return MaterialApp(
       navigatorKey: appNavigatorKey,
       debugShowCheckedModeBanner: false,
       themeMode: context.watch<ThemeProvider>().themeMode,
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
-      home: AuthGate(child: PageSelector()),
+      home: serverFound
+          ? AuthGate(child: PageSelector())
+          : Scaffold(
+              body: Center(
+                child: ErrorDisplay(
+                  message: translationProvider.t("error-offline"),
+                  error: translationProvider.t("error-offline-subtitle"),
+                ),
+              ),
+            ),
     );
   }
 }

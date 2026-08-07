@@ -73,6 +73,8 @@ error-generic = An error has occurred
 error-loading-data = Failed to load data
 error-no-data = No data available
 error-retry-button = Retry
+error-offline = Cannot connect to server
+error-offline-subtitle = Please check your network connection and try again.
 
 # Dialogs
 button-ok = OK

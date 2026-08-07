@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:dio_refresh/dio_refresh.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lernilo/models.dart';
 import 'package:lernilo/services/auth_service.dart';
 import 'package:lernilo/services/practice_service.dart';
-import 'package:lernilo/shared_config.dart';
 
 final TokenStore _emptyTokenStore = TokenStore(
   accessToken: null,
@@ -30,27 +28,23 @@ class APIProvider extends ChangeNotifier {
 
   late final PracticeSocketClient practiceSocketClient;
 
-  APIProvider({
-    Dio? dio,
-    FlutterSecureStorage? secureStorage,
-    BaseOptions? baseOptions,
-    AuthService? authService,
-  }) : dio = dio ?? Dio(baseOptions ?? BaseOptions(baseUrl: baseUrl)),
-       authService =
-           authService ??
-           AuthService(secureStorage: secureStorage, baseOptions: baseOptions) {
+  final String baseUrl;
+
+  APIProvider({required String baseUrl})
+    : dio = Dio(BaseOptions(baseUrl: baseUrl)),
+      authService = AuthService(baseUrl: baseUrl),
+      baseUrl = baseUrl {
     _initializeAuth();
 
     // TODO: what happens when the access token is invalid?
     practiceSocketClient = PracticeSocketClient(
       baseUrl: Uri.parse(baseUrl).replace(scheme: "ws").toString(),
-      accessTokenProvider: () async =>
-          this.authService.tokenManager.accessToken,
+      accessTokenProvider: () async => authService.tokenManager.accessToken,
     );
 
-    this.dio.interceptors.add(
+    dio.interceptors.add(
       DioRefreshInterceptor(
-        tokenManager: this.authService.tokenManager,
+        tokenManager: authService.tokenManager,
         authHeader: (tokenStore) {
           if (tokenStore.accessToken == null) {
             return {};
@@ -62,7 +56,7 @@ class APIProvider extends ChangeNotifier {
             response?.statusCode == 401 || response?.statusCode == 403,
         onRefresh: (dio, tokenStore) async {
           try {
-            final newTokenStore = await this.authService.handleRefresh();
+            final newTokenStore = await authService.handleRefresh();
             if (newTokenStore.accessToken == null) {
               user = null;
               notifyListeners();
