@@ -18,6 +18,9 @@ class PracticePage extends StatefulWidget {
 class _PracticePageState extends State<PracticePage> {
   Completer<int> _answerCompleter = Completer<int>();
 
+  int? markedOption;
+  bool? currentAnswerCorrect;
+
   @override
   void initState() {
     super.initState();
@@ -38,27 +41,50 @@ class _PracticePageState extends State<PracticePage> {
   }
 
   Future<void> _showFeedback(PracticeFeedbackMessage feedback) async {
+    setState(() {
+      currentAnswerCorrect = feedback.correct;
+    });
     await showModalBottomSheet(
+      enableDrag: false,
       context: context,
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        children: [
-          ListTile(
-            title: TText(
-              feedback.correct
-                  ? "practice-feedback-correct"
-                  : "practice-feedback-wrong",
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                feedback.correct
+                    ? Icon(Icons.check, color: Colors.green, size: 64)
+                    : Icon(Icons.close, color: Colors.red, size: 64),
+                const SizedBox(width: 16),
+                TText(
+                  feedback.correct
+                      ? "practice-feedback-correct"
+                      : "practice-feedback-wrong",
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Spacer(),
+              ],
             ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: TText("practice-feedback-continue"),
-          ),
-        ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: TText("practice-feedback-continue"),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+    setState(() {
+      markedOption = null;
+      currentAnswerCorrect = null;
+    });
     if (!mounted) return;
   }
 
@@ -96,15 +122,16 @@ class _PracticePageState extends State<PracticePage> {
                 child: Column(
                   children: [
                     if (currentQuestion != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 16),
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           currentQuestion.payload.question,
                           style: Theme.of(context).textTheme.headlineMedium,
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 36),
                       for (
                         var i = 0;
                         i < currentQuestion.payload.options.length;
@@ -114,6 +141,10 @@ class _PracticePageState extends State<PracticePage> {
                           padding: const EdgeInsets.only(bottom: 16),
                           child: OutlinedButton(
                             onPressed: () {
+                              setState(() {
+                                markedOption = i;
+                              });
+
                               _answerCompleter.complete(i);
 
                               _answerCompleter = Completer<int>();
@@ -126,9 +157,15 @@ class _PracticePageState extends State<PracticePage> {
                                   currentQuestion.payload.options[i],
                                   style: Theme.of(context).textTheme.bodyLarge
                                       ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
+                                        color:
+                                            markedOption == i &&
+                                                currentAnswerCorrect != null
+                                            ? currentAnswerCorrect!
+                                                  ? Colors.green
+                                                  : Colors.red
+                                            : Theme.of(
+                                                context,
+                                              ).colorScheme.primary,
                                       ),
                                 ),
                               ),
