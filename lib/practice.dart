@@ -140,6 +140,11 @@ class _PracticePageState extends State<PracticePage> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(24),
+                              ),
+                            ),
                             onPressed: () {
                               setState(() {
                                 markedOption = i;
