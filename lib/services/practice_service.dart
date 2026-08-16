@@ -1,17 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:lernilo/models.dart';
 import 'package:web_socket_channel/io.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class PracticeSocketClient {
   PracticeSocketClient({
     required this.baseUrl,
     required this.accessTokenProvider,
+    required this.onRejected,
   });
 
   final String baseUrl;
   final Future<String?> Function() accessTokenProvider;
+  final Future<void> Function() onRejected;
 
   Future<void> run({
     required FutureOr<int> Function(PracticeQuestion question)
@@ -22,46 +26,68 @@ class PracticeSocketClient {
     void Function()? onFinished,
     void Function(Object error)? onError,
   }) async {
-    final token = await accessTokenProvider();
     final uri = Uri.parse(
       baseUrl,
     ).replace(path: '/course/practice', queryParameters: null);
 
-    final channel = IOWebSocketChannel.connect(
-      uri,
-      headers: token == null ? null : {'Authorization': 'Bearer $token'},
-    );
+    var rejectedHandled = false;
 
-    try {
-      await for (final event in channel.stream) {
-        final message = PracticeWSMessage.fromJson(_decodeEvent(event));
+    while (true) {
+      final token = await accessTokenProvider();
 
-        if (message is PracticeQuestionMessage) {
-          onQuestion?.call(message);
+      final channel = IOWebSocketChannel.connect(
+        uri,
+        headers: token == null ? null : {'Authorization': 'Bearer $token'},
+      );
 
-          final answer = await answerForQuestion(message.payload);
+      try {
+        await channel.ready;
 
-          channel.sink.add(
-            jsonEncode({
-              'type': 'answer',
-              'question_id': message.questionId,
-              'answer': answer,
-            }),
-          );
-        } else if (message is PracticeFeedbackMessage) {
-          await onFeedback?.call(message);
-        } else if (message is PracticeUnitDoneMessage) {
-          onUnitDone?.call(message);
-        } else if (message is PracticeFinishMessage) {
-          onFinished?.call();
-          return;
+        await for (final event in channel.stream) {
+          final message = PracticeWSMessage.fromJson(_decodeEvent(event));
+
+          if (message is PracticeQuestionMessage) {
+            onQuestion?.call(message);
+
+            final answer = await answerForQuestion(message.payload);
+
+            channel.sink.add(
+              jsonEncode({
+                'type': 'answer',
+                'question_id': message.questionId,
+                'answer': answer,
+              }),
+            );
+          } else if (message is PracticeFeedbackMessage) {
+            await onFeedback?.call(message);
+          } else if (message is PracticeUnitDoneMessage) {
+            onUnitDone?.call(message);
+          } else if (message is PracticeFinishMessage) {
+            onFinished?.call();
+            return;
+          }
         }
+      } on WebSocketChannelException catch (error) {
+        final inner = error.inner;
+
+        final statusCode = inner is WebSocketException
+            ? inner.httpStatusCode
+            : null;
+
+        if ((statusCode == 401 || statusCode == 403) && !rejectedHandled) {
+          rejectedHandled = true;
+
+          await onRejected();
+          continue;
+        }
+
+        // If already handled or wrong error
+        onError?.call(error);
+        rethrow;
+      } catch (error) {
+        onError?.call(error);
+        rethrow;
       }
-    } catch (error) {
-      onError?.call(error);
-      rethrow;
-    } finally {
-      await channel.sink.close();
     }
   }
 

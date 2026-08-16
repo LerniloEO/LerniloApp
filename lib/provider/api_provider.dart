@@ -36,10 +36,12 @@ class APIProvider extends ChangeNotifier {
       baseUrl = baseUrl {
     _initializeAuth();
 
-    // TODO: what happens when the access token is invalid?
     practiceSocketClient = PracticeSocketClient(
       baseUrl: Uri.parse(baseUrl).replace(scheme: "ws").toString(),
       accessTokenProvider: () async => authService.tokenManager.accessToken,
+      onRejected: () async {
+        authService.tokenManager.setToken(await _refreshToken());
+      },
     );
 
     dio.interceptors.add(
@@ -54,22 +56,24 @@ class APIProvider extends ChangeNotifier {
         },
         shouldRefresh: (response) =>
             response?.statusCode == 401 || response?.statusCode == 403,
-        onRefresh: (dio, tokenStore) async {
-          try {
-            final newTokenStore = await authService.handleRefresh();
-            if (newTokenStore.accessToken == null) {
-              user = null;
-              notifyListeners();
-            }
-            return newTokenStore;
-          } catch (e) {
-            user = null;
-            notifyListeners();
-            return _emptyTokenStore;
-          }
-        },
+        onRefresh: (dio, tokenStore) => _refreshToken(),
       ),
     );
+  }
+
+  Future<TokenStore> _refreshToken() async {
+    try {
+      final newTokenStore = await authService.handleRefresh();
+      if (newTokenStore.accessToken == null) {
+        user = null;
+        notifyListeners();
+      }
+      return newTokenStore;
+    } catch (e) {
+      user = null;
+      notifyListeners();
+      return _emptyTokenStore;
+    }
   }
 
   Future<void> _initializeAuth() async {
