@@ -46,37 +46,39 @@ class _PracticePageState extends State<PracticePage> {
     await showModalBottomSheet(
       enableDrag: false,
       context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                feedback.correct
-                    ? Icon(Icons.check, color: Colors.green, size: 64)
-                    : Icon(Icons.close, color: Colors.red, size: 64),
-                const SizedBox(width: 16),
-                TText(
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
                   feedback.correct
-                      ? "practice-feedback-correct"
-                      : "practice-feedback-wrong",
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Spacer(),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: TText("practice-feedback-continue"),
+                      ? Icon(Icons.check, color: Colors.green, size: 64)
+                      : Icon(Icons.close, color: Colors.red, size: 64),
+                  const SizedBox(width: 16),
+                  TText(
+                    feedback.correct
+                        ? "practice-feedback-correct"
+                        : "practice-feedback-wrong",
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Spacer(),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: TText("practice-feedback-continue"),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
