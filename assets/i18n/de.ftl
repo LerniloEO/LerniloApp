@@ -72,6 +72,8 @@ confirm-delete-title = Löschen bestätigen
 confirm-delete-message = Möchtest du { $item } wirklich löschen?
 confirm-discard-changes-title = Änderungen verwerfen?
 confirm-discard-changes-message = Möchtest du deine Änderungen wirklich verwerfen?
+confirm-change-language-title = Kurssprache ändern?
+confirm-change-language-message = Das Ändern der Kurssprache kann dazu führen, dass etwas Fortschritt verloren geht.
 
 # Debug
 debug-server = Du bist mit {$server} verbunden

@@ -206,17 +206,26 @@ Future<bool?> showDeleteConfirmationDialog(
 ) {
   return _showGenericDialog(
     context,
-    TText('confirm-delete-message', args: {'item': itemName}),
-    TText('confirm-delete-title'),
-    trueChild: TText('button-delete'),
+    TText("confirm-delete-message", args: {"item": itemName}),
+    TText("confirm-delete-title"),
+    trueChild: TText("button-delete"),
   );
 }
 
 Future<bool?> showDiscardChangesDialog(BuildContext context) {
   return _showGenericDialog(
     context,
-    const TText('confirm-discard-changes-message'),
-    const TText('confirm-discard-changes-title'),
-    trueChild: const TText('button-discard'),
+    const TText("confirm-discard-changes-message"),
+    const TText("confirm-discard-changes-title"),
+    trueChild: const TText("button-discard"),
+  );
+}
+
+Future<bool?> showUpdateLanguageDialog(BuildContext context) {
+  return _showGenericDialog(
+    context,
+    const TText("confirm-change-language-message"),
+    const TText("confirm-change-language-title"),
+    trueChild: const TText("button-save")
   );
 }

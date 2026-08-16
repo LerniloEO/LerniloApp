@@ -81,6 +81,8 @@ confirm-delete-title = Confirm Deletion
 confirm-delete-message = Are you sure you want to delete { $item }?
 confirm-discard-changes-title = Discard Changes?
 confirm-discard-changes-message = Are you sure you want to discard your changes?
+confirm-change-language-title = Change Course Language?
+confirm-change-language-message = Changing the course language may cause some progress to be lost.
 
 # Debug
 debug-server = You are connected to {$server}

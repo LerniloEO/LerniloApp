@@ -82,6 +82,8 @@ confirm-delete-title = Konfirmi forigos
 confirm-delete-message = Ĉu vi certe volas forigi { $item }?
 confirm-discard-changes-title = Forĵeti ŝanĝojn?
 confirm-discard-changes-message = Ĉu vi certe volas forĵeti viajn ŝanĝojn?
+confirm-change-language-title = Ŝanĝi kursan lingon?
+confirm-change-language-message = Ŝanĝi la kursan lingvon povas kaŭzi, ke iom da pregreso perdiĝu.
 
 # Debug
 debug-server = Vi estas konektita al {$server}

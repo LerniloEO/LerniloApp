@@ -187,19 +187,19 @@ class Settings extends StatelessWidget {
                 onFieldSubmitted: (_) => submit(),
               ),
 
-              // Consumer<APIProvider>(
-              //   builder: (_, apiProvider, _) => DropdownButtonFormField<String>(
-              //     initialValue: selectedLanguage,
-              //     items: [
-              //       for (var lang in apiProvider.supportedLanguages)
-              //         DropdownMenuItem(value: lang.id, child: Text(lang.name)),
-              //     ],
-              //     onChanged: (value) {
-              //       if (value == null) return;
-              //       selectedLanguage = value;
-              //     },
-              //   ),
-              // ),
+              Consumer<APIProvider>(
+                builder: (_, apiProvider, _) => DropdownButtonFormField<String>(
+                  initialValue: selectedLanguage,
+                  items: [
+                    for (var lang in apiProvider.supportedLanguages)
+                      DropdownMenuItem(value: lang.id, child: Text(lang.name)),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    selectedLanguage = value;
+                  },
+                ),
+              ),
               SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -298,6 +298,40 @@ class Settings extends StatelessWidget {
     );
   }
 
+  Future<void> _handleAccountUpdate(BuildContext context) async {
+    final apiProvider = context.read<APIProvider>();
+
+    final changes = await showAccountDialog(
+      context: context,
+      username: apiProvider.user!.name,
+      email: apiProvider.user!.email,
+      lang: apiProvider.user!.lang,
+    );
+
+    bool? changeLanguage;
+    if (changes != null &&
+        changes.lang != apiProvider.user!.lang &&
+        context.mounted) {
+      changeLanguage = await showUpdateLanguageDialog(context);
+    }
+    changeLanguage = changeLanguage == true;
+
+    if (changes != null &&
+        (changes.username != apiProvider.user!.name ||
+            changes.email != apiProvider.user!.email ||
+            changes.lang != apiProvider.user!.lang)) {
+      await apiProvider.updateUser(
+        name: changes.username == apiProvider.user!.name
+            ? null
+            : changes.username,
+        email: changes.email == apiProvider.user!.email ? null : changes.email,
+        lang: changes.lang != apiProvider.user!.lang && changeLanguage
+            ? changes.lang
+            : null,
+      );
+    }
+  }
+
   SettingsSection _buildAccountSettings(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
     final translationProvider = context.watch<TranslationProvider>();
@@ -312,30 +346,7 @@ class Settings extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [Text(apiProvider.user!.email)],
           ),
-          onPressed: (context) async {
-            final changes = await showAccountDialog(
-              context: context,
-              username: apiProvider.user!.name,
-              email: apiProvider.user!.email,
-              lang: apiProvider.user!.lang,
-            );
-            if (changes != null &&
-                (changes.username != apiProvider.user!.name ||
-                    changes.email != apiProvider.user!.email)) {
-              await apiProvider.updateUser(
-                name: changes.username == apiProvider.user!.name
-                    ? null
-                    : changes.username,
-                email: changes.email == apiProvider.user!.email
-                    ? null
-                    : changes.email,
-                // TODO: language changes are not yet working in the server
-                // lang: changes.lang == apiProvider.user!.lang
-                //     ? null
-                //     : changes.lang,
-              );
-            }
-          },
+          onPressed: _handleAccountUpdate,
         ),
         SettingsTile.navigation(
           title: TText("settings-account-change-password"),
