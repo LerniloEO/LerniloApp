@@ -9,6 +9,7 @@ const List<String> _candidateBaseUrls = [
   'http://192.168.178.59:9000/',
   'https://lernilotest.scaui.dev/',
 ];
+
 Future<String?> resolveBaseUrl() async {
   for (final candidate in _candidateBaseUrls) {
     try {

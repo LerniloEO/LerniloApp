@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lernilo/models.dart';
 import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/utils.dart';
 import 'package:provider/provider.dart';
-
-import 'models.dart';
 
 class PracticePage extends StatefulWidget {
   const PracticePage({super.key});
@@ -149,9 +148,7 @@ class _PracticePageState extends State<PracticePage> {
                               setState(() {
                                 markedOption = i;
                               });
-
                               _answerCompleter.complete(i);
-
                               _answerCompleter = Completer<int>();
                             },
                             child: Padding(

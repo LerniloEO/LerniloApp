@@ -113,7 +113,9 @@ class _LoginWidgetState extends State<LoginWidget> {
                                   child: TText(
                                     "auth-password-reset-not-implemented",
                                     textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.bodyLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge,
                                   ),
                                 );
                               },
