@@ -45,6 +45,7 @@ dependencies:
   fluent: ^2.0.3
   path: ^1.9.1
   web_socket_channel: ^3.0.3
+  adaptive_scaffold_router: ^0.3.1
 
 dev_dependencies:
   flutter_test:

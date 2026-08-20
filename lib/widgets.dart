@@ -1,3 +1,4 @@
+import 'package:adaptive_scaffold_router/adaptive_scaffold_router.dart';
 import 'package:flutter/material.dart';
 import 'package:lernilo/debug.dart';
 import 'package:lernilo/practice.dart';
@@ -22,30 +23,26 @@ class _PageSelectorState extends State<PageSelector> {
   Widget build(BuildContext context) {
     var translationProvider = context.watch<TranslationProvider>();
 
-    return Scaffold(
-      body: _pages[_selectedIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.home),
-            label: translationProvider.t("nav-home"),
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bug_report),
-            label: translationProvider.t("nav-debug"),
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings),
-            label: translationProvider.t("nav-settings"),
-          ),
-        ],
-      ),
+    return AdaptiveScaffold(
+      selectedIndex: _selectedIndex,
+      onSelectedIndexChange: (int index) => setState(() {
+        _selectedIndex = index;
+      }),
+      destinations: [
+        NavigationDestination(
+          icon: Icon(Icons.home),
+          label: translationProvider.t("nav-home"),
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.bug_report),
+          label: translationProvider.t("nav-debug"),
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.settings),
+          label: translationProvider.t("nav-settings"),
+        ),
+      ],
+      body: (_) => IndexedStack(index: _selectedIndex, children: _pages),
     );
   }
 }
@@ -57,7 +54,6 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: TText("nav-home")),
-      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: Column(

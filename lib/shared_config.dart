@@ -16,7 +16,7 @@ Future<String?> resolveBaseUrl() async {
       final dio = Dio(
         BaseOptions(
           baseUrl: candidate,
-          connectTimeout: const Duration(seconds: 15),
+          connectTimeout: const Duration(seconds: 5),
           receiveTimeout: const Duration(seconds: 3),
         ),
       );

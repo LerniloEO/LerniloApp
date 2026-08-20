@@ -12,11 +12,20 @@ class Settings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lightTheme = SettingsThemeData(
+      settingsListBackground: Theme.of(context).scaffoldBackgroundColor,
+    );
+    final darkTheme = SettingsThemeData(
+      settingsListBackground: Theme.of(context).scaffoldBackgroundColor,
+    );
+
     return Scaffold(
       appBar: AppBar(title: TText("nav-settings")),
       body: SafeArea(
         child: Center(
           child: SettingsList(
+            lightTheme: lightTheme,
+            darkTheme: darkTheme,
             sections: [
               SettingsSection(
                 title: TText('settings-appearance'),

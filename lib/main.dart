@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import "package:lernilo/login.dart";
 import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/provider/theme_provider.dart';
@@ -29,6 +30,8 @@ Future<void> main() async {
       child: App(serverFound: baseUrl != null),
     ),
   );
+
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 }
 
 class App extends StatelessWidget {
@@ -44,8 +47,12 @@ class App extends StatelessWidget {
       navigatorKey: appNavigatorKey,
       debugShowCheckedModeBanner: false,
       themeMode: context.watch<ThemeProvider>().themeMode,
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
+      theme: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: Colors.grey[100],
+      ),
+      darkTheme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: Colors.grey[1000],
+      ),
       home: serverFound
           ? AuthGate(child: PageSelector())
           : Scaffold(
