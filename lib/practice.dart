@@ -18,6 +18,7 @@ class _PracticePageState extends State<PracticePage> {
   Completer<int> _answerCompleter = Completer<int>();
 
   int? markedOption;
+  int? correctOption;
   bool? currentAnswerCorrect;
 
   @override
@@ -42,6 +43,7 @@ class _PracticePageState extends State<PracticePage> {
   Future<void> _showFeedback(PracticeFeedbackMessage feedback) async {
     setState(() {
       currentAnswerCorrect = feedback.correct;
+      correctOption = feedback.correctAnswer as int;
     });
     await showModalBottomSheet(
       enableDrag: false,
@@ -85,6 +87,7 @@ class _PracticePageState extends State<PracticePage> {
     setState(() {
       markedOption = null;
       currentAnswerCorrect = null;
+      correctOption = null;
     });
     if (!mounted) return;
   }
@@ -167,6 +170,8 @@ class _PracticePageState extends State<PracticePage> {
                                             ? currentAnswerCorrect!
                                                   ? Colors.green
                                                   : Colors.red
+                                            : correctOption == i
+                                            ? Colors.green
                                             : Theme.of(
                                                 context,
                                               ).colorScheme.primary,

@@ -104,16 +104,19 @@ class PracticeQuestionMessage extends PracticeWSMessage {
 class PracticeFeedbackMessage extends PracticeWSMessage {
   final int questionId;
   final bool correct;
+  final dynamic correctAnswer;
 
   const PracticeFeedbackMessage({
     required this.questionId,
     required this.correct,
+    required this.correctAnswer,
   });
 
   factory PracticeFeedbackMessage.fromJson(Map<String, dynamic> json) {
     return PracticeFeedbackMessage(
       questionId: json["question_id"] as int,
       correct: json["correct"] as bool,
+      correctAnswer: json["correct_answer"],
     );
   }
 }
