@@ -189,7 +189,7 @@ class APIProvider extends ChangeNotifier {
   }
 
   Future<void> startPracticeSession({
-    required FutureOr<int> Function(PracticeQuestion question)
+    required FutureOr<dynamic> Function(PracticeQuestion question)
     answerForQuestion,
     FutureOr<void> Function(PracticeFeedbackMessage message)? onFeedback,
   }) async {

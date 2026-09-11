@@ -18,7 +18,7 @@ class PracticeSocketClient {
   final Future<void> Function() onRejected;
 
   Future<void> run({
-    required FutureOr<int> Function(PracticeQuestion question)
+    required FutureOr<dynamic> Function(PracticeQuestion question)
     answerForQuestion,
     void Function(PracticeQuestionMessage message)? onQuestion,
     FutureOr<void> Function(PracticeFeedbackMessage message)? onFeedback,

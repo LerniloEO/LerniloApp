@@ -38,22 +38,59 @@ class User {
   }
 }
 
-class PracticeQuestion {
+sealed class PracticeQuestion {
+  const PracticeQuestion();
+
+  factory PracticeQuestion.fromJson(Map<String, dynamic> json) {
+    final type = json["type"] as String;
+
+    switch (type) {
+      case "multiple_choice":
+        return PracticeMultipleChoiceQuestion.fromJson(json);
+      case "word_missing":
+        return PracticeWordMissingQuestion.fromJson(json);
+      default:
+        throw ArgumentError("Unknown practice type: $type");
+    }
+  }
+}
+
+class PracticeMultipleChoiceQuestion extends PracticeQuestion {
   final String type;
   final String question;
   final List<String> options;
 
-  const PracticeQuestion({
+  const PracticeMultipleChoiceQuestion({
     required this.type,
     required this.question,
     required this.options,
   });
 
-  factory PracticeQuestion.fromJson(Map<String, dynamic> json) {
-    return PracticeQuestion(
+  factory PracticeMultipleChoiceQuestion.fromJson(Map<String, dynamic> json) {
+    return PracticeMultipleChoiceQuestion(
       type: json["type"] as String,
       question: json["question"] as String,
       options: List<String>.from(json["options"] as List),
+    );
+  }
+}
+
+class PracticeWordMissingQuestion extends PracticeQuestion {
+  final String type;
+  final String question;
+  final List<String> parts;
+
+  const PracticeWordMissingQuestion({
+    required this.type,
+    required this.question,
+    required this.parts,
+  });
+
+  factory PracticeWordMissingQuestion.fromJson(Map<String, dynamic> json) {
+    return PracticeWordMissingQuestion(
+      type: json["type"] as String,
+      question: json["question"] as String,
+      parts: List<String>.from(json["text_parts"] as List),
     );
   }
 }

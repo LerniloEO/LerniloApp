@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lernilo/models.dart';
+import 'package:lernilo/practice_question_widgets.dart';
 import 'package:lernilo/provider/api_provider.dart';
 import 'package:lernilo/provider/translation_provider.dart';
 import 'package:lernilo/utils.dart';
@@ -15,10 +16,10 @@ class PracticePage extends StatefulWidget {
 }
 
 class _PracticePageState extends State<PracticePage> {
-  Completer<int> _answerCompleter = Completer<int>();
+  Completer<dynamic> _answerCompleter = Completer<dynamic>();
 
-  int? markedOption;
-  int? correctOption;
+  dynamic userAnswer;
+  dynamic correctOption;
   bool? currentAnswerCorrect;
 
   @override
@@ -43,7 +44,7 @@ class _PracticePageState extends State<PracticePage> {
   Future<void> _showFeedback(PracticeFeedbackMessage feedback) async {
     setState(() {
       currentAnswerCorrect = feedback.correct;
-      correctOption = feedback.correctAnswer as int;
+      correctOption = feedback.correctAnswer;
     });
     await showModalBottomSheet(
       enableDrag: false,
@@ -85,7 +86,7 @@ class _PracticePageState extends State<PracticePage> {
       ),
     );
     setState(() {
-      markedOption = null;
+      userAnswer = null;
       currentAnswerCorrect = null;
       correctOption = null;
     });
@@ -127,60 +128,19 @@ class _PracticePageState extends State<PracticePage> {
                   children: [
                     if (currentQuestion != null) ...[
                       const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          currentQuestion.payload.question,
-                          style: Theme.of(context).textTheme.headlineMedium,
-                          textAlign: TextAlign.center,
-                        ),
+                      PracticeQuestionWidget(
+                        question: currentQuestion.payload,
+                        userAnswer: userAnswer,
+                        correctAnswer: correctOption,
+                        currentAnswerCorrect: currentAnswerCorrect,
+                        onAnswerSelected: (answerIndex) {
+                          setState(() {
+                            userAnswer = answerIndex;
+                          });
+                          _answerCompleter.complete(answerIndex);
+                          _answerCompleter = Completer<dynamic>();
+                        },
                       ),
-                      const SizedBox(height: 36),
-                      for (
-                        var i = 0;
-                        i < currentQuestion.payload.options.length;
-                        i++
-                      )
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadiusGeometry.circular(24),
-                              ),
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                markedOption = i;
-                              });
-                              _answerCompleter.complete(i);
-                              _answerCompleter = Completer<int>();
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  currentQuestion.payload.options[i],
-                                  style: Theme.of(context).textTheme.bodyLarge
-                                      ?.copyWith(
-                                        color:
-                                            markedOption == i &&
-                                                currentAnswerCorrect != null
-                                            ? currentAnswerCorrect!
-                                                  ? Colors.green
-                                                  : Colors.red
-                                            : correctOption == i
-                                            ? Colors.green
-                                            : Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
-                                      ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   ],
                 ),
