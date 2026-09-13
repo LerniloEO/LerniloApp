@@ -22,8 +22,12 @@ class PracticeQuestionWidget extends StatelessWidget {
     return switch (question) {
       PracticeMultipleChoiceQuestion(:final question, :final options) =>
         _buildMultipleChoice(context, question, options),
-      PracticeWordMissingQuestion(:final question, :final parts) =>
-        _buildWordMissing(context, question, parts),
+      PracticeWordMissingQuestion(
+        :final question,
+        :final parts,
+        :final capitalized,
+      ) =>
+        _buildWordMissing(context, question, parts, capitalized),
     };
   }
 
@@ -85,6 +89,7 @@ class PracticeQuestionWidget extends StatelessWidget {
     BuildContext context,
     String questionText,
     List<String> parts,
+    bool capitalize,
   ) {
     final textStyle = Theme.of(
       context,
@@ -120,7 +125,7 @@ class PracticeQuestionWidget extends StatelessWidget {
                     child: FillInText(
                       onSubmit: onAnswerSelected,
                       textStyle: textStyle,
-                      capitalize: parts[0] == "", // TODO: get from server
+                      capitalize: capitalize,
                     ),
                   ),
                 TextSpan(

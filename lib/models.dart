@@ -79,11 +79,13 @@ class PracticeWordMissingQuestion extends PracticeQuestion {
   final String type;
   final String question;
   final List<String> parts;
+  final bool capitalized;
 
   const PracticeWordMissingQuestion({
     required this.type,
     required this.question,
     required this.parts,
+    required this.capitalized,
   });
 
   factory PracticeWordMissingQuestion.fromJson(Map<String, dynamic> json) {
@@ -91,6 +93,7 @@ class PracticeWordMissingQuestion extends PracticeQuestion {
       type: json["type"] as String,
       question: json["question"] as String,
       parts: List<String>.from(json["text_parts"] as List),
+      capitalized: json["capitalized"] as bool,
     );
   }
 }
