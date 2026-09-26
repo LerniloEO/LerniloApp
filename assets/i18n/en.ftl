@@ -85,10 +85,11 @@ confirm-change-language-title = Change Course Language?
 confirm-change-language-message = Changing the course language may cause some progress to be lost.
 
 # Debug
-debug-server = You are connected to {$server}
+debug-server = You are connected to { $server }
 
 # Practice
 practice-feedback-correct = Correct
 practice-feedback-wrong = Wrong
 practice-feedback-continue = Continue
 practice-start = Start lesson
+practice-content-information-header = Used sentences

@@ -351,6 +351,7 @@ class Settings extends StatelessWidget {
         SettingsTile.navigation(
           title: Text(apiProvider.user!.name),
           leading: Icon(Icons.person),
+          trailing: Icon(Icons.arrow_forward_ios),
           value: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [Text(apiProvider.user!.email)],

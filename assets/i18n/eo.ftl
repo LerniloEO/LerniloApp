@@ -86,10 +86,11 @@ confirm-change-language-title = Ŝanĝi kursan lingon?
 confirm-change-language-message = Ŝanĝi la kursan lingvon povas kaŭzi, ke iom da pregreso perdiĝu.
 
 # Debug
-debug-server = Vi estas konektita al {$server}
+debug-server = Vi estas konektita al { $server }
 
 # Practice
 practice-feedback-correct = Ĝuste
 practice-feedback-wrong = Malĝuste
 practice-feedback-continue = Daŭrigi
 practice-start = Komenci lecionon
+practice-content-information-header = Uzata frazojn

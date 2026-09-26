@@ -106,6 +106,28 @@ class APIProvider extends ChangeNotifier {
     return (body as List).map((e) => Language.fromJson(e)).toList();
   }
 
+  String getLanguageName(String langCode) {
+    final lang = supportedLanguages
+        .where((lang) => lang.id == langCode)
+        .firstOrNull;
+
+    return lang == null ? "[$langCode]" : lang.name;
+  }
+
+  Future<ContentInformationDetailed> getContentInformation(
+    List<String> sentenceIds,
+    List<String> translationIds,
+  ) async {
+    final response = await dio.get(
+      "/course/content-information",
+      queryParameters: {
+        "sentence_ids": sentenceIds,
+        "translation_ids": translationIds,
+      },
+    );
+    return ContentInformationDetailed.fromJson(response.data);
+  }
+
   Future<void> login(String email, String password) async {
     _startLoading();
 

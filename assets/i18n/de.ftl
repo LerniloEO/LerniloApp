@@ -76,10 +76,11 @@ confirm-change-language-title = Kurssprache ändern?
 confirm-change-language-message = Das Ändern der Kurssprache kann dazu führen, dass etwas Fortschritt verloren geht.
 
 # Debug
-debug-server = Du bist mit {$server} verbunden
+debug-server = Du bist mit { $server } verbunden
 
 # Practice
 practice-feedback-correct = Richtig
 practice-feedback-wrong = Falsch
 practice-feedback-continue = Weiter
 practice-start = Übung starten
+practice-content-information-header = Genutzte Sätze

@@ -144,21 +144,21 @@ class LoadingIndicator extends StatelessWidget {
   }
 }
 
-class Loader extends StatelessWidget {
-  final Future future;
-  final AsyncWidgetBuilder builder;
+class Loader<T> extends StatelessWidget {
+  final Future<T> future;
+  final AsyncWidgetBuilder<T> builder;
 
   const Loader({super.key, required this.future, required this.builder});
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
+    return FutureBuilder<T>(
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return LoadingIndicator();
         } else if (snapshot.hasError) {
-          return ErrorScaffold(
+          return ErrorDisplay(
             message: context.read<TranslationProvider>().t(
               'error-loading-data',
             ),
