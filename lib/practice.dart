@@ -47,6 +47,11 @@ class _PracticePageState extends State<PracticePage> {
       currentAnswerCorrect = feedback.correct;
       correctOption = feedback.correctAnswer;
     });
+
+    final apiProvider = context.read<APIProvider>();
+    final currentQuestion = apiProvider.currentPracticeQuestion;
+    final translationProvider = context.read<TranslationProvider>();
+
     await showModalBottomSheet(
       enableDrag: false,
       context: context,
@@ -69,6 +74,35 @@ class _PracticePageState extends State<PracticePage> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   Spacer(),
+                  if (currentQuestion != null)
+                    IconButton(
+                      onPressed: () async {
+                        final snapshot = await apiProvider
+                            .getContentInformation(
+                              currentQuestion
+                                  .payload
+                                  .contentInformation
+                                  .sentenceIds,
+                              currentQuestion
+                                  .payload
+                                  .contentInformation
+                                  .translationIds,
+                            );
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ContentInformationWidget(
+                              contentInformation: snapshot,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: Icon(Icons.info_outline),
+                      tooltip: translationProvider.t(
+                        "practice-content-information-header",
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -97,7 +131,6 @@ class _PracticePageState extends State<PracticePage> {
   @override
   Widget build(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
-    final translationProvider = context.watch<TranslationProvider>();
     final currentQuestion = apiProvider.currentPracticeQuestion;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -118,29 +151,6 @@ class _PracticePageState extends State<PracticePage> {
           preferredSize: const Size.fromHeight(4),
           child: LinearProgressIndicator(value: progressValue),
         ),
-        actions: [
-          if (currentQuestion != null)
-            IconButton(
-              onPressed: () async {
-                final snapshot = await apiProvider.getContentInformation(
-                  currentQuestion.payload.contentInformation.sentenceIds,
-                  currentQuestion.payload.contentInformation.translationIds,
-                );
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        ContentInformationWidget(contentInformation: snapshot),
-                  ),
-                );
-              },
-              icon: Icon(Icons.info_outline),
-              tooltip: translationProvider.t(
-                "practice-content-information-header",
-              ),
-            ),
-        ],
       ),
       body: apiProvider.practiceError != null
           ? ErrorDisplay(
