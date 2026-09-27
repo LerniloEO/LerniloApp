@@ -51,6 +51,7 @@ class _PracticePageState extends State<PracticePage> {
     final apiProvider = context.read<APIProvider>();
     final currentQuestion = apiProvider.currentPracticeQuestion;
     final translationProvider = context.read<TranslationProvider>();
+    final theme = Theme.of(context);
 
     await showModalBottomSheet(
       enableDrag: false,
@@ -92,8 +93,11 @@ class _PracticePageState extends State<PracticePage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => ContentInformationWidget(
-                              contentInformation: snapshot,
+                            builder: (context) => Theme(
+                              data: theme,
+                              child: ContentInformationWidget(
+                                contentInformation: snapshot,
+                              ),
                             ),
                           ),
                         );

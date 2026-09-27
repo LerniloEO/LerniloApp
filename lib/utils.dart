@@ -146,7 +146,7 @@ class LoadingIndicator extends StatelessWidget {
 
 class Loader<T> extends StatelessWidget {
   final Future<T> future;
-  final AsyncWidgetBuilder<T> builder;
+  final Widget Function(BuildContext, T) builder;
 
   const Loader({super.key, required this.future, required this.builder});
 
@@ -167,7 +167,7 @@ class Loader<T> extends StatelessWidget {
         } else if (!snapshot.hasData) {
           return Center(child: TText("error-no-data"));
         }
-        return builder(context, snapshot);
+        return builder(context, snapshot.data as T);
       },
     );
   }
@@ -226,6 +226,6 @@ Future<bool?> showUpdateLanguageDialog(BuildContext context) {
     context,
     const TText("confirm-change-language-message"),
     const TText("confirm-change-language-title"),
-    trueChild: const TText("button-save")
+    trueChild: const TText("button-save"),
   );
 }

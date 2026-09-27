@@ -128,6 +128,12 @@ class APIProvider extends ChangeNotifier {
     return ContentInformationDetailed.fromJson(response.data);
   }
 
+  Future<Course> getCourse() async {
+    final response = await dio.get("/course/structure");
+    final body = response.data;
+    return Course.fromJson(body);
+  }
+
   Future<void> login(String email, String password) async {
     _startLoading();
 

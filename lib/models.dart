@@ -289,3 +289,42 @@ class Language {
     return {"id": id, "name": name};
   }
 }
+
+class Unit {
+  final int orderId;
+  final String name;
+  final String id;
+  final List<String> exampleSentences;
+
+  const Unit({
+    required this.orderId,
+    required this.name,
+    required this.id,
+    required this.exampleSentences,
+  });
+
+  factory Unit.fromJson(Map<String, dynamic> json) {
+    return Unit(
+      orderId: json["order_id"] as int,
+      name: json["name"] as String,
+      id: json["id"] as String,
+      exampleSentences: List<String>.from(json["example_sentences"] as List),
+    );
+  }
+}
+
+class Course {
+  final List<Unit> units;
+  final String currentUnit;
+
+  const Course({required this.units, required this.currentUnit});
+
+  factory Course.fromJson(Map<String, dynamic> json) {
+    return Course(
+      units: List<Unit>.from(
+        (json["units"] as List).map((e) => Unit.fromJson(e)).toList(),
+      ),
+      currentUnit: json["current_unit"] as String,
+    );
+  }
+}
