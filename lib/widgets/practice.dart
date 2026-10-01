@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lernilo/models.dart';
+
+import '../models/practice.dart';
 
 class PracticeQuestionWidget extends StatelessWidget {
   const PracticeQuestionWidget({

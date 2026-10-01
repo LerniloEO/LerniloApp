@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lernilo/practice.dart';
-import 'package:lernilo/provider/api_provider.dart';
-import 'package:lernilo/provider/translation_provider.dart';
 import 'package:provider/provider.dart';
+
+import '../provider/api_provider.dart';
+import '../provider/translation_provider.dart';
+import '../widgets/course.dart';
 
 class DebugPage extends StatelessWidget {
   const DebugPage({super.key});

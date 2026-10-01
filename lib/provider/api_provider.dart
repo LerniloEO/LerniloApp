@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:dio_refresh/dio_refresh.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lernilo/models.dart';
-import 'package:lernilo/services/auth_service.dart';
-import 'package:lernilo/services/practice_service.dart';
+
+import '../models/course.dart';
+import '../models/practice.dart';
+import '../models/user.dart';
+import '../services/auth_service.dart';
+import '../services/practice_service.dart';
 
 final TokenStore _emptyTokenStore = TokenStore(
   accessToken: null,

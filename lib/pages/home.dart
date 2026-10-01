@@ -1,56 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:lernilo/debug.dart';
-import 'package:lernilo/models.dart';
-import 'package:lernilo/practice.dart';
-import 'package:lernilo/provider/api_provider.dart';
-import 'package:lernilo/provider/translation_provider.dart';
-import 'package:lernilo/settings.dart';
-import 'package:lernilo/utils.dart';
 import 'package:provider/provider.dart';
 
-class PageSelector extends StatefulWidget {
-  const PageSelector({super.key});
-
-  @override
-  State<PageSelector> createState() => _PageSelectorState();
-}
-
-class _PageSelectorState extends State<PageSelector> {
-  int _selectedIndex = 0;
-
-  late final List<Widget> _pages = [HomePage(), DebugPage(), const Settings()];
-
-  @override
-  Widget build(BuildContext context) {
-    var translationProvider = context.watch<TranslationProvider>();
-
-    return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.home),
-            label: translationProvider.t("nav-home"),
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bug_report),
-            label: translationProvider.t("nav-debug"),
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings),
-            label: translationProvider.t("nav-settings"),
-          ),
-        ],
-      ),
-    );
-  }
-}
+import '../models/course.dart';
+import '../provider/api_provider.dart';
+import '../provider/translation_provider.dart';
+import '../widgets/course.dart';
+import '../widgets/utils.dart';
+import 'practice.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

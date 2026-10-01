@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:dio_refresh/dio_refresh.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:lernilo/models.dart';
+
+import '../models/user.dart';
 
 final TokenStore _emptyTokenStore = TokenStore(
   accessToken: null,

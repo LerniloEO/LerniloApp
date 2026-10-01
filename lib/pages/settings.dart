@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
-import 'package:lernilo/login.dart';
-import 'package:lernilo/provider/api_provider.dart';
-import 'package:lernilo/provider/theme_provider.dart';
-import 'package:lernilo/provider/translation_provider.dart';
-import 'package:lernilo/utils.dart';
 import 'package:provider/provider.dart';
+
+import '../provider/api_provider.dart';
+import '../provider/theme_provider.dart';
+import '../provider/translation_provider.dart';
+import '../widgets/auth.dart';
+import '../widgets/utils.dart';
 
 class Settings extends StatelessWidget {
   const Settings({super.key});
