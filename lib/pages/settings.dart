@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../provider/api_provider.dart';
@@ -120,7 +121,7 @@ class Settings extends StatelessWidget {
       builder: (context) {
         return RadioGroup<T>(
           groupValue: currentValue,
-          onChanged: (value) => Navigator.pop(context, value),
+          onChanged: (value) => context.pop(value),
           child: SafeArea(
             child: ListView(
               shrinkWrap: true,
@@ -153,7 +154,7 @@ class Settings extends StatelessWidget {
 
     void submit(BuildContext context) async {
       if (formKey.currentState!.validate()) {
-        Navigator.pop(context, (
+        context.pop((
           username: usernameController.text,
           email: emailController.text,
           lang: selectedLanguage,
@@ -216,7 +217,7 @@ class Settings extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () {
-                      Navigator.pop(context);
+                      context.pop();
                     },
                     child: TText("button-cancel"),
                   ),
@@ -245,7 +246,7 @@ class Settings extends StatelessWidget {
 
     void submit(BuildContext context) {
       if (formKey.currentState!.validate()) {
-        Navigator.pop(context, (
+        context.pop((
           currentPassword: oldPasswordController.text,
           newPassword: newPasswordController.text,
         ));
@@ -291,7 +292,7 @@ class Settings extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () {
-                      Navigator.pop(context);
+                      context.pop();
                     },
                     child: TText("button-cancel"),
                   ),

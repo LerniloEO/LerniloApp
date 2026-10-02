@@ -6,7 +6,6 @@ import '../models/course.dart';
 import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../provider/translation_provider.dart';
-import '../widgets/utils.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -14,63 +13,54 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final apiProvider = context.read<APIProvider>();
+    final course = apiProvider.course!;
+    final currentUnitId = course.units
+        .where((unit) => unit.id == course.currentUnit)
+        .first
+        .orderId;
 
     return Scaffold(
       appBar: AppBar(
         title: TText("nav-home"),
         actions: [
-          Loader<Course>(
-            future: apiProvider.getCourse(),
-            builder: (context, course) => IconButton(
-              onPressed: () {
-                final currentUnitIndex = course.units
-                    .where((unit) => unit.id == course.currentUnit)
-                    .first
-                    .orderId;
-                final currentUnitColor =
-                    colors[currentUnitIndex % colors.length];
+          IconButton(
+            onPressed: () {
+              final currentUnitIndex = course.units
+                  .where((unit) => unit.id == course.currentUnit)
+                  .first
+                  .orderId;
+              final currentUnitColor = colors[currentUnitIndex % colors.length];
 
-                apiProvider.resetPracticeState();
+              apiProvider.resetPracticeState();
 
-                context.push("/practice", extra: currentUnitColor);
-              },
-              icon: Icon(Icons.play_arrow),
-            ),
+              context.push("/practice", extra: currentUnitColor);
+            },
+            icon: Icon(Icons.play_arrow),
           ),
         ],
       ),
       body: SafeArea(
-        child: Loader<Course>(
-          future: apiProvider.getCourse(),
-          builder: (context, course) {
-            final currentUnitId = course.units
-                .where((unit) => unit.id == course.currentUnit)
-                .first
-                .orderId;
+        child: ListView.builder(
+          itemCount: course.units.length,
+          itemBuilder: (context, index) {
+            final unit = course.units[index];
+            final color = colors[index % colors.length];
 
-            return ListView.builder(
-              itemCount: course.units.length,
-              itemBuilder: (context, index) {
-                final unit = course.units[index];
-                final color = colors[index % colors.length];
+            return ListTile(
+              title: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(unit.name),
+              ),
+              leading: currentUnitId <= unit.orderId
+                  ? Icon(Icons.circle, color: color, size: 32)
+                  : Icon(Icons.check, color: Colors.grey, size: 32),
+              onTap: () async {
+                final contentInformation = await apiProvider
+                    .getContentInformation(unit.exampleSentences, []);
 
-                return ListTile(
-                  title: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(unit.name),
-                  ),
-                  leading: currentUnitId <= unit.orderId
-                      ? Icon(Icons.circle, color: color, size: 32)
-                      : Icon(Icons.check, color: Colors.grey, size: 32),
-                  onTap: () async {
-                    final contentInformation = await apiProvider
-                        .getContentInformation(unit.exampleSentences, []);
-
-                    if (context.mounted) {
-                      showUsedSentences(context, color, contentInformation);
-                    }
-                  },
-                );
+                if (context.mounted) {
+                  showUsedSentences(context, color, contentInformation);
+                }
               },
             );
           },

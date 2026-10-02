@@ -20,6 +20,7 @@ class APIProvider extends ChangeNotifier {
   bool isLoading = true;
 
   List<Language> supportedLanguages = [];
+  Course? course;
 
   bool isPracticeRunning = false;
   PracticeQuestionMessage? currentPracticeQuestion;
@@ -165,6 +166,7 @@ class APIProvider extends ChangeNotifier {
 
   Future<void> _startup() async {
     supportedLanguages = await getSupportedLanguages();
+    course = await getCourse();
   }
 
   Future<bool> testConnection() async {

@@ -114,7 +114,7 @@ class _PracticePageState extends State<PracticePage> {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () {
-                    Navigator.pop(context);
+                    context.pop();
                   },
                   child: TText("practice-feedback-continue"),
                 ),
@@ -139,7 +139,7 @@ class _PracticePageState extends State<PracticePage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!apiProvider.isPracticeRunning && context.mounted) {
-        Navigator.pop(context);
+        context.pop();
       }
     });
 
@@ -165,9 +165,9 @@ class _PracticePageState extends State<PracticePage> {
               onPopInvokedWithResult: ((didPop, result) async {
                 if (didPop) return;
 
-                final shouldPop = await showEndPracticeDialog(context) ?? false;
+                final stay = await showEndPracticeDialog(context) ?? true;
 
-                if (shouldPop && context.mounted) {
+                if (!stay && context.mounted) {
                   context.pop();
                 }
               }),

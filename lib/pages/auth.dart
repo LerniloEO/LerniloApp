@@ -44,7 +44,7 @@ class _LoginPageState extends State<LoginPage> {
               content: TText("login-failed-credentials"),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => context.pop(),
                   child: TText("login-failed-dismiss"),
                 ),
               ],
@@ -199,7 +199,7 @@ class _SignupPageState extends State<SignupPage> {
             content: errorMessage,
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => context.pop(),
                 child: TText("signup-failed-dismiss"),
               ),
             ],

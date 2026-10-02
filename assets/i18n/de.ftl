@@ -86,5 +86,5 @@ practice-start = Übung starten
 practice-content-information-header = Genutzte Sätze
 practice-close-title = Übung beenden?
 practice-close-message = Bist du sicher, dass du die Übung beenden willst?
-practice-close-close = Schließen
+practice-close-close = Beenden
 practice-close-stay = Bleiben

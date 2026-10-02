@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../provider/translation_provider.dart';
@@ -182,22 +183,17 @@ Future<bool?> _showGenericDialog(
   Widget title, {
   Widget trueChild = const TText("button-ok"),
   Widget falseChild = const TText("button-cancel"),
+  bool dismissable = false,
 }) async {
   return showDialog(
     context: context,
-    barrierDismissible: false,
+    barrierDismissible: dismissable,
     builder: (context) => AlertDialog(
       title: title,
       content: content,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: falseChild,
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: trueChild,
-        ),
+        TextButton(onPressed: () => context.pop(false), child: falseChild),
+        ElevatedButton(onPressed: () => context.pop(true), child: trueChild),
       ],
       actionsAlignment: MainAxisAlignment.spaceBetween,
     ),
@@ -239,7 +235,8 @@ Future<bool?> showEndPracticeDialog(BuildContext context) {
     context,
     const TText("practice-close-message"),
     const TText("practice-close-title"),
-    trueChild: const TText("practice-close-close"),
-    falseChild: const TText("practice-close-stay"),
+    trueChild: const TText("practice-close-stay"),
+    falseChild: const TText("practice-close-close"),
+    dismissable: true,
   );
 }
