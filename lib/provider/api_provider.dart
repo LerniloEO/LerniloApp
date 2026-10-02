@@ -24,7 +24,7 @@ class APIProvider extends ChangeNotifier {
 
   bool isPracticeRunning = false;
   PracticeQuestionMessage? currentPracticeQuestion;
-  PracticeUnitDoneMessage? lastUnitDone;
+  PracticeFinishMessage? finishMessage;
   String? practiceError;
 
   final Dio dio;
@@ -217,7 +217,7 @@ class APIProvider extends ChangeNotifier {
   void resetPracticeState() {
     isPracticeRunning = false;
     currentPracticeQuestion = null;
-    lastUnitDone = null;
+    finishMessage = null;
     practiceError = null;
   }
 
@@ -240,11 +240,8 @@ class APIProvider extends ChangeNotifier {
         onFeedback: (message) async {
           await onFeedback?.call(message);
         },
-        onUnitDone: (message) {
-          lastUnitDone = message;
-          notifyListeners();
-        },
-        onFinished: () {
+        onFinished: (message) {
+          finishMessage = message;
           isPracticeRunning = false;
           notifyListeners();
         },

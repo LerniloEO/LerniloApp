@@ -88,3 +88,7 @@ practice-close-title = Übung beenden?
 practice-close-message = Bist du sicher, dass du die Übung beenden willst?
 practice-close-close = Beenden
 practice-close-stay = Bleiben
+practice-done-message = Du hast es geschafft!
+practice-done-unit-done = Einheit abgeschlossen!
+practice-done-course-finished = Kurs beendet!
+practice-done-finish = Beenden

@@ -24,7 +24,7 @@ class PracticeSocketClient {
     void Function(PracticeQuestionMessage message)? onQuestion,
     FutureOr<void> Function(PracticeFeedbackMessage message)? onFeedback,
     void Function(PracticeUnitDoneMessage message)? onUnitDone,
-    void Function()? onFinished,
+    void Function(PracticeFinishMessage message)? onFinished,
     void Function(Object error)? onError,
   }) async {
     final uri = Uri.parse(
@@ -64,7 +64,7 @@ class PracticeSocketClient {
           } else if (message is PracticeUnitDoneMessage) {
             onUnitDone?.call(message);
           } else if (message is PracticeFinishMessage) {
-            onFinished?.call();
+            onFinished?.call(message);
             return;
           }
         }

@@ -78,7 +78,7 @@ button-delete = Forigi
 button-discard = Forĵeti ŝanĝojn
 button-save = Konservi
 
-confirm-delete-title = Konfirmi forigos
+confirm-delete-title = Konfirmi forigon
 confirm-delete-message = Ĉu vi certe volas forigi { $item }?
 confirm-discard-changes-title = Forĵeti ŝanĝojn?
 confirm-discard-changes-message = Ĉu vi certe volas forĵeti viajn ŝanĝojn?
@@ -98,3 +98,7 @@ practice-close-title = Fermi ekceradon?
 practice-close-message = Ĉu vi certe volas fermi la ekceradon?
 practice-close-close = Fermi
 practice-close-stay = Resti
+practice-done-message = Vi sukcesis!
+practice-done-unit-done = Lernunuo finita!
+practice-done-course-finished = Kurso finiĝis!
+practice-done-finish = Finiĝi

@@ -81,10 +81,8 @@ sealed class PracticeWSMessage {
         return PracticeQuestionMessage.fromJson(json);
       case "feedback":
         return PracticeFeedbackMessage.fromJson(json);
-      case "unit_done":
-        return PracticeUnitDoneMessage.fromJson(json);
       case "finish":
-        return PracticeFinishMessage();
+        return PracticeFinishMessage.fromJson(json);
       default:
         throw ArgumentError("Unknown message type: $type");
     }
@@ -146,5 +144,18 @@ class PracticeUnitDoneMessage extends PracticeWSMessage {
 }
 
 class PracticeFinishMessage extends PracticeWSMessage {
-  const PracticeFinishMessage();
+  final bool unitDone;
+  final bool courseFinished;
+
+  const PracticeFinishMessage({
+    required this.unitDone,
+    required this.courseFinished,
+  });
+
+  factory PracticeFinishMessage.fromJson(Map<String, dynamic> json) {
+    return PracticeFinishMessage(
+      unitDone: json["unit_done"] as bool,
+      courseFinished: json["course_finished"] as bool,
+    );
+  }
 }

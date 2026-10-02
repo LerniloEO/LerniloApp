@@ -97,3 +97,7 @@ practice-close-title = Close practice?
 practice-close-message = Are you sure you want to close the practice?
 practice-close-close = Close
 practice-close-stay = Stay
+practice-done-message = You did it!
+practice-done-unit-done = Unit done!
+practice-done-course-finished = Course finished!
+practice-done-finish = Finish

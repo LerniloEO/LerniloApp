@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/practice.dart';
-import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../provider/translation_provider.dart';
 import '../widgets/practice.dart';
@@ -52,75 +51,16 @@ class _PracticePageState extends State<PracticePage> {
 
     final apiProvider = context.read<APIProvider>();
     final currentQuestion = apiProvider.currentPracticeQuestion;
-    final translationProvider = context.read<TranslationProvider>();
     final theme = Theme.of(context);
 
     await showModalBottomSheet(
       enableDrag: false,
       context: context,
       builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  feedback.correct
-                      ? Icon(Icons.check, color: Colors.green, size: 64)
-                      : Icon(Icons.close, color: Colors.red, size: 64),
-                  const SizedBox(width: 16),
-                  TText(
-                    feedback.correct
-                        ? "practice-feedback-correct"
-                        : "practice-feedback-wrong",
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  Spacer(),
-                  if (currentQuestion != null)
-                    IconButton(
-                      onPressed: () async {
-                        final contentInformation = await apiProvider
-                            .getContentInformation(
-                              currentQuestion
-                                  .payload
-                                  .contentInformation
-                                  .sentenceIds,
-                              currentQuestion
-                                  .payload
-                                  .contentInformation
-                                  .translationIds,
-                            );
-
-                        if (context.mounted) {
-                          context.push(
-                            "/content-information",
-                            extra: ContentInformationRouterArguments(
-                              contentInformation: contentInformation,
-                              color: theme.colorScheme.primary,
-                            ),
-                          );
-                        }
-                      },
-                      icon: Icon(Icons.info_outline),
-                      tooltip: translationProvider.t(
-                        "practice-content-information-header",
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    context.pop();
-                  },
-                  child: TText("practice-feedback-continue"),
-                ),
-              ),
-            ],
-          ),
+        child: FeedbackWidget(
+          theme: theme,
+          feedback: feedback,
+          currentQuestion: currentQuestion,
         ),
       ),
     );
@@ -136,16 +76,14 @@ class _PracticePageState extends State<PracticePage> {
   Widget build(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
     final currentQuestion = apiProvider.currentPracticeQuestion;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!apiProvider.isPracticeRunning && context.mounted) {
-        context.pop();
-      }
-    });
+    final finishMessage = apiProvider.finishMessage;
 
     final double? progressValue =
         (currentQuestion != null && currentQuestion.total > 0)
-        ? ((currentQuestion.questionId) / currentQuestion.total).clamp(0.0, 1.0)
+        ? ((currentQuestion.questionId) / (currentQuestion.total - 1)).clamp(
+            0.0,
+            1.0,
+          )
         : null;
 
     return Scaffold(
@@ -173,28 +111,33 @@ class _PracticePageState extends State<PracticePage> {
               }),
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      if (currentQuestion != null) ...[
-                        const SizedBox(height: 16),
-                        PracticeQuestionWidget(
-                          question: currentQuestion.payload,
-                          userAnswer: userAnswer,
-                          correctAnswer: correctOption,
-                          currentAnswerCorrect: currentAnswerCorrect,
-                          onAnswerSelected: (answerIndex) {
-                            setState(() {
-                              userAnswer = answerIndex;
-                            });
-                            _answerCompleter.complete(answerIndex);
-                            _answerCompleter = Completer<dynamic>();
-                          },
+                child: finishMessage != null
+                    ? FinishWidget(
+                        finishMessage: finishMessage,
+                        onFinish: () => context.pop(),
+                      )
+                    : SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            if (currentQuestion != null) ...[
+                              const SizedBox(height: 16),
+                              PracticeQuestionWidget(
+                                question: currentQuestion.payload,
+                                userAnswer: userAnswer,
+                                correctAnswer: correctOption,
+                                currentAnswerCorrect: currentAnswerCorrect,
+                                onAnswerSelected: (answerIndex) {
+                                  setState(() {
+                                    userAnswer = answerIndex;
+                                  });
+                                  _answerCompleter.complete(answerIndex);
+                                  _answerCompleter = Completer<dynamic>();
+                                },
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
-                    ],
-                  ),
-                ),
+                      ),
               ),
             ),
     );

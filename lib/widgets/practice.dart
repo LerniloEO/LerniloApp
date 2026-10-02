@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../models/practice.dart';
+import '../models/router.dart';
+import '../provider/api_provider.dart';
+import '../provider/translation_provider.dart';
 
 class PracticeQuestionWidget extends StatelessWidget {
   const PracticeQuestionWidget({
@@ -194,7 +199,6 @@ class _FillInTextState extends State<FillInText> {
         textAlign: TextAlign.start,
         decoration: const InputDecoration(
           isDense: true,
-          // contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           border: UnderlineInputBorder(),
           contentPadding: EdgeInsets.all(0),
         ),
@@ -204,6 +208,152 @@ class _FillInTextState extends State<FillInText> {
             ? TextCapitalization.sentences
             : TextCapitalization.none,
         style: widget.textStyle,
+      ),
+    );
+  }
+}
+
+class FeedbackWidget extends StatelessWidget {
+  const FeedbackWidget({
+    super.key,
+    required this.theme,
+    required this.feedback,
+    this.currentQuestion,
+  });
+
+  final ThemeData theme;
+  final PracticeFeedbackMessage feedback;
+  final PracticeQuestionMessage? currentQuestion;
+
+  @override
+  Widget build(BuildContext context) {
+    final apiProvider = context.read<APIProvider>();
+    final translationProvider = context.read<TranslationProvider>();
+
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              feedback.correct
+                  ? Icon(Icons.check, color: Colors.green, size: 64)
+                  : Icon(Icons.close, color: Colors.red, size: 64),
+              const SizedBox(width: 16),
+              TText(
+                feedback.correct
+                    ? "practice-feedback-correct"
+                    : "practice-feedback-wrong",
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Spacer(),
+              if (currentQuestion != null)
+                IconButton(
+                  onPressed: () async {
+                    final contentInformation = await apiProvider
+                        .getContentInformation(
+                          currentQuestion!
+                              .payload
+                              .contentInformation
+                              .sentenceIds,
+                          currentQuestion!
+                              .payload
+                              .contentInformation
+                              .translationIds,
+                        );
+
+                    if (context.mounted) {
+                      context.push(
+                        "/content-information",
+                        extra: ContentInformationRouterArguments(
+                          contentInformation: contentInformation,
+                          color: theme.colorScheme.primary,
+                        ),
+                      );
+                    }
+                  },
+                  icon: Icon(Icons.info_outline),
+                  tooltip: translationProvider.t(
+                    "practice-content-information-header",
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              autofocus: true,
+              onPressed: () {
+                context.pop();
+              },
+              child: TText("practice-feedback-continue"),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FinishWidget extends StatelessWidget {
+  const FinishWidget({
+    super.key,
+    required this.finishMessage,
+    required this.onFinish,
+  });
+
+  final PracticeFinishMessage finishMessage;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Align(
+      child: Column(
+        children: [
+          const SizedBox(height: 36),
+          Icon(
+            Icons.sentiment_very_satisfied,
+            color: theme.colorScheme.primary,
+            size: 160,
+          ),
+          const SizedBox(height: 36),
+          TText(
+            "practice-done-message",
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          if (finishMessage.unitDone || finishMessage.courseFinished) ...[
+            Spacer(),
+            if (finishMessage.unitDone)
+              TText(
+                "practice-done-unit-done",
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            SizedBox(height: 24),
+            if (finishMessage.courseFinished)
+              TText(
+                "practice-done-course-finished",
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+          ],
+          Spacer(),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: onFinish,
+              child: TText("practice-done-finish"),
+            ),
+          ),
+        ],
       ),
     );
   }
