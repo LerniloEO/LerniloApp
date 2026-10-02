@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/practice.dart';
+import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../provider/translation_provider.dart';
-import '../widgets/course.dart';
 import '../widgets/practice.dart';
 import '../widgets/utils.dart';
 
@@ -79,7 +80,7 @@ class _PracticePageState extends State<PracticePage> {
                   if (currentQuestion != null)
                     IconButton(
                       onPressed: () async {
-                        final snapshot = await apiProvider
+                        final contentInformation = await apiProvider
                             .getContentInformation(
                               currentQuestion
                                   .payload
@@ -91,17 +92,15 @@ class _PracticePageState extends State<PracticePage> {
                                   .translationIds,
                             );
 
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Theme(
-                              data: theme,
-                              child: ContentInformationWidget(
-                                contentInformation: snapshot,
-                              ),
+                        if (context.mounted) {
+                          context.push(
+                            "/content-information",
+                            extra: ContentInformationRouterArguments(
+                              contentInformation: contentInformation,
+                              color: theme.colorScheme.primary,
                             ),
-                          ),
-                        );
+                          );
+                        }
                       },
                       icon: Icon(Icons.info_outline),
                       tooltip: translationProvider.t(

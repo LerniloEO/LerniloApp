@@ -151,7 +151,7 @@ class Settings extends StatelessWidget {
     );
     String selectedLanguage = lang;
 
-    void submit() async {
+    void submit(BuildContext context) async {
       if (formKey.currentState!.validate()) {
         Navigator.pop(context, (
           username: usernameController.text,
@@ -194,7 +194,7 @@ class Settings extends StatelessWidget {
                 keyboardType: TextInputType.name,
                 controller: usernameController,
                 textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => submit(),
+                onFieldSubmitted: (_) => submit(context),
               ),
 
               Consumer<APIProvider>(
@@ -221,7 +221,7 @@ class Settings extends StatelessWidget {
                     child: TText("button-cancel"),
                   ),
                   ElevatedButton(
-                    onPressed: submit,
+                    onPressed: () => submit(context),
                     child: TText("button-save"),
                   ),
                 ],
@@ -243,7 +243,7 @@ class Settings extends StatelessWidget {
     TextEditingController newPasswordConfirmController =
         TextEditingController();
 
-    void submit() {
+    void submit(BuildContext context) {
       if (formKey.currentState!.validate()) {
         Navigator.pop(context, (
           currentPassword: oldPasswordController.text,
@@ -283,7 +283,7 @@ class Settings extends StatelessWidget {
                   }
                   return null;
                 },
-                onSubmit: submit,
+                onSubmit: () => submit(context),
               ),
               SizedBox(height: 24),
               Row(
@@ -296,7 +296,7 @@ class Settings extends StatelessWidget {
                     child: TText("button-cancel"),
                   ),
                   ElevatedButton(
-                    onPressed: submit,
+                    onPressed: () => submit(context),
                     child: TText("button-save"),
                   ),
                 ],

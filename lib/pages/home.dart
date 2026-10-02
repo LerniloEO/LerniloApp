@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/course.dart';
+import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../provider/translation_provider.dart';
-import '../widgets/course.dart';
 import '../widgets/utils.dart';
-import 'practice.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -32,20 +32,7 @@ class HomePage extends StatelessWidget {
 
                 apiProvider.resetPracticeState();
 
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: ColorScheme.fromSeed(
-                          seedColor: currentUnitColor,
-                          brightness: Theme.of(context).brightness,
-                        ),
-                      ),
-                      child: PracticePage(),
-                    ),
-                  ),
-                );
+                context.push("/practice", extra: currentUnitColor);
               },
               icon: Icon(Icons.play_arrow),
             ),
@@ -76,14 +63,12 @@ class HomePage extends StatelessWidget {
                       ? Icon(Icons.circle, color: color, size: 32)
                       : Icon(Icons.check, color: Colors.grey, size: 32),
                   onTap: () async {
-                    showUsedSentences(
-                      context,
-                      color,
-                      await apiProvider.getContentInformation(
-                        unit.exampleSentences,
-                        [],
-                      ),
-                    );
+                    final contentInformation = await apiProvider
+                        .getContentInformation(unit.exampleSentences, []);
+
+                    if (context.mounted) {
+                      showUsedSentences(context, color, contentInformation);
+                    }
                   },
                 );
               },
@@ -99,20 +84,11 @@ class HomePage extends StatelessWidget {
     Color color,
     ContentInformationDetailed contentInformation,
   ) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: color,
-              brightness: Theme.of(context).brightness,
-            ),
-          ),
-          child: ContentInformationWidget(
-            contentInformation: contentInformation,
-          ),
-        ),
+    context.push(
+      "/content-information",
+      extra: ContentInformationRouterArguments(
+        contentInformation: contentInformation,
+        color: color,
       ),
     );
   }

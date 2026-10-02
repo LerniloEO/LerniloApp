@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../provider/translation_provider.dart';
-import '../widgets/course.dart';
 
 class DebugPage extends StatelessWidget {
   const DebugPage({super.key});
@@ -27,20 +28,19 @@ class DebugPage extends StatelessWidget {
                     SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () async {
-                        final snapshot = await apiProvider
+                        final contentInformation = await apiProvider
                             .getContentInformation(
                               ["2290459", "1343057"],
                               ["13832829", "13854624"],
                             );
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ContentInformationWidget(
-                              contentInformation: snapshot,
+                        if (context.mounted) {
+                          context.push(
+                            "/content-information",
+                            extra: ContentInformationRouterArguments(
+                              contentInformation: contentInformation,
                             ),
-                          ),
-                        );
+                          );
+                        }
                       },
                       child: Text("Test sentence information widget"),
                     ),

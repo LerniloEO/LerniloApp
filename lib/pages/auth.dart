@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/user.dart';
 import '../provider/api_provider.dart';
 import '../provider/translation_provider.dart';
-import '../shared_config.dart';
 import '../widgets/auth.dart';
 import '../widgets/utils.dart';
 
@@ -36,19 +36,21 @@ class _LoginPageState extends State<LoginPage> {
           _passwordController.text,
         );
       } on DioException {
-        showDialog(
-          context: appNavigatorKey.currentContext!,
-          builder: (context) => AlertDialog(
-            title: TText("login-failed"),
-            content: TText("login-failed-credentials"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: TText("login-failed-dismiss"),
-              ),
-            ],
-          ),
-        );
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: TText("login-failed"),
+              content: TText("login-failed-credentials"),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: TText("login-failed-dismiss"),
+                ),
+              ],
+            ),
+          );
+        }
       }
     }
   }
@@ -62,85 +64,83 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        child: AutofillGroup(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.lock,
-                size: 64,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              TText(
-                "login-title",
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: 350,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        EmailInput(controller: _emailController),
-                        PasswordInput(
-                          controller: _passwordController,
-                          onSubmit: _submit,
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: 250,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              await _submit();
-                            },
-                            child: TText("login-submit-button"),
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          child: AutofillGroup(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(height: 16),
+                TText(
+                  "login-title",
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: 350,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          EmailInput(controller: _emailController),
+                          PasswordInput(
+                            controller: _passwordController,
+                            onSubmit: _submit,
                           ),
-                        ),
-                        const SizedBox(height: 32),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            TextButton(
-                              onPressed: () {
-                                showNotImplementedDialog(
-                                  child: TText(
-                                    "auth-password-reset-not-implemented",
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyLarge,
-                                  ),
-                                );
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: 250,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                await _submit();
                               },
-                              child: TText("login-forgot-password"),
+                              child: TText("login-submit-button"),
                             ),
-                            const SizedBox(width: 16),
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => SignupPage(),
-                                  ),
-                                );
-                              },
-                              child: TText("login-create-account"),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const SizedBox(height: 32),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              TextButton(
+                                onPressed: () {
+                                  showNotImplementedDialog(
+                                    child: TText(
+                                      "auth-password-reset-not-implemented",
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyLarge,
+                                    ),
+                                  );
+                                },
+                                child: TText("login-forgot-password"),
+                              ),
+                              const SizedBox(width: 16),
+                              TextButton(
+                                onPressed: () {
+                                  context.push("/signup");
+                                },
+                                child: TText("login-create-account"),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -191,9 +191,9 @@ class _SignupPageState extends State<SignupPage> {
         rethrow;
       }
 
-      if (errorMessage != null) {
+      if (errorMessage != null && mounted) {
         showDialog(
-          context: appNavigatorKey.currentContext!,
+          context: context,
           builder: (context) => AlertDialog(
             title: TText("signup-failed"),
             content: errorMessage,
@@ -210,7 +210,7 @@ class _SignupPageState extends State<SignupPage> {
       if (!mounted) return;
 
       if (apiProvider.user != null) {
-        Navigator.of(context).pop();
+        context.pop();
       }
     }
   }

@@ -114,18 +114,20 @@ class ErrorScaffold extends StatelessWidget {
   final String message;
   final String? error;
   final Function()? retry;
+  final bool? useAppBar;
 
   const ErrorScaffold({
     super.key,
     required this.message,
     this.error,
     this.retry,
+    this.useAppBar,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: TText("error-title")),
+      appBar: useAppBar ?? true ? AppBar(title: TText("error-title")) : null,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
