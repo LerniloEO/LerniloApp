@@ -199,6 +199,7 @@ Future<bool?> _showGenericDialog(
           child: trueChild,
         ),
       ],
+      actionsAlignment: MainAxisAlignment.spaceBetween,
     ),
   );
 }
@@ -230,5 +231,15 @@ Future<bool?> showUpdateLanguageDialog(BuildContext context) {
     const TText("confirm-change-language-message"),
     const TText("confirm-change-language-title"),
     trueChild: const TText("button-save"),
+  );
+}
+
+Future<bool?> showEndPracticeDialog(BuildContext context) {
+  return _showGenericDialog(
+    context,
+    const TText("practice-close-message"),
+    const TText("practice-close-title"),
+    trueChild: const TText("practice-close-close"),
+    falseChild: const TText("practice-close-stay"),
   );
 }

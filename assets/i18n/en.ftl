@@ -93,3 +93,7 @@ practice-feedback-wrong = Wrong
 practice-feedback-continue = Continue
 practice-start = Start lesson
 practice-content-information-header = Used sentences
+practice-close-title = Close practice?
+practice-close-message = Are you sure you want to close the practice?
+practice-close-close = Close
+practice-close-stay = Stay

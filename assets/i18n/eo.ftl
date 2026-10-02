@@ -94,3 +94,7 @@ practice-feedback-wrong = Malĝuste
 practice-feedback-continue = Daŭrigi
 practice-start = Komenci lecionon
 practice-content-information-header = Uzata frazojn
+practice-close-title = Fermi ekceradon?
+practice-close-message = Ĉu vi certe volas fermi la ekceradon?
+practice-close-close = Fermi
+practice-close-stay = Resti

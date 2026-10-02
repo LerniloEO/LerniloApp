@@ -160,28 +160,40 @@ class _PracticePageState extends State<PracticePage> {
           ? ErrorDisplay(
               message: context.read<TranslationProvider>().t('error-generic'),
             )
-          : Padding(
-              padding: EdgeInsets.all(16),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    if (currentQuestion != null) ...[
-                      const SizedBox(height: 16),
-                      PracticeQuestionWidget(
-                        question: currentQuestion.payload,
-                        userAnswer: userAnswer,
-                        correctAnswer: correctOption,
-                        currentAnswerCorrect: currentAnswerCorrect,
-                        onAnswerSelected: (answerIndex) {
-                          setState(() {
-                            userAnswer = answerIndex;
-                          });
-                          _answerCompleter.complete(answerIndex);
-                          _answerCompleter = Completer<dynamic>();
-                        },
-                      ),
+          : PopScope(
+              canPop: false,
+              onPopInvokedWithResult: ((didPop, result) async {
+                if (didPop) return;
+
+                final shouldPop = await showEndPracticeDialog(context) ?? false;
+
+                if (shouldPop && context.mounted) {
+                  context.pop();
+                }
+              }),
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      if (currentQuestion != null) ...[
+                        const SizedBox(height: 16),
+                        PracticeQuestionWidget(
+                          question: currentQuestion.payload,
+                          userAnswer: userAnswer,
+                          correctAnswer: correctOption,
+                          currentAnswerCorrect: currentAnswerCorrect,
+                          onAnswerSelected: (answerIndex) {
+                            setState(() {
+                              userAnswer = answerIndex;
+                            });
+                            _answerCompleter.complete(answerIndex);
+                            _answerCompleter = Completer<dynamic>();
+                          },
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
