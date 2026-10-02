@@ -83,13 +83,13 @@ class APIProvider extends ChangeNotifier {
   Future<void> _initializeAuth() async {
     await authService.loadRefreshToken();
 
+    await _startup();
     if (isLoggedIn) {
       user = await _getUserData();
+      await _startupLogin();
     }
-    await _startup();
 
-    isLoading = false;
-    notifyListeners();
+    _stopLoading();
   }
 
   bool get isLoggedIn => authService.isLoggedIn;
@@ -144,6 +144,7 @@ class APIProvider extends ChangeNotifier {
     try {
       await authService.login(email, password);
       user = await _getUserData();
+      await _startupLogin();
     } finally {
       _stopLoading();
     }
@@ -158,7 +159,7 @@ class APIProvider extends ChangeNotifier {
     _startLoading();
     try {
       user = await authService.signup(email, name, password, lang);
-      login(email, password);
+      await login(email, password);
     } finally {
       _stopLoading();
     }
@@ -166,6 +167,9 @@ class APIProvider extends ChangeNotifier {
 
   Future<void> _startup() async {
     supportedLanguages = await getSupportedLanguages();
+  }
+
+  Future<void> _startupLogin() async {
     course = await getCourse();
   }
 
