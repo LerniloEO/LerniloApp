@@ -67,7 +67,7 @@ GoRouter createRouter(
   TranslationProvider translationProvider,
   bool serverFound,
 ) {
-  final publicRoutes = ["/login", "/signup"];
+  final publicRoutes = ["/login", "/signup", "/loading", "/offline-info"];
 
   return GoRouter(
     navigatorKey: appNavigatorKey,
@@ -80,10 +80,14 @@ GoRouter createRouter(
         return "/offline-info";
       }
 
-      if (apiProvider.isLoading) {
+      if (apiProvider.isLoading && location != "/loading") {
         return "/loading";
-      } else if (location == "/loading") {
-        return "/home";
+      } else if (!apiProvider.isLoading && location == "/loading") {
+        if (apiProvider.isLoggedIn) {
+          return "/home";
+        } else {
+          return "/login";
+        }
       }
 
       if (!apiProvider.isLoggedIn && !publicRoutes.contains(location)) {

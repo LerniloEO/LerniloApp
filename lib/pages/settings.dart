@@ -113,26 +113,44 @@ class Settings extends StatelessWidget {
     required List<T> values,
     required T currentValue,
     required Widget Function(T) labelBuilder,
+    Widget? title,
   }) {
-    return showModalBottomSheet<T>(
-      showDragHandle: true,
-      enableDrag: true,
+    return showDialog<T>(
       context: context,
-      builder: (context) {
-        return RadioGroup<T>(
+      builder: (context) => AlertDialog(
+        contentPadding: EdgeInsets.only(top: 16),
+        actionsPadding: EdgeInsets.only(right: 20, left: 20, bottom: 12),
+        content: RadioGroup<T>(
           groupValue: currentValue,
           onChanged: (value) => context.pop(value),
-          child: SafeArea(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final value in values)
-                  RadioListTile<T>(value: value, title: labelBuilder(value)),
-              ],
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (title != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      top: 16,
+                      right: 16,
+                      left: 24,
+                      bottom: 16,
+                    ),
+                    child: title,
+                  ),
+                ),
+              for (final value in values)
+                RadioListTile<T>(value: value, title: labelBuilder(value)),
+            ],
           ),
-        );
-      },
+        ),
+        actions: [
+          TextButton(
+            child: TText("button-cancel"),
+            onPressed: () => context.pop(),
+          ),
+        ],
+      ),
     );
   }
 
@@ -347,19 +365,22 @@ class Settings extends StatelessWidget {
     final apiProvider = context.watch<APIProvider>();
     final translationProvider = context.watch<TranslationProvider>();
 
+    final user = apiProvider.user;
+
     return SettingsSection(
       title: TText("settings-account"),
       tiles: [
-        SettingsTile.navigation(
-          title: Text(apiProvider.user!.name),
-          leading: Icon(Icons.person),
-          trailing: Icon(Icons.arrow_forward_ios),
-          value: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text(apiProvider.user!.email)],
+        if (user != null)
+          SettingsTile.navigation(
+            title: Text(user.name),
+            leading: Icon(Icons.person),
+            trailing: Icon(Icons.arrow_forward_ios),
+            value: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(user.email)],
+            ),
+            onPressed: _handleAccountUpdate,
           ),
-          onPressed: _handleAccountUpdate,
-        ),
         SettingsTile.navigation(
           title: TText("settings-account-change-password"),
           leading: Icon(Icons.lock),
