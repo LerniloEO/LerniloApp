@@ -170,7 +170,14 @@ class APIProvider extends ChangeNotifier {
   }
 
   Future<void> _startupLogin() async {
+    await refreshCourse(notify: false);
+  }
+
+  Future<void> refreshCourse({bool notify = true}) async {
     course = await getCourse();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
   Future<bool> testConnection() async {

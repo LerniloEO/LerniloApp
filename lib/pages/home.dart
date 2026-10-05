@@ -12,7 +12,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final apiProvider = context.read<APIProvider>();
+    final apiProvider = context.watch<APIProvider>();
     final course = apiProvider.course!;
     final currentUnitId = course.units
         .where((unit) => unit.id == course.currentUnit)

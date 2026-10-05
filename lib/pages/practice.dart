@@ -69,7 +69,6 @@ class _PracticePageState extends State<PracticePage> {
       currentAnswerCorrect = null;
       correctOption = null;
     });
-    if (!mounted) return;
   }
 
   @override
@@ -106,7 +105,12 @@ class _PracticePageState extends State<PracticePage> {
                 final stay = await showEndPracticeDialog(context) ?? true;
 
                 if (!stay && context.mounted) {
-                  context.pop();
+                  if (finishMessage?.unitDone ?? false) {
+                    await apiProvider.refreshCourse();
+                  }
+                  if (context.mounted) {
+                    context.pop();
+                  }
                 }
               }),
               child: Padding(
@@ -114,7 +118,14 @@ class _PracticePageState extends State<PracticePage> {
                 child: finishMessage != null
                     ? FinishWidget(
                         finishMessage: finishMessage,
-                        onFinish: () => context.pop(),
+                        onFinish: () async {
+                          if (finishMessage.unitDone) {
+                            await apiProvider.refreshCourse();
+                          }
+                          if (context.mounted) {
+                            context.pop();
+                          }
+                        },
                       )
                     : SingleChildScrollView(
                         child: Column(
