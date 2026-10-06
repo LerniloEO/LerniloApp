@@ -63,7 +63,7 @@ class APIProviderRouterRefresh extends ChangeNotifier {
 }
 
 GoRouter createRouter(
-  APIProvider apiProvider,
+  APIProvider? apiProvider,
   TranslationProvider translationProvider,
   bool serverFound,
 ) {
@@ -71,7 +71,9 @@ GoRouter createRouter(
 
   return GoRouter(
     navigatorKey: appNavigatorKey,
-    refreshListenable: APIProviderRouterRefresh(apiProvider),
+    refreshListenable: apiProvider != null
+        ? APIProviderRouterRefresh(apiProvider)
+        : null,
     initialLocation: "/home",
     redirect: ((context, state) {
       final location = state.matchedLocation;
@@ -80,7 +82,7 @@ GoRouter createRouter(
         return "/offline-info";
       }
 
-      if (apiProvider.isLoading && location != "/loading") {
+      if (apiProvider!.isLoading && location != "/loading") {
         return "/loading";
       } else if (!apiProvider.isLoading && location == "/loading") {
         if (apiProvider.isLoggedIn) {

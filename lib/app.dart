@@ -23,7 +23,12 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
 
-    final apiProvider = context.read<APIProvider>();
+    APIProvider? apiProvider;
+    try {
+      apiProvider = context.read<APIProvider>();
+    } on ProviderNotFoundException {
+      apiProvider = null;
+    }
     final translationProvider = context.read<TranslationProvider>();
 
     router = createRouter(apiProvider, translationProvider, widget.serverFound);
