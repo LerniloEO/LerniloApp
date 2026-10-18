@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../models/practice.dart';
 import '../models/router.dart';
 import '../provider/api_provider.dart';
-import '../provider/translation_provider.dart';
+import '../widgets/utils.dart';
 
 class PracticeQuestionWidget extends StatelessWidget {
   const PracticeQuestionWidget({
@@ -228,7 +229,6 @@ class FeedbackWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final apiProvider = context.read<APIProvider>();
-    final translationProvider = context.read<TranslationProvider>();
 
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -274,9 +274,7 @@ class FeedbackWidget extends StatelessWidget {
                     }
                   },
                   icon: Icon(Icons.info_outline),
-                  tooltip: translationProvider.t(
-                    "practice-content-information-header",
-                  ),
+                  tooltip: context.tr("practice-content-information-header"),
                 ),
             ],
           ),

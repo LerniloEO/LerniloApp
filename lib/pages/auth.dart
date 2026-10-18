@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import '../models/user.dart';
 import '../provider/api_provider.dart';
-import '../provider/translation_provider.dart';
 import '../widgets/auth.dart';
 import '../widgets/utils.dart';
 
@@ -263,12 +263,10 @@ class _SignupPageState extends State<SignupPage> {
                         ),
                         PasswordInput(
                           controller: _passwordConfirmController,
-                          hintText: context.watch<TranslationProvider>().t(
-                            "auth-password-confirm-label",
-                          ),
+                          hintText: context.tr("auth-password-confirm-label"),
                           validator: (value) {
                             if (value != _passwordController.text) {
-                              return context.read<TranslationProvider>().t(
+                              return context.tr(
                                 "auth-validation-passwords-no-match",
                               );
                             }
@@ -278,20 +276,18 @@ class _SignupPageState extends State<SignupPage> {
                         ),
                         TextFormField(
                           decoration: InputDecoration(
-                            labelText: context.watch<TranslationProvider>().t(
-                              "auth-username-label",
-                            ),
+                            labelText: context.tr("auth-username-label"),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return context.read<TranslationProvider>().t(
+                              return context.tr(
                                 "auth-validation-username-required",
                               );
                             }
                             if (value.length > 255) {
-                              return context.read<TranslationProvider>().t(
+                              return context.tr(
                                 "auth-validation-username-too-long",
-                                {"maxChars": "255"},
+                                namedArgs: {"maxChars": "255"},
                               );
                             }
                             return null;

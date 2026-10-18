@@ -1,8 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-
-import '../provider/translation_provider.dart';
 
 class EmailInput extends StatelessWidget {
   const EmailInput({
@@ -17,14 +15,10 @@ class EmailInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      decoration: InputDecoration(
-        labelText: context.watch<TranslationProvider>().t("auth-email-label"),
-      ),
+      decoration: InputDecoration(labelText: context.tr("auth-email-label")),
       validator: (value) => EmailValidator.validate(value ?? "")
           ? null
-          : context.read<TranslationProvider>().t(
-              "auth-validation-invalid-email",
-            ),
+          : context.tr("auth-validation-invalid-email"),
       autocorrect: false,
       autofocus: true,
       controller: _controller,
@@ -61,15 +55,15 @@ class PasswordInput extends StatelessWidget {
 
   String? _validatePassword(String? value, BuildContext context) {
     if (value == null || value.length < 8) {
-      return context.read<TranslationProvider>().t(
+      return context.tr(
         "auth-validation-password-too-short",
-        {"minChars": "8"},
+        namedArgs: {"minChars": "8"},
       );
     }
     if (value.length > 128) {
-      return context.read<TranslationProvider>().t(
+      return context.tr(
         "auth-validation-password-too-long",
-        {"maxChars": "128"},
+        namedArgs: {"maxChars": "128"},
       );
     }
     return additionalValidator?.call(value);
@@ -78,11 +72,7 @@ class PasswordInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final decoration = (hintText == null)
-        ? InputDecoration(
-            labelText: context.watch<TranslationProvider>().t(
-              "auth-password-label",
-            ),
-          )
+        ? InputDecoration(labelText: context.tr("auth-password-label"))
         : InputDecoration(labelText: hintText);
 
     return TextFormField(

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/course.dart';
 import '../models/router.dart';
 import '../provider/api_provider.dart';
-import '../provider/translation_provider.dart';
+import '../widgets/utils.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

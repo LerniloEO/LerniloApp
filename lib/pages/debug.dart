@@ -1,10 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/router.dart';
 import '../provider/api_provider.dart';
-import '../provider/translation_provider.dart';
+import '../widgets/utils.dart';
 
 class DebugPage extends StatelessWidget {
   const DebugPage({super.key});
@@ -23,7 +24,7 @@ class DebugPage extends StatelessWidget {
                   children: [
                     TText(
                       "debug-server",
-                      args: {"server": apiProvider.baseUrl},
+                      namedArgs: {"server": apiProvider.baseUrl},
                     ),
                     SizedBox(height: 20),
                     ElevatedButton(

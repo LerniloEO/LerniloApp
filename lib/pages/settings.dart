@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,12 +9,38 @@ import 'package:provider/provider.dart';
 
 import '../provider/api_provider.dart';
 import '../provider/theme_provider.dart';
-import '../provider/translation_provider.dart';
 import '../widgets/auth.dart';
 import '../widgets/utils.dart';
 
-class Settings extends StatelessWidget {
+class Settings extends StatefulWidget {
   const Settings({super.key});
+
+  @override
+  State<Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<Settings> {
+  Map<String, String> _localeNames = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocaleNames();
+  }
+
+  Future<void> _loadLocaleNames() async {
+    final content = await rootBundle.loadString("assets/i18n/locales.json");
+    final values = jsonDecode(content);
+
+    final localeNames = <String, String>{};
+    for (final entry in values.entries) {
+      localeNames[entry.key] = entry.value as String;
+    }
+
+    if (mounted) {
+      setState(() => _localeNames = localeNames);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,12 +76,9 @@ class Settings extends StatelessWidget {
                   SettingsTile.navigation(
                     leading: const Icon(Icons.language),
                     title: TText("settings-language"),
-                    value: Consumer<TranslationProvider>(
-                      builder: (_, translationProvider, _) => Text(
-                        translationProvider.getLocaleName(
-                          translationProvider.currentLocale,
-                        ),
-                      ),
+                    value: Text(
+                      _localeNames[context.locale.languageCode] ??
+                          context.locale.languageCode,
                     ),
                     onPressed: (context) async {
                       await _showLanguageSelection(context);
@@ -94,17 +121,14 @@ class Settings extends StatelessWidget {
   }
 
   Future<void> _showLanguageSelection(BuildContext context) async {
-    final translationProvider = context.read<TranslationProvider>();
-    final currentLocale = translationProvider.currentLocale;
-
     final locale = await showPicker(
       context: context,
-      values: translationProvider.availableLocales,
-      currentValue: currentLocale,
-      labelBuilder: (locale) => Text(translationProvider.getLocaleName(locale)),
+      values: _localeNames.keys.toList(),
+      currentValue: context.locale.languageCode,
+      labelBuilder: (locale) => Text(_localeNames[locale] ?? locale),
     );
-    if (locale != null) {
-      translationProvider.switchLocale(locale);
+    if (locale != null && context.mounted) {
+      await context.setLocale(Locale(locale));
     }
   }
 
@@ -191,20 +215,16 @@ class Settings extends StatelessWidget {
               EmailInput(controller: emailController),
               TextFormField(
                 decoration: InputDecoration(
-                  labelText: context.watch<TranslationProvider>().t(
-                    "auth-username-label",
-                  ),
+                  labelText: context.tr("auth-username-label"),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return context.read<TranslationProvider>().t(
-                      "auth-validation-username-required",
-                    );
+                    return context.tr("auth-validation-username-required");
                   }
                   if (value.length > 255) {
-                    return context.read<TranslationProvider>().t(
+                    return context.tr(
                       "auth-validation-username-too-long",
-                      {"maxChars": "255"},
+                      namedArgs: {"maxChars": "255"},
                     );
                   }
                   return null;
@@ -271,8 +291,6 @@ class Settings extends StatelessWidget {
       }
     }
 
-    final translationProvider = context.read<TranslationProvider>();
-
     return showDialog<({String currentPassword, String newPassword})>(
       context: context,
       builder: (context) => AlertDialog(
@@ -283,22 +301,20 @@ class Settings extends StatelessWidget {
             children: [
               PasswordInput(
                 controller: oldPasswordController,
-                hintText: translationProvider.t("auth-password-old-label"),
+                hintText: context.tr("auth-password-old-label"),
               ),
               PasswordInput(
                 controller: newPasswordController,
-                hintText: translationProvider.t("auth-password-label"),
+                hintText: context.tr("auth-password-label"),
                 isNewPassword: true,
               ),
               PasswordInput(
                 controller: newPasswordConfirmController,
-                hintText: translationProvider.t("auth-password-confirm-label"),
+                hintText: context.tr("auth-password-confirm-label"),
                 isNewPassword: true,
                 validator: (value) {
                   if (value != newPasswordController.text) {
-                    return context.read<TranslationProvider>().t(
-                      "auth-validation-passwords-no-match",
-                    );
+                    return context.tr("auth-validation-passwords-no-match");
                   }
                   return null;
                 },
@@ -363,7 +379,6 @@ class Settings extends StatelessWidget {
 
   SettingsSection _buildAccountSettings(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
-    final translationProvider = context.watch<TranslationProvider>();
 
     final user = apiProvider.user;
 
@@ -413,7 +428,7 @@ class Settings extends StatelessWidget {
           onPressed: (context) async {
             final confirm = await showDeleteConfirmationDialog(
               context,
-              translationProvider.t("settings-account-delete-confirm-subject"),
+              context.tr("settings-account-delete-confirm-subject"),
             );
             if (confirm != null && confirm) {
               await apiProvider.deleteAccount();

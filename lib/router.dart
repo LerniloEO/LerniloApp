@@ -1,6 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 import 'models/router.dart';
 import 'pages/auth.dart';
@@ -9,7 +9,6 @@ import 'pages/home.dart';
 import 'pages/practice.dart';
 import 'pages/settings.dart';
 import 'provider/api_provider.dart';
-import 'provider/translation_provider.dart';
 import 'shared_config.dart';
 import 'widgets/course.dart';
 import 'widgets/utils.dart';
@@ -62,11 +61,7 @@ class APIProviderRouterRefresh extends ChangeNotifier {
   }
 }
 
-GoRouter createRouter(
-  APIProvider? apiProvider,
-  TranslationProvider translationProvider,
-  bool serverFound,
-) {
+GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
   final publicRoutes = ["/login", "/signup", "/loading", "/offline-info"];
 
   return GoRouter(
@@ -150,8 +145,8 @@ GoRouter createRouter(
       GoRoute(
         path: "/offline-info",
         builder: (context, state) => ErrorScaffold(
-          message: translationProvider.t("error-offline"),
-          error: translationProvider.t("error-offline-subtitle"),
+          message: context.tr("error-offline"),
+          error: context.tr("error-offline-subtitle"),
           useAppBar: false,
         ),
       ),
@@ -175,8 +170,6 @@ class AppView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var translationProvider = context.watch<TranslationProvider>();
-
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
@@ -185,15 +178,15 @@ class AppView extends StatelessWidget {
         destinations: [
           NavigationDestination(
             icon: Icon(Icons.home),
-            label: translationProvider.t("nav-home"),
+            label: context.tr("nav-home"),
           ),
           NavigationDestination(
             icon: Icon(Icons.bug_report),
-            label: translationProvider.t("nav-debug"),
+            label: context.tr("nav-debug"),
           ),
           NavigationDestination(
             icon: Icon(Icons.settings),
-            label: translationProvider.t("nav-settings"),
+            label: context.tr("nav-settings"),
           ),
         ],
       ),

@@ -145,6 +145,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.2"
+  easy_localization:
+    dependency: "direct main"
+    description:
+      name: easy_localization
+      sha256: "2ccdf9db8fe4d9c5a75c122e6275674508fd0f0d49c827354967b8afcc56bbed"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.0.8"
+  easy_logger:
+    dependency: transitive
+    description:
+      name: easy_logger
+      sha256: c764a6e024846f33405a2342caf91c62e357c24b02c04dbc712ef232bf30ffb7
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.2"
   email_validator:
     dependency: "direct main"
     description:
@@ -185,14 +201,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
-  fluent:
-    dependency: "direct main"
-    description:
-      name: fluent
-      sha256: "314a7f36fd4bd765764100e2e3dd84837cfbe9c342edf90b89f8cb288e2a9cac"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.0.4"
   flutter:
     dependency: "direct main"
     description: flutter
@@ -385,10 +393,10 @@ packages:
     dependency: "direct main"
     description:
       name: l10n_esperanto
-      sha256: bc584875ed5de76bd7216c6b2ee93614eac59b110cb0730f3a4b1fa97e39778d
+      sha256: "283805f630e82b7fcc1e770f7e82c92b0804b29c4e9e41c54a3ce50b41e8de48"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.14"
+    version: "3.0.0"
   leak_tracker:
     dependency: transitive
     description:

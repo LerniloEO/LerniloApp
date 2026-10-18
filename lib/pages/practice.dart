@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/practice.dart';
 import '../provider/api_provider.dart';
-import '../provider/translation_provider.dart';
 import '../widgets/practice.dart';
 import '../widgets/utils.dart';
 
@@ -94,9 +94,7 @@ class _PracticePageState extends State<PracticePage> {
         ),
       ),
       body: apiProvider.practiceError != null
-          ? ErrorDisplay(
-              message: context.read<TranslationProvider>().t('error-generic'),
-            )
+          ? ErrorDisplay(message: context.tr("error-generic"))
           : PopScope(
               canPop: false,
               onPopInvokedWithResult: ((didPop, result) async {

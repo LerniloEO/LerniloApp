@@ -1,11 +1,75 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import '../provider/translation_provider.dart';
 import '../shared_config.dart';
+
+class TText extends StatelessWidget {
+  final String messageId;
+  final List<String>? args;
+  final Map<String, String>? namedArgs;
+  final String? gender;
+
+  final TextStyle? style;
+  final StrutStyle? strutStyle;
+  final TextAlign? textAlign;
+  final TextDirection? textDirection;
+  final Locale? locale;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final TextScaler? textScaler;
+  final int? maxLines;
+  final String? semanticsLabel;
+  final String? semanticsIdentifier;
+  final TextWidthBasis? textWidthBasis;
+  final TextHeightBehavior? textHeightBehavior;
+  final Color? selectionColor;
+
+  const TText(
+    this.messageId, {
+    super.key,
+    this.args,
+    this.namedArgs,
+    this.gender,
+    this.style,
+    this.strutStyle,
+    this.textAlign,
+    this.textDirection,
+    this.locale,
+    this.softWrap,
+    this.overflow,
+    this.textScaler,
+    this.maxLines,
+    this.semanticsLabel,
+    this.semanticsIdentifier,
+    this.textWidthBasis,
+    this.textHeightBehavior,
+    this.selectionColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      messageId,
+      style: style,
+      strutStyle: strutStyle,
+      textAlign: textAlign,
+      textDirection: textDirection,
+      locale: locale,
+      softWrap: softWrap,
+      overflow: overflow,
+      textScaler: textScaler,
+      maxLines: maxLines,
+      semanticsLabel: semanticsLabel,
+      semanticsIdentifier: semanticsIdentifier,
+      textWidthBasis: textWidthBasis,
+      textHeightBehavior: textHeightBehavior,
+      selectionColor: selectionColor,
+    ).tr(args: args, context: context, namedArgs: namedArgs, gender: gender);
+  }
+}
 
 class NotImplementedPage extends StatelessWidget {
   final String label;
@@ -163,9 +227,7 @@ class Loader<T> extends StatelessWidget {
           return LoadingIndicator();
         } else if (snapshot.hasError) {
           return ErrorDisplay(
-            message: context.read<TranslationProvider>().t(
-              'error-loading-data',
-            ),
+            message: context.tr('error-loading-data'),
             error: snapshot.error.toString(),
           );
         } else if (!snapshot.hasData) {
@@ -206,9 +268,9 @@ Future<bool?> showDeleteConfirmationDialog(
 ) {
   return _showGenericDialog(
     context,
-    TText("confirm-delete-message", args: {"item": itemName}),
-    TText("confirm-delete-title"),
-    trueChild: TText("button-delete"),
+    TText("confirm-delete-message", namedArgs: {"item": itemName}),
+    const TText("confirm-delete-title"),
+    trueChild: const TText("button-delete"),
   );
 }
 

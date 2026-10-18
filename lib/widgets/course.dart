@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/course.dart';
-import '../provider/translation_provider.dart';
+import '../widgets/utils.dart';
 
 Future<void> _openSentenceUrl(String sentenceId) async {
   final uri = Uri.parse("https://tatoeba.org/sentences/show/$sentenceId");

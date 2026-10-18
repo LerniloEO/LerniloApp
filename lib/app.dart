@@ -1,10 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n_esperanto/l10n_esperanto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'provider/api_provider.dart';
 import 'provider/theme_provider.dart';
-import 'provider/translation_provider.dart';
 import 'router.dart';
 
 class App extends StatefulWidget {
@@ -29,9 +30,7 @@ class _AppState extends State<App> {
     } on ProviderNotFoundException {
       apiProvider = null;
     }
-    final translationProvider = context.read<TranslationProvider>();
-
-    router = createRouter(apiProvider, translationProvider, widget.serverFound);
+    router = createRouter(apiProvider, widget.serverFound);
   }
 
   @override
@@ -44,6 +43,14 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       routerConfig: router,
+      locale: context.locale,
+      supportedLocales: context.supportedLocales,
+      localizationsDelegates: [
+        ...GlobalMaterialLocalizations.delegates,
+        context.localizationDelegates.first,
+        MaterialLocalizationsEo.delegate,
+        CupertinoLocalizationsEo.delegate,
+      ],
       debugShowCheckedModeBanner: false,
       themeMode: context.watch<ThemeProvider>().themeMode,
       theme: ThemeData.light().copyWith(
