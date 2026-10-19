@@ -1,46 +1,17 @@
-import 'dart:convert';
-
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:settings_ui/settings_ui.dart';
 
 import '../provider/api_provider.dart';
 import '../provider/theme_provider.dart';
+import '../shared_config.dart';
 import '../widgets/auth.dart';
 import '../widgets/utils.dart';
 
-class Settings extends StatefulWidget {
+class Settings extends StatelessWidget {
   const Settings({super.key});
-
-  @override
-  State<Settings> createState() => _SettingsState();
-}
-
-class _SettingsState extends State<Settings> {
-  Map<String, String> _localeNames = {};
-
-  @override
-  void initState() {
-    super.initState();
-    _loadLocaleNames();
-  }
-
-  Future<void> _loadLocaleNames() async {
-    final content = await rootBundle.loadString("assets/i18n/locales.json");
-    final values = jsonDecode(content);
-
-    final localeNames = <String, String>{};
-    for (final entry in values.entries) {
-      localeNames[entry.key] = entry.value as String;
-    }
-
-    if (mounted) {
-      setState(() => _localeNames = localeNames);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +48,7 @@ class _SettingsState extends State<Settings> {
                     leading: const Icon(Icons.language),
                     title: TText("settings-language"),
                     value: Text(
-                      _localeNames[context.locale.languageCode] ??
+                      supportedLocales[context.locale] ??
                           context.locale.languageCode,
                     ),
                     onPressed: (context) async {
@@ -121,14 +92,15 @@ class _SettingsState extends State<Settings> {
   }
 
   Future<void> _showLanguageSelection(BuildContext context) async {
-    final locale = await showPicker(
+    final locale = await showPicker<Locale>(
       context: context,
-      values: _localeNames.keys.toList(),
-      currentValue: context.locale.languageCode,
-      labelBuilder: (locale) => Text(_localeNames[locale] ?? locale),
+      values: supportedLocales.keys.toList(),
+      currentValue: context.locale,
+      labelBuilder: (Locale locale) =>
+          Text(supportedLocales[locale] ?? locale.languageCode),
     );
     if (locale != null && context.mounted) {
-      await context.setLocale(Locale(locale));
+      await context.setLocale(locale);
     }
   }
 
@@ -389,7 +361,6 @@ class _SettingsState extends State<Settings> {
           SettingsTile.navigation(
             title: Text(user.name),
             leading: Icon(Icons.person),
-            trailing: Icon(Icons.arrow_forward_ios),
             value: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [Text(user.email)],

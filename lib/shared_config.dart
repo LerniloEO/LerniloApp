@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
@@ -27,4 +30,20 @@ Future<String?> resolveBaseUrl() async {
     } catch (_) {}
   }
   return null;
+}
+
+Map<Locale, String> supportedLocales = {};
+Locale? defaultLocale;
+
+Future<void> loadLocales() async {
+  final content = await rootBundle.loadString("assets/i18n/locales.json");
+  final values = jsonDecode(content);
+
+  for (final entry in values.entries) {
+    if (entry.key == "__default__") {
+      defaultLocale = Locale(entry.value as String);
+    } else {
+      supportedLocales[Locale(entry.key)] = entry.value as String;
+    }
+  }
 }

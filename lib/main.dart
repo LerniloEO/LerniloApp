@@ -13,13 +13,13 @@ Future<void> main() async {
   await EasyLocalization.ensureInitialized();
 
   final baseUrl = await resolveBaseUrl();
+  await loadLocales();
 
   runApp(
     EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('de'), Locale('eo')],
-      // TODO: load from locales.json
+      supportedLocales: supportedLocales.keys.toList(),
       path: 'assets/i18n',
-      fallbackLocale: const Locale('en'),
+      fallbackLocale: defaultLocale,
       child: MultiProvider(
         providers: [
           if (baseUrl != null)
