@@ -92,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          EmailInput(controller: _emailController),
+                          EmailInput(controller: _emailController, focus: true),
                           PasswordInput(
                             controller: _passwordController,
                             onSubmit: _submit,
@@ -114,6 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                               TextButton(
                                 onPressed: () {
                                   showNotImplementedDialog(
+                                    context,
                                     child: TText(
                                       "auth-password-reset-not-implemented",
                                       textAlign: TextAlign.center,
@@ -256,6 +257,7 @@ class _SignupPageState extends State<SignupPage> {
                         EmailInput(
                           controller: _emailController,
                           isNewUser: true,
+                          focus: true,
                         ),
                         PasswordInput(
                           controller: _passwordController,
@@ -274,29 +276,7 @@ class _SignupPageState extends State<SignupPage> {
                           },
                           noAutofillHints: true,
                         ),
-                        TextFormField(
-                          decoration: InputDecoration(
-                            labelText: context.tr("auth-username-label"),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return context.tr(
-                                "auth-validation-username-required",
-                              );
-                            }
-                            if (value.length > 255) {
-                              return context.tr(
-                                "auth-validation-username-too-long",
-                                namedArgs: {"maxChars": "255"},
-                              );
-                            }
-                            return null;
-                          },
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          keyboardType: TextInputType.name,
-                          controller: _nameController,
-                          textInputAction: TextInputAction.done,
-                        ),
+                        UsernameInput(controller: _nameController),
                         Consumer<APIProvider>(
                           builder: (_, apiProvider, _) =>
                               DropdownButtonFormField<String>(

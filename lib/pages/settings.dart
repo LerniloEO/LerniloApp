@@ -58,6 +58,18 @@ class Settings extends StatelessWidget {
                 ],
               ),
               _buildAccountSettings(context),
+              SettingsSection(
+                title: TText("settings-about"),
+                tiles: [
+                  SettingsTile.navigation(
+                    title: TText("settings-about-mission"),
+                  ),
+                  SettingsTile.navigation(
+                    title: TText("settings-about-licences"),
+                    onPressed: (context) => context.push("/licences"),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -114,7 +126,7 @@ class Settings extends StatelessWidget {
     return showDialog<T>(
       context: context,
       builder: (context) => AlertDialog(
-        contentPadding: EdgeInsets.only(top: 16),
+        contentPadding: EdgeInsets.only(top: 16, right: 8, left: 8),
         actionsPadding: EdgeInsets.only(right: 20, left: 20, bottom: 12),
         content: RadioGroup<T>(
           groupValue: currentValue,
@@ -150,203 +162,143 @@ class Settings extends StatelessWidget {
     );
   }
 
-  Future<({String username, String email, String lang})?> showAccountDialog({
-    required BuildContext context,
-    required String username,
-    required String email,
-    required String lang,
-  }) async {
-    final formKey = GlobalKey<FormState>();
-
-    final TextEditingController usernameController = TextEditingController(
-      text: username,
-    );
-    final TextEditingController emailController = TextEditingController(
-      text: email,
-    );
-    String selectedLanguage = lang;
-
-    void submit(BuildContext context) async {
-      if (formKey.currentState!.validate()) {
-        context.pop((
-          username: usernameController.text,
-          email: emailController.text,
-          lang: selectedLanguage,
-        ));
-      }
-    }
-
-    return showDialog<({String username, String email, String lang})>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              EmailInput(controller: emailController),
-              TextFormField(
-                decoration: InputDecoration(
-                  labelText: context.tr("auth-username-label"),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return context.tr("auth-validation-username-required");
-                  }
-                  if (value.length > 255) {
-                    return context.tr(
-                      "auth-validation-username-too-long",
-                      namedArgs: {"maxChars": "255"},
-                    );
-                  }
-                  return null;
-                },
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                keyboardType: TextInputType.name,
-                controller: usernameController,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => submit(context),
-              ),
-
-              Consumer<APIProvider>(
-                builder: (_, apiProvider, _) => DropdownButtonFormField<String>(
-                  initialValue: selectedLanguage,
-                  items: [
-                    for (var lang in apiProvider.supportedLanguages)
-                      DropdownMenuItem(value: lang.id, child: Text(lang.name)),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    selectedLanguage = value;
-                  },
-                ),
-              ),
-              SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      context.pop();
-                    },
-                    child: TText("button-cancel"),
-                  ),
-                  ElevatedButton(
-                    onPressed: () => submit(context),
-                    child: TText("button-save"),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<({String currentPassword, String newPassword})?> showPasswordDialog({
-    required BuildContext context,
+  Future<T?> _showFormDialog<T>(
+    BuildContext context, {
+    required Widget Function(BuildContext context, VoidCallback submit)
+    contentBuilder,
+    required T Function() onSave,
   }) {
     final formKey = GlobalKey<FormState>();
 
-    TextEditingController oldPasswordController = TextEditingController();
-    TextEditingController newPasswordController = TextEditingController();
-    TextEditingController newPasswordConfirmController =
-        TextEditingController();
-
-    void submit(BuildContext context) {
-      if (formKey.currentState!.validate()) {
-        context.pop((
-          currentPassword: oldPasswordController.text,
-          newPassword: newPasswordController.text,
-        ));
-      }
-    }
-
-    return showDialog<({String currentPassword, String newPassword})>(
+    return showDialog<T>(
       context: context,
-      builder: (context) => AlertDialog(
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PasswordInput(
-                controller: oldPasswordController,
-                hintText: context.tr("auth-password-old-label"),
-              ),
-              PasswordInput(
-                controller: newPasswordController,
-                hintText: context.tr("auth-password-label"),
-                isNewPassword: true,
-              ),
-              PasswordInput(
-                controller: newPasswordConfirmController,
-                hintText: context.tr("auth-password-confirm-label"),
-                isNewPassword: true,
-                validator: (value) {
-                  if (value != newPasswordController.text) {
-                    return context.tr("auth-validation-passwords-no-match");
-                  }
-                  return null;
-                },
-                onSubmit: () => submit(context),
-              ),
-              SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      context.pop();
-                    },
-                    child: TText("button-cancel"),
-                  ),
-                  ElevatedButton(
-                    onPressed: () => submit(context),
-                    child: TText("button-save"),
-                  ),
-                ],
-              ),
-            ],
+      builder: (context) {
+        void submit() {
+          if (formKey.currentState?.validate() ?? false) {
+            context.pop<T>(onSave());
+          }
+        }
+
+        return AlertDialog(
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                contentBuilder(context, submit),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton(
+                      onPressed: () => context.pop(),
+                      child: TText("button-cancel"),
+                    ),
+                    ElevatedButton(
+                      onPressed: submit,
+                      child: TText("button-save"),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Future<void> _handleAccountUpdate(BuildContext context) async {
+  Future<String?> _showUsernameDialog(BuildContext context, String default_) {
+    final controller = TextEditingController(text: default_);
+
+    return _showFormDialog(
+      context,
+      contentBuilder: (context, submit) =>
+          UsernameInput(controller: controller, submit: submit, focus: true),
+      onSave: () => controller.text,
+    );
+  }
+
+  Future<String?> _showEmailDialog(BuildContext context, String default_) {
+    final controller = TextEditingController(text: default_);
+
+    return _showFormDialog(
+      context,
+      contentBuilder: (context, submit) =>
+          EmailInput(controller: controller, submit: submit, focus: true),
+      onSave: () => controller.text,
+    );
+  }
+
+  Future<String?> _showLanguageDialog(BuildContext context, String default_) {
     final apiProvider = context.read<APIProvider>();
 
-    final changes = await showAccountDialog(
-      context: context,
-      username: apiProvider.user!.name,
-      email: apiProvider.user!.email,
-      lang: apiProvider.user!.lang,
+    String selectedLanguage = default_;
+
+    return _showFormDialog(
+      context,
+      contentBuilder: (context, submit) => DropdownButtonFormField(
+        decoration: InputDecoration(label: TText("settings-account-language")),
+        initialValue: selectedLanguage,
+        items: [
+          for (var lang in apiProvider.supportedLanguages)
+            DropdownMenuItem(value: lang.id, child: Text(lang.name)),
+        ],
+        onChanged: (value) {
+          if (value == null) return;
+          selectedLanguage = value;
+        },
+      ),
+      onSave: () => selectedLanguage,
     );
+  }
 
-    bool? changeLanguage;
-    if (changes != null &&
-        changes.lang != apiProvider.user!.lang &&
-        context.mounted) {
-      changeLanguage = await showUpdateLanguageDialog(context);
-    }
-    changeLanguage = changeLanguage == true;
+  Future<({String currentPassword, String newPassword})?> _showPasswordDialog(
+    BuildContext context,
+  ) {
+    final oldPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+    final newPasswordConfirmController = TextEditingController();
 
-    if (changes != null &&
-        (changes.username != apiProvider.user!.name ||
-            changes.email != apiProvider.user!.email ||
-            changes.lang != apiProvider.user!.lang)) {
-      await apiProvider.updateUser(
-        name: changes.username == apiProvider.user!.name
-            ? null
-            : changes.username,
-        email: changes.email == apiProvider.user!.email ? null : changes.email,
-        lang: changes.lang != apiProvider.user!.lang && changeLanguage
-            ? changes.lang
-            : null,
-      );
-    }
+    return _showFormDialog(
+      context,
+      contentBuilder: (context, submit) => Column(
+        children: [
+          PasswordInput(
+            controller: oldPasswordController,
+            hintText: context.tr("auth-password-old-label"),
+            focus: true,
+          ),
+          PasswordInput(
+            controller: newPasswordController,
+            hintText: context.tr("auth-password-label"),
+            isNewPassword: true,
+            validator: (value) {
+              if (value == oldPasswordController.text) {
+                return context.tr("auth-validation-password-not-new");
+              }
+              return null;
+            },
+          ),
+          PasswordInput(
+            controller: newPasswordConfirmController,
+            hintText: context.tr("auth-password-confirm-label"),
+            isNewPassword: true,
+            validator: (value) {
+              if (value != newPasswordController.text) {
+                return context.tr("auth-validation-passwords-no-match");
+              }
+              return null;
+            },
+            onSubmit: () => submit,
+          ),
+        ],
+      ),
+      onSave: () => (
+        currentPassword: oldPasswordController.text,
+        newPassword: newPasswordController.text,
+      ),
+    );
   }
 
   SettingsSection _buildAccountSettings(BuildContext context) {
@@ -357,30 +309,61 @@ class Settings extends StatelessWidget {
     return SettingsSection(
       title: TText("settings-account"),
       tiles: [
-        if (user != null)
+        if (user != null) ...[
           SettingsTile.navigation(
-            title: Text(user.name),
+            title: TText("auth-username-label"),
             leading: Icon(Icons.person),
-            value: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text(user.email)],
-            ),
-            onPressed: _handleAccountUpdate,
+            value: Text(user.name),
+            onPressed: (context) async {
+              final newUsername = await _showUsernameDialog(context, user.name);
+
+              if (newUsername != user.name) {
+                await apiProvider.updateUser(name: newUsername);
+              }
+            },
           ),
-        SettingsTile.navigation(
-          title: TText("settings-account-change-password"),
-          leading: Icon(Icons.lock),
-          onPressed: (context) async {
-            final changes = await showPasswordDialog(context: context);
-            if (changes != null &&
-                changes.currentPassword != changes.newPassword) {
-              await apiProvider.changePassword(
-                current: changes.currentPassword,
-                newPassword: changes.newPassword,
-              );
-            }
-          },
-        ),
+          SettingsTile.navigation(
+            title: TText("auth-email-label"),
+            leading: Icon(Icons.email),
+            value: Text(user.email),
+            onPressed: (context) async {
+              final newEmail = await _showEmailDialog(context, user.email);
+
+              if (newEmail != user.email) {
+                await apiProvider.updateUser(email: newEmail);
+              }
+            },
+          ),
+          SettingsTile.navigation(
+            title: TText("settings-account-language"),
+            leading: Icon(Icons.language),
+            value: Text(apiProvider.getLanguageName(user.lang)),
+            onPressed: (context) async {
+              final newLanguage = await _showLanguageDialog(context, user.lang);
+
+              if (newLanguage != user.lang) {
+                await apiProvider.updateUser(lang: newLanguage);
+              }
+            },
+          ),
+
+          SettingsTile.navigation(
+            title: TText("settings-account-change-password"),
+            leading: Icon(Icons.password),
+            value: Text("******"),
+            onPressed: (context) async {
+              final changes = await _showPasswordDialog(context);
+              if (changes != null &&
+                  changes.currentPassword != changes.newPassword) {
+                await apiProvider.changePassword(
+                  current: changes.currentPassword,
+                  newPassword: changes.newPassword,
+                );
+              }
+            },
+          ),
+        ],
+
         SettingsTile.navigation(
           title: TText("auth-logout"),
           leading: Icon(Icons.logout),
@@ -399,7 +382,7 @@ class Settings extends StatelessWidget {
           onPressed: (context) async {
             final confirm = await showDeleteConfirmationDialog(
               context,
-              context.tr("settings-account-delete-confirm-subject"),
+              "confirm-delete-message-account",
             );
             if (confirm != null && confirm) {
               await apiProvider.deleteAccount();

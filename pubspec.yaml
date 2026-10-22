@@ -30,11 +30,6 @@ dependencies:
   l10n_esperanto: ^3.0.0
   easy_localization: ^3.0.8
 
-
-dependency_overrides:
-  # Do not use 2.5 yet, since it crashes
-  shared_preferences_android: 2.4.28
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

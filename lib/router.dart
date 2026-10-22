@@ -159,6 +159,11 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
           );
         },
       ),
+      GoRoute(
+        path: "/licences",
+        builder: (context, state) =>
+            LicensePage(applicationName: "Lernilo", applicationVersion: "1.0"),
+      ),
     ],
   );
 }

@@ -4,8 +4,6 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../shared_config.dart';
-
 class TText extends StatelessWidget {
   final String messageId;
   final List<String>? args;
@@ -71,20 +69,6 @@ class TText extends StatelessWidget {
   }
 }
 
-class NotImplementedPage extends StatelessWidget {
-  final String label;
-
-  const NotImplementedPage({super.key, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: TText(label)),
-      body: Center(child: NotImplementedWidget(child: TText(label))),
-    );
-  }
-}
-
 class NotImplementedWidget extends StatelessWidget {
   const NotImplementedWidget({super.key, this.child, this.label})
     : assert(
@@ -124,14 +108,32 @@ class NotImplementedWidget extends StatelessWidget {
   }
 }
 
-Future<void> showNotImplementedDialog({Widget? child, String? label}) async {
-  await showDialog(
-    context: appNavigatorKey.currentContext!,
-    builder: (_) => Dialog(
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: NotImplementedWidget(label: label, child: child),
-      ),
+class NotImplementedPage extends StatelessWidget {
+  final String label;
+
+  const NotImplementedPage({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: TText(label)),
+      body: Center(child: NotImplementedWidget(child: TText(label))),
+    );
+  }
+}
+
+Future<void> showNotImplementedDialog(
+  BuildContext context, {
+  Widget? child,
+  String? label,
+}) async {
+  return showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      content: NotImplementedWidget(label: label, child: child),
+      actions: [
+        TextButton(onPressed: () => context.pop(), child: TText("button-ok")),
+      ],
     ),
   );
 }
@@ -264,13 +266,14 @@ Future<bool?> _showGenericDialog(
 
 Future<bool?> showDeleteConfirmationDialog(
   BuildContext context,
-  String itemName,
+  String? deleteMessage,
 ) {
   return _showGenericDialog(
     context,
-    TText("confirm-delete-message", namedArgs: {"item": itemName}),
+    TText(deleteMessage ?? "confirm-delete-message-generic"),
     const TText("confirm-delete-title"),
     trueChild: const TText("button-delete"),
+    dismissable: true
   );
 }
 
