@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
               actions: [
                 TextButton(
                   onPressed: () => context.pop(),
-                  child: TText("login-failed-dismiss"),
+                  child: TText("button-dismiss"),
                 ),
               ],
             ),
@@ -201,7 +201,7 @@ class _SignupPageState extends State<SignupPage> {
             actions: [
               TextButton(
                 onPressed: () => context.pop(),
-                child: TText("signup-failed-dismiss"),
+                child: TText("button-dismiss"),
               ),
             ],
           ),

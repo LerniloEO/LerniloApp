@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -355,10 +356,30 @@ class Settings extends StatelessWidget {
               final changes = await _showPasswordDialog(context);
               if (changes != null &&
                   changes.currentPassword != changes.newPassword) {
-                await apiProvider.changePassword(
-                  current: changes.currentPassword,
-                  newPassword: changes.newPassword,
-                );
+                try {
+                  await apiProvider.changePassword(
+                    current: changes.currentPassword,
+                    newPassword: changes.newPassword,
+                  );
+                } on DioException {
+                  if (context.mounted) {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: TText("settings-account-change-password-failed"),
+                        content: TText(
+                          "settings-account-change-password-failed-message",
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => context.pop(),
+                            child: TText("button-dismiss"),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                }
               }
             },
           ),
