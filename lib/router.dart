@@ -13,21 +13,6 @@ import 'shared_config.dart';
 import 'widgets/course.dart';
 import 'widgets/utils.dart';
 
-ThemeData themeFromColor(BuildContext context, Color? color) {
-  final theme = Theme.of(context);
-
-  if (color != null) {
-    return theme.copyWith(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: color,
-        brightness: theme.brightness,
-      ),
-    );
-  } else {
-    return theme;
-  }
-}
-
 class APIProviderRouterRefresh extends ChangeNotifier {
   APIProviderRouterRefresh(this.apiProvider)
     : _isLoading = apiProvider.isLoading,
@@ -90,6 +75,9 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
       if (!apiProvider.isLoggedIn && !publicRoutes.contains(location)) {
         return "/login";
       }
+
+      if (location == "/") return "/home";
+
       return null;
     }),
     routes: [

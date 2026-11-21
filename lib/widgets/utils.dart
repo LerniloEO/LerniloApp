@@ -241,6 +241,21 @@ class Loader<T> extends StatelessWidget {
   }
 }
 
+ThemeData themeFromColor(BuildContext context, Color? color) {
+  final theme = Theme.of(context);
+
+  if (color != null) {
+    return theme.copyWith(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: color,
+        brightness: theme.brightness,
+      ),
+    );
+  } else {
+    return theme;
+  }
+}
+
 Future<bool?> _showGenericDialog(
   BuildContext context,
   Widget content,
@@ -273,7 +288,7 @@ Future<bool?> showDeleteConfirmationDialog(
     TText(deleteMessage ?? "confirm-delete-message-generic"),
     const TText("confirm-delete-title"),
     trueChild: const TText("button-delete"),
-    dismissable: true
+    dismissable: true,
   );
 }
 
