@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -48,6 +49,7 @@ class _HomePageState extends State<HomePage> {
                 context.push("/practice", extra: currentUnitColor);
               },
               icon: Icon(Icons.play_arrow),
+              tooltip: context.tr("nav-practice"),
             ),
           ],
         ),
@@ -112,19 +114,22 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-                onTap: course.currentUnit == course.units[index].id
-                    ? () {
-                        apiProvider.resetPracticeState();
-                        context.push("/practice", extra: color);
-                      }
-                    : null,
-                onLongPress: () async {
-                  final contentInformation = await apiProvider
-                      .getContentInformation(unit.exampleSentences, []);
-                  if (context.mounted) {
-                    showUsedSentences(context, color, contentInformation);
-                  }
-                },
+                onTap: () => showUnitDialog(
+                  context,
+                  course.currentUnit == course.units[index].id
+                      ? () {
+                          apiProvider.resetPracticeState();
+                          context.push("/practice", extra: color);
+                        }
+                      : null,
+                  () async {
+                    final contentInformation = await apiProvider
+                        .getContentInformation(unit.exampleSentences, []);
+                    if (context.mounted) {
+                      showUsedSentences(context, color, contentInformation);
+                    }
+                  },
+                ),
               );
             },
           ),
@@ -143,6 +148,61 @@ class _HomePageState extends State<HomePage> {
       extra: ContentInformationRouterArguments(
         contentInformation: contentInformation,
         color: color,
+      ),
+    );
+  }
+
+  void showUnitDialog(
+    BuildContext context,
+    void Function()? practice,
+    void Function()? usedSentences,
+  ) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => AlertDialog(
+        content: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [
+            OutlinedButton(
+              onPressed: practice != null
+                  ? () {
+                      context.pop();
+                      practice.call();
+                    }
+                  : null,
+              child: TText("nav-practice"),
+            ),
+            SizedBox(height: 16),
+            Row(
+              mainAxisSize: .max,
+              children: [
+                OutlinedButton(
+                  onPressed: () => context.pop(),
+                  child: Text(
+                    MaterialLocalizations.of(context).backButtonTooltip,
+                  ),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: usedSentences != null
+                        ? () {
+                            context.pop();
+                            usedSentences.call();
+                          }
+                        : null,
+                    child: TText("practice-content-information-header"),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actionsPadding: EdgeInsets.all(0),
+        contentPadding: EdgeInsets.all(16),
       ),
     );
   }
