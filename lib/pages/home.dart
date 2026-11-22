@@ -123,10 +123,11 @@ class _HomePageState extends State<HomePage> {
                         }
                       : null,
                   () async {
-                    final contentInformation = await apiProvider
-                        .getContentInformation(unit.exampleSentences, []);
+                    final sentences = await apiProvider.getSentenceInformation(
+                      unit.exampleSentences,
+                    );
                     if (context.mounted) {
-                      showUsedSentences(context, color, contentInformation);
+                      showUsedSentences(context, color, sentences);
                     }
                   },
                 ),
@@ -141,12 +142,12 @@ class _HomePageState extends State<HomePage> {
   void showUsedSentences(
     BuildContext context,
     Color color,
-    ContentInformationDetailed contentInformation,
+    List<Sentence> sentences,
   ) {
     context.push(
-      "/content-information",
-      extra: ContentInformationRouterArguments(
-        contentInformation: contentInformation,
+      "/used-sentences",
+      extra: SentenceInformationRouterArguments(
+        sentences: sentences,
         color: color,
       ),
     );
@@ -193,7 +194,7 @@ class _HomePageState extends State<HomePage> {
                             usedSentences.call();
                           }
                         : null,
-                    child: TText("practice-content-information-header"),
+                    child: TText("practice-used-sentences-header"),
                   ),
                 ),
               ],

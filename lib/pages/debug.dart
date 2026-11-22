@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -29,16 +28,18 @@ class DebugPage extends StatelessWidget {
                     SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () async {
-                        final contentInformation = await apiProvider
-                            .getContentInformation(
-                              ["2290459", "1343057"],
-                              ["13832829", "13854624"],
-                            );
+                        final sentences = await apiProvider
+                            .getSentenceInformation([
+                              "2290459",
+                              "1343057",
+                              "13832829",
+                              "13854624",
+                            ]);
                         if (context.mounted) {
                           context.push(
-                            "/content-information",
-                            extra: ContentInformationRouterArguments(
-                              contentInformation: contentInformation,
+                            "/used-sentences",
+                            extra: SentenceInformationRouterArguments(
+                              sentences: sentences,
                             ),
                           );
                         }

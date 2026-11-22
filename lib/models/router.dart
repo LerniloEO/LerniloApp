@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'course.dart';
 
-class ContentInformationRouterArguments {
-  final ContentInformationDetailed contentInformation;
+class SentenceInformationRouterArguments {
+  final List<Sentence> sentences;
   final Color? color;
 
-  const ContentInformationRouterArguments({
-    required this.contentInformation,
+  const SentenceInformationRouterArguments({
+    required this.sentences,
     this.color,
   });
 }

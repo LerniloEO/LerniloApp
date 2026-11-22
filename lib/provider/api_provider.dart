@@ -118,18 +118,13 @@ class APIProvider extends ChangeNotifier {
     return lang == null ? "[$langCode]" : lang.name;
   }
 
-  Future<ContentInformationDetailed> getContentInformation(
-    List<String> sentenceIds,
-    List<String> translationIds,
-  ) async {
+  Future<List<Sentence>> getSentenceInformation(List<String> ids) async {
     final response = await dio.get(
-      "/course/content-information",
-      queryParameters: {
-        "sentence_ids": sentenceIds,
-        "translation_ids": translationIds,
-      },
+      "/course/sentences",
+      queryParameters: {"ids": ids},
     );
-    return ContentInformationDetailed.fromJson(response.data);
+    final body = response.data;
+    return (body as List).map((e) => Sentence.fromJson(e)).toList();
   }
 
   Future<Course> getCourse() async {

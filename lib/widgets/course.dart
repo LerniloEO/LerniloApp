@@ -65,36 +65,27 @@ class SentenceInformationEntry extends StatelessWidget {
   }
 }
 
-class ContentInformationWidget extends StatelessWidget {
-  const ContentInformationWidget({super.key, required this.contentInformation});
+class SentenceInformationWidget extends StatelessWidget {
+  const SentenceInformationWidget({super.key, required this.sentences});
 
-  final ContentInformationDetailed contentInformation;
+  final List<Sentence> sentences;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: TText("practice-content-information-header")),
+      appBar: AppBar(title: TText("practice-used-sentences-header")),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
-              for (var sentence in contentInformation.sentences)
+              for (var sentence in sentences)
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: SentenceInformationEntry(
                     id: sentence.id,
                     content: sentence.content,
                     author: sentence.author,
-                  ),
-                ),
-              for (var translation in contentInformation.translations)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SentenceInformationEntry(
-                    id: translation.id,
-                    content: translation.content,
-                    author: translation.author,
                   ),
                 ),
             ],

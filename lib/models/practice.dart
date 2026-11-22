@@ -1,9 +1,7 @@
-import 'course.dart';
-
 sealed class PracticeQuestion {
-  final ContentInformation contentInformation;
+  final List<String> usedSentences;
 
-  const PracticeQuestion({required this.contentInformation});
+  const PracticeQuestion({required this.usedSentences});
 
   factory PracticeQuestion.fromJson(Map<String, dynamic> json) {
     final type = json["type"] as String;
@@ -28,7 +26,7 @@ class PracticeMultipleChoiceQuestion extends PracticeQuestion {
     required this.type,
     required this.question,
     required this.options,
-    required super.contentInformation,
+    required super.usedSentences,
   });
 
   factory PracticeMultipleChoiceQuestion.fromJson(Map<String, dynamic> json) {
@@ -36,8 +34,8 @@ class PracticeMultipleChoiceQuestion extends PracticeQuestion {
       type: json["type"] as String,
       question: json["question"] as String,
       options: List<String>.from(json["options"] as List),
-      contentInformation: ContentInformation.fromJson(
-        json["content_information"],
+      usedSentences: List<String>.from(
+        json["used_sentences"] as List,
       ),
     );
   }
@@ -54,7 +52,7 @@ class PracticeWordMissingQuestion extends PracticeQuestion {
     required this.question,
     required this.parts,
     required this.capitalized,
-    required super.contentInformation,
+    required super.usedSentences,
   });
 
   factory PracticeWordMissingQuestion.fromJson(Map<String, dynamic> json) {
@@ -63,8 +61,8 @@ class PracticeWordMissingQuestion extends PracticeQuestion {
       question: json["question"] as String,
       parts: List<String>.from(json["text_parts"] as List),
       capitalized: json["capitalized"] as bool,
-      contentInformation: ContentInformation.fromJson(
-        json["content_information"],
+      usedSentences: List<String>.from(
+        json["used_sentences"] as List,
       ),
     );
   }

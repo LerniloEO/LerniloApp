@@ -106,14 +106,14 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
         ],
       ),
       GoRoute(
-        path: "/content-information",
+        path: "/used-sentences",
         builder: (context, state) {
-          final args = state.extra as ContentInformationRouterArguments;
+          final args = state.extra as SentenceInformationRouterArguments;
 
           return Theme(
             data: themeFromColor(context, args.color),
-            child: ContentInformationWidget(
-              contentInformation: args.contentInformation,
+            child: SentenceInformationWidget(
+              sentences: args.sentences,
             ),
           );
         },

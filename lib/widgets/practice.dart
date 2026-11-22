@@ -251,30 +251,22 @@ class FeedbackWidget extends StatelessWidget {
               if (currentQuestion != null)
                 IconButton(
                   onPressed: () async {
-                    final contentInformation = await apiProvider
-                        .getContentInformation(
-                          currentQuestion!
-                              .payload
-                              .contentInformation
-                              .sentenceIds,
-                          currentQuestion!
-                              .payload
-                              .contentInformation
-                              .translationIds,
-                        );
+                    final sentences = await apiProvider.getSentenceInformation(
+                      currentQuestion!.payload.usedSentences,
+                    );
 
                     if (context.mounted) {
                       context.push(
-                        "/content-information",
-                        extra: ContentInformationRouterArguments(
-                          contentInformation: contentInformation,
+                        "/used-sentences",
+                        extra: SentenceInformationRouterArguments(
+                          sentences: sentences,
                           color: theme.colorScheme.primary,
                         ),
                       );
                     }
                   },
                   icon: Icon(Icons.info_outline),
-                  tooltip: context.tr("practice-content-information-header"),
+                  tooltip: context.tr("practice-used-sentences-header"),
                 ),
             ],
           ),
