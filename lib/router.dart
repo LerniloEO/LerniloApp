@@ -112,9 +112,7 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
 
           return Theme(
             data: themeFromColor(context, args.color),
-            child: SentenceInformationWidget(
-              sentences: args.sentences,
-            ),
+            child: SentenceInformationWidget(sentences: args.sentences),
           );
         },
       ),
@@ -141,10 +139,7 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
       GoRoute(
         path: "/practice",
         builder: (context, state) {
-          return Theme(
-            data: themeFromColor(context, state.extra as Color?),
-            child: PracticePage(),
-          );
+          return PracticePage();
         },
       ),
       GoRoute(

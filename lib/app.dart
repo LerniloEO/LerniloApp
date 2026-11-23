@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'provider/api_provider.dart';
 import 'provider/theme_provider.dart';
 import 'router.dart';
+import 'widgets/utils.dart';
 
 class App extends StatefulWidget {
   final bool serverFound;
@@ -41,6 +42,39 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
+    APIProvider? apiProvider;
+    try {
+      apiProvider = context.watch<APIProvider>();
+    } on ProviderNotFoundException {
+      apiProvider = null;
+    }
+
+    final themeProvider = context.watch<ThemeProvider>();
+
+    ThemeData themedLight = ThemeData.light();
+    ThemeData themedDark = ThemeData.dark();
+
+    if (themeProvider.automaticColors) {
+      final unitColor = currentUnitColorForCourse(apiProvider?.course);
+
+      if (unitColor != null) {
+        themedLight = ThemeData(
+          brightness: Brightness.light,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: unitColor,
+            brightness: Brightness.light,
+          ),
+        );
+        themedDark = ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: unitColor,
+            brightness: Brightness.dark,
+          ),
+        );
+      }
+    }
+
     return MaterialApp.router(
       routerConfig: router,
       locale: context.locale,
@@ -53,10 +87,8 @@ class _AppState extends State<App> {
       ],
       debugShowCheckedModeBanner: false,
       themeMode: context.watch<ThemeProvider>().themeMode,
-      theme: ThemeData.light().copyWith(
-        scaffoldBackgroundColor: Colors.grey[100],
-      ),
-      darkTheme: ThemeData.dark().copyWith(
+      theme: themedLight.copyWith(scaffoldBackgroundColor: Colors.grey[100]),
+      darkTheme: themedDark.copyWith(
         scaffoldBackgroundColor: Colors.grey[1000],
       ),
     );

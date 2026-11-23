@@ -51,14 +51,12 @@ class _PracticePageState extends State<PracticePage> {
 
     final apiProvider = context.read<APIProvider>();
     final currentQuestion = apiProvider.currentPracticeQuestion;
-    final theme = Theme.of(context);
 
     await showModalBottomSheet(
       enableDrag: false,
       context: context,
       builder: (context) => SafeArea(
         child: FeedbackWidget(
-          theme: theme,
           feedback: feedback,
           currentQuestion: currentQuestion,
         ),

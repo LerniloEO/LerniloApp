@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../models/course.dart';
+import '../provider/theme_provider.dart';
 
 class TText extends StatelessWidget {
   final String messageId;
@@ -241,10 +245,44 @@ class Loader<T> extends StatelessWidget {
   }
 }
 
+const List<Color> colors = [
+  Colors.red,
+  Colors.deepOrange,
+  Colors.orange,
+  Colors.amber,
+  Colors.yellow,
+  Colors.lime,
+  Colors.lightGreen,
+  Colors.green,
+  Colors.teal,
+  Colors.cyan,
+  Colors.lightBlue,
+  Colors.blue,
+  Colors.indigo,
+  Colors.deepPurple,
+  Colors.purple,
+  Colors.pink,
+];
+
+Color? currentUnitColorForCourse(Course? course) {
+  if (course == null) {
+    return null;
+  }
+
+  final index = course.units.indexWhere(
+    (unit) => unit.id == course.currentUnit,
+  );
+  if (index < 0) {
+    return null;
+  }
+
+  return colors[index % colors.length];
+}
+
 ThemeData themeFromColor(BuildContext context, Color? color) {
   final theme = Theme.of(context);
 
-  if (color != null) {
+  if (color != null && context.watch<ThemeProvider>().automaticColors) {
     return theme.copyWith(
       colorScheme: ColorScheme.fromSeed(
         seedColor: color,

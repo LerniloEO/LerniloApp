@@ -35,7 +35,7 @@ class _HomePageState extends State<HomePage> {
         ? course.units[currentUnitIndex].orderId
         : null;
 
-    final currentUnitColor = colors[currentUnitIndex % colors.length];
+    final currentUnitColor = currentUnitColorForCourse(course);
 
     return Theme(
       data: themeFromColor(context, currentUnitColor),
@@ -46,7 +46,7 @@ class _HomePageState extends State<HomePage> {
             IconButton(
               onPressed: () {
                 apiProvider.resetPracticeState();
-                context.push("/practice", extra: currentUnitColor);
+                context.push("/practice");
               },
               icon: Icon(Icons.play_arrow),
               tooltip: context.tr("nav-practice"),
@@ -208,25 +208,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-
-const List<Color> colors = [
-  Colors.red,
-  Colors.deepOrange,
-  Colors.orange,
-  Colors.amber,
-  Colors.yellow,
-  Colors.lime,
-  Colors.lightGreen,
-  Colors.green,
-  Colors.teal,
-  Colors.cyan,
-  Colors.lightBlue,
-  Colors.blue,
-  Colors.indigo,
-  Colors.deepPurple,
-  Colors.purple,
-  Colors.pink,
-];
 
 enum ItemVisibility { visible, above, below, unknown }
 

@@ -217,12 +217,10 @@ class _FillInTextState extends State<FillInText> {
 class FeedbackWidget extends StatelessWidget {
   const FeedbackWidget({
     super.key,
-    required this.theme,
     required this.feedback,
     this.currentQuestion,
   });
 
-  final ThemeData theme;
   final PracticeFeedbackMessage feedback;
   final PracticeQuestionMessage? currentQuestion;
 
@@ -260,7 +258,6 @@ class FeedbackWidget extends StatelessWidget {
                         "/used-sentences",
                         extra: SentenceInformationRouterArguments(
                           sentences: sentences,
-                          color: theme.colorScheme.primary,
                         ),
                       );
                     }

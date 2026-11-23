@@ -23,6 +23,8 @@ class Settings extends StatelessWidget {
       settingsListBackground: Theme.of(context).scaffoldBackgroundColor,
     );
 
+    final themeProvider = context.watch<ThemeProvider>();
+
     return Scaffold(
       appBar: AppBar(title: TText("nav-settings")),
       body: SafeArea(
@@ -37,17 +39,22 @@ class Settings extends StatelessWidget {
                   SettingsTile.navigation(
                     leading: const Icon(Icons.brightness_6),
                     title: TText("settings-appearance-theme-mode"),
-                    value: Consumer<ThemeProvider>(
-                      builder: (_, themeProvider, _) =>
-                          getThemeLabel(themeProvider.themeMode),
-                    ),
+                    value: getThemeLabel(themeProvider.themeMode),
                     onPressed: (context) async {
                       await _showThemeSelection(context);
                     },
                   ),
+                  SettingsTile.switchTile(
+                    activeSwitchColor: Theme.of(context).colorScheme.primary,
+                    leading: const Icon(Icons.color_lens),
+                    initialValue: themeProvider.automaticColors,
+                    onToggle: (value) =>
+                        themeProvider.set(automaticColors: value),
+                    title: TText("settings-appearance-theme-automatic-colors"),
+                  ),
                   SettingsTile.navigation(
                     leading: const Icon(Icons.language),
-                    title: TText("settings-language"),
+                    title: TText("settings-appearance-language"),
                     value: Text(
                       supportedLocales[context.locale] ??
                           context.locale.languageCode,
@@ -100,7 +107,7 @@ class Settings extends StatelessWidget {
       labelBuilder: getThemeLabel,
     );
     if (theme != null) {
-      themeProvider.setThemeMode(theme);
+      themeProvider.set(mode: theme);
     }
   }
 
