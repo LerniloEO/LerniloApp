@@ -71,18 +71,10 @@ class _PasswordInputState extends State<PasswordInput> {
 
   String? _validatePassword(String? value, BuildContext context) {
     if (value == null || value.length < 8) {
-      return context.plural(
-        "auth-validation-password-too-short",
-        8,
-        namedArgs: {"minChars": "8"},
-      );
+      return context.plural("auth-validation-password-too-short", 8);
     }
     if (value.length > 128) {
-      return context.plural(
-        "auth-validation-password-too-long",
-        128,
-        namedArgs: {"maxChars": "128"},
-      );
+      return context.plural("auth-validation-password-too-long", 128);
     }
     return widget.additionalValidator?.call(value);
   }
@@ -149,11 +141,7 @@ class UsernameInput extends StatelessWidget {
           return context.tr("auth-validation-username-required");
         }
         if (value.length > 255) {
-          return context.plural(
-            "auth-validation-username-too-long",
-            255,
-            namedArgs: {"maxChars": "255"},
-          );
+          return context.plural("auth-validation-username-too-long", 255);
         }
         return null;
       },

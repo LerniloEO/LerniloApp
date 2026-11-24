@@ -6,6 +6,7 @@ import 'models/router.dart';
 import 'pages/auth.dart';
 import 'pages/debug.dart';
 import 'pages/home.dart';
+import 'pages/lists.dart';
 import 'pages/practice.dart';
 import 'pages/settings.dart';
 import 'provider/api_provider.dart';
@@ -92,6 +93,14 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
           ),
           StatefulShellBranch(
             routes: [
+              GoRoute(
+                path: "/lists",
+                builder: (context, state) => LikedSentencesPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
               GoRoute(path: "/debug", builder: (context, state) => DebugPage()),
             ],
           ),
@@ -167,6 +176,10 @@ class AppView extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.home),
             label: context.tr("nav-home"),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite),
+            label: context.tr("nav-liked-sentences"),
           ),
           NavigationDestination(
             icon: Icon(Icons.bug_report),

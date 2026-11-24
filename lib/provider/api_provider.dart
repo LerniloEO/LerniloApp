@@ -27,6 +27,8 @@ class APIProvider extends ChangeNotifier {
   PracticeFinishMessage? finishMessage;
   String? practiceError;
 
+  List<String> likedSentences = [];
+
   final Dio dio;
   final AuthService authService;
 
@@ -166,6 +168,7 @@ class APIProvider extends ChangeNotifier {
 
   Future<void> _startupLogin() async {
     await refreshCourse(notify: false);
+    await refreshLikedSentences(notify: false);
   }
 
   Future<void> refreshCourse({bool notify = true}) async {
@@ -258,5 +261,34 @@ class APIProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  Future<List<String>> getLikedSentences() async {
+    final response = await dio.get("/liked-sentences");
+    final body = response.data;
+
+    return List<String>.from(body as List);
+  }
+
+  Future<void> refreshLikedSentences({bool notify = true}) async {
+    likedSentences = await getLikedSentences();
+
+    if (notify) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> addLikedSentence(String sentenceId) async {
+    await dio.post(
+      "/liked-sentences",
+      queryParameters: {"sentence_id": sentenceId},
+    );
+  }
+
+  Future<void> deleteLikedSentence(String sentenceId) async {
+    await dio.delete(
+      "/liked-sentences",
+      queryParameters: {"sentence_id": sentenceId},
+    );
   }
 }

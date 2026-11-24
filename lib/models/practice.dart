@@ -34,9 +34,7 @@ class PracticeMultipleChoiceQuestion extends PracticeQuestion {
       type: json["type"] as String,
       question: json["question"] as String,
       options: List<String>.from(json["options"] as List),
-      usedSentences: List<String>.from(
-        json["used_sentences"] as List,
-      ),
+      usedSentences: List<String>.from(json["used_sentences"] as List),
     );
   }
 }
@@ -61,9 +59,7 @@ class PracticeWordMissingQuestion extends PracticeQuestion {
       question: json["question"] as String,
       parts: List<String>.from(json["text_parts"] as List),
       capitalized: json["capitalized"] as bool,
-      usedSentences: List<String>.from(
-        json["used_sentences"] as List,
-      ),
+      usedSentences: List<String>.from(json["used_sentences"] as List),
     );
   }
 }

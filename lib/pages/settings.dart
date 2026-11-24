@@ -410,7 +410,7 @@ class Settings extends StatelessWidget {
           onPressed: (context) async {
             final confirm = await showDeleteConfirmationDialog(
               context,
-              "confirm-delete-message-account",
+              TText("confirm-delete-message-account"),
             );
             if (confirm != null && confirm) {
               await apiProvider.deleteAccount();

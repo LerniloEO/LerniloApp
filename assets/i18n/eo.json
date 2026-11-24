@@ -1,5 +1,6 @@
 {
   "nav-home": "Hejmo",
+  "nav-liked-sentences": "Ŝatataj frazoj",
   "nav-debug": "Sencimigo",
   "nav-settings": "Agordoj",
   "nav-practice": "Ekzercado",
@@ -23,19 +24,19 @@
   "auth-logout": "Elsaluti",
   "auth-validation-invalid-email": "Bonvolu enmeti validan retpoŝtadreson!",
   "auth-validation-password-too-short": {
-    "one": "La pasvorto devas esti almenaŭ {minChars} signo longa!",
-    "other": "La pasvorto devas esti almenaŭ {minChars} signoj longa!"
+    "one": "La pasvorto devas esti almenaŭ {} signo longa!",
+    "other": "La pasvorto devas esti almenaŭ {} signoj longa!"
   },
   "auth-validation-password-too-long": {
-    "one": "La pasvorto devas esti maksimume {maxChars} signo longa!",
-    "other": "La pasvorto devas esti maksimume {maxChars} signoj longa!"
+    "one": "La pasvorto devas esti maksimume {} signo longa!",
+    "other": "La pasvorto devas esti maksimume {} signoj longa!"
   },
   "auth-validation-passwords-no-match": "La pasvortoj ne kongruas!",
   "auth-validation-password-not-new": "La pasvorto estas la sama kiel la nuna!",
   "auth-validation-username-required": "Bonvolu enmeti vian uzantnomon!",
   "auth-validation-username-too-long": {
-    "one": "La uzantnomo devas esti maksimume {maxChars} signo longa!",
-    "other": "La uzantnomo devas esti maksimume {maxChars} signoj longa!"
+    "one": "La uzantnomo devas esti maksimume {} signo longa!",
+    "other": "La uzantnomo devas esti maksimume {} signoj longa!"
   },
   "settings-appearance": "Aspekto",
   "settings-appearance-theme-mode": "Temo",
@@ -70,14 +71,19 @@
   "confirm-delete-title": "Konfirmi forigon",
   "confirm-delete-message-generic": "Ĉu vi certe volas forigi tion?",
   "confirm-delete-message-account": "Ĉu vi certe volas forigi vian konton?",
+  "confirm-delete-message-liked-sentences": {
+    "one": "Ĉu vi certe volas forigi {} ŝatatan frazon?",
+    "other": "Ĉu vi certe volas forigi {} ŝatatajn frazojn?"
+  },
   "confirm-discard-changes-title": "Forĵeti ŝanĝojn?",
   "confirm-discard-changes-message": "Ĉu vi certe volas forĵeti viajn ŝanĝojn?",
   "confirm-change-language-title": "Ŝanĝi kursan lingon?",
   "confirm-change-language-message": "Ŝanĝi la kursan lingvon povas kaŭzi, ke iom da pregreso perdiĝu.",
-  "debug-server": "Vi estas konektita al {server}",
+  "debug-server": "Vi estas konektita al {}",
   "practice-feedback-correct": "Ĝuste",
   "practice-feedback-wrong": "Malĝuste",
   "practice-feedback-continue": "Daŭrigi",
+  "practice-feedback-favorites": "Elektu favoraĵojn",
   "practice-start": "Komenci lecionon",
   "practice-used-sentences-header": "Uzata frazojn",
   "practice-close-title": "Fermi ekceradon?",

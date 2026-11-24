@@ -319,11 +319,11 @@ Future<bool?> _showGenericDialog(
 
 Future<bool?> showDeleteConfirmationDialog(
   BuildContext context,
-  String? deleteMessage,
+  Widget? deleteMessage,
 ) {
   return _showGenericDialog(
     context,
-    TText(deleteMessage ?? "confirm-delete-message-generic"),
+    deleteMessage ?? TText("confirm-delete-message-generic"),
     const TText("confirm-delete-title"),
     trueChild: const TText("button-delete"),
     dismissable: true,

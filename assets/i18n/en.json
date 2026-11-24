@@ -1,5 +1,6 @@
 {
   "nav-home": "Home",
+  "nav-liked-sentences": "Liked sentences",
   "nav-debug": "Debug",
   "nav-settings": "Settings",
   "nav-practice": "Practice",
@@ -23,19 +24,19 @@
   "auth-logout": "Logout",
   "auth-validation-invalid-email": "Please enter a valid email address!",
   "auth-validation-password-too-short": {
-    "one": "Password must be at least {minChars} character long!",
-    "other": "Password must be at least {minChars} characters long!"
+    "one": "Password must be at least {} character long!",
+    "other": "Password must be at least {} characters long!"
   },
   "auth-validation-password-too-long": {
-    "one": "Password must be at most {maxChars} character long!",
-    "other": "Password must be at most {maxChars} characters long!"
+    "one": "Password must be at most {} character long!",
+    "other": "Password must be at most {} characters long!"
   },
   "auth-validation-passwords-no-match": "Passwords do not match!",
   "auth-validation-password-not-new": "The password is the same as the current one!",
   "auth-validation-username-required": "Please enter your username!",
   "auth-validation-username-too-long": {
-    "one": "Username must be at most {maxChars} character long!",
-    "other": "Username must be at most {maxChars} characters long!"
+    "one": "Username must be at most {} character long!",
+    "other": "Username must be at most {} characters long!"
   },
   "settings-appearance": "Appearance",
   "settings-appearance-theme-mode": "Theme",
@@ -70,14 +71,19 @@
   "confirm-delete-title": "Confirm Deletion",
   "confirm-delete-message-generic": "Are you sure you want to delete that?",
   "confirm-delete-message-account": "Are you sure you want to delete your account?",
+  "confirm-delete-message-liked-sentences": {
+    "one": "Are you sure you want to delete {} liked sentence?",
+    "other": "Are you sure you want to delete {} liked sentences?"
+  },
   "confirm-discard-changes-title": "Discard Changes?",
   "confirm-discard-changes-message": "Are you sure you want to discard your changes?",
   "confirm-change-language-title": "Change Course Language?",
   "confirm-change-language-message": "Changing the course language may cause some progress to be lost.",
-  "debug-server": "You are connected to {server}",
+  "debug-server": "You are connected to {}",
   "practice-feedback-correct": "Correct",
   "practice-feedback-wrong": "Wrong",
   "practice-feedback-continue": "Continue",
+  "practice-feedback-favorites": "",
   "practice-start": "Start lesson",
   "practice-used-sentences-header": "Used sentences",
   "practice-close-title": "Close practice?",

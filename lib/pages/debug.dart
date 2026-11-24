@@ -21,10 +21,7 @@ class DebugPage extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TText(
-                      "debug-server",
-                      namedArgs: {"server": apiProvider.baseUrl},
-                    ),
+                    TText("debug-server", args: [apiProvider.baseUrl]),
                     SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () async {

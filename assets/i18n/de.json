@@ -1,5 +1,6 @@
 {
   "nav-home": "Zuhause",
+  "nav-liked-sentences": "Favoriten",
   "nav-debug": "Entwicklung",
   "nav-settings": "Einstellungen",
   "nav-practice": "Üben",
@@ -23,19 +24,19 @@
   "auth-logout": "Abmelden",
   "auth-validation-invalid-email": "Bitte gib eine gültige E-Mail-Adresse ein!",
   "auth-validation-password-too-short": {
-    "one": "Das Passwort muss mindestens {minChars} Zeichen lang sein!",
-    "other": "Das Passwort muss mindestens {minChars} Zeichen lang sein!"
+    "one": "Das Passwort muss mindestens {} Zeichen lang sein!",
+    "other": "Das Passwort muss mindestens {} Zeichen lang sein!"
   },
   "auth-validation-password-too-long": {
-    "one": "Das Passwort darf maximal {maxChars} Zeichen lang sein!",
-    "other": "Das Passwort darf maximal {maxChars} Zeichen lang sein!"
+    "one": "Das Passwort darf maximal {} Zeichen lang sein!",
+    "other": "Das Passwort darf maximal {} Zeichen lang sein!"
   },
   "auth-validation-passwords-no-match": "Die Passwörter stimmen nicht überein!",
   "auth-validation-password-not-new": "Das Passwort ist das gleiche wie das aktuelle!",
   "auth-validation-username-required": "Bitte gib deinen Anzeigenamen ein!",
   "auth-validation-username-too-long": {
-    "one": "Der Anzeigename darf maximal {maxChars} Zeichen lang sein!",
-    "other": "Der Anzeigename darf maximal {maxChars} Zeichen lang sein!"
+    "one": "Der Anzeigename darf maximal {} Zeichen lang sein!",
+    "other": "Der Anzeigename darf maximal {} Zeichen lang sein!"
   },
   "settings-appearance": "Darstellung",
   "settings-appearance-theme-mode": "Thema",
@@ -70,14 +71,19 @@
   "confirm-delete-title": "Löschen bestätigen",
   "confirm-delete-message-generic": "Möchtest du das wirklich löschen?",
   "confirm-delete-message-account": "Möchtest du dein Konto wirklich löschen?",
+  "confirm-delete-message-liked-sentences": {
+    "one": "Möchtest du wirklich {} Favorit löschen?",
+    "other": "Möchtest du wirklich {} Favoriten löschen?"
+  },
   "confirm-discard-changes-title": "Änderungen verwerfen?",
   "confirm-discard-changes-message": "Möchtest du deine Änderungen wirklich verwerfen?",
   "confirm-change-language-title": "Kurssprache ändern?",
   "confirm-change-language-message": "Das Ändern der Kurssprache kann dazu führen, dass etwas Fortschritt verloren geht.",
-  "debug-server": "Du bist mit {server} verbunden",
+  "debug-server": "Du bist mit {} verbunden",
   "practice-feedback-correct": "Richtig",
   "practice-feedback-wrong": "Falsch",
   "practice-feedback-continue": "Weiter",
+  "practice-feedback-favorites": "Favoriten auswählen",
   "practice-start": "Übung starten",
   "practice-used-sentences-header": "Genutzte Sätze",
   "practice-close-title": "Übung beenden?",
