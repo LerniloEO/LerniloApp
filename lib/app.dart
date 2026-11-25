@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'provider/api_provider.dart';
-import 'provider/theme_provider.dart';
+import 'provider/settings.dart';
 import 'router.dart';
 import 'widgets/utils.dart';
 
@@ -49,12 +49,12 @@ class _AppState extends State<App> {
       apiProvider = null;
     }
 
-    final themeProvider = context.watch<ThemeProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     ThemeData themedLight = ThemeData.light();
     ThemeData themedDark = ThemeData.dark();
 
-    if (themeProvider.automaticColors) {
+    if (settingsProvider.automaticColors) {
       final unitColor = currentUnitColorForCourse(apiProvider?.course);
 
       if (unitColor != null) {
@@ -86,7 +86,7 @@ class _AppState extends State<App> {
         CupertinoLocalizationsEo.delegate,
       ],
       debugShowCheckedModeBanner: false,
-      themeMode: context.watch<ThemeProvider>().themeMode,
+      themeMode: context.watch<SettingsProvider>().themeMode,
       theme: themedLight.copyWith(scaffoldBackgroundColor: Colors.grey[100]),
       darkTheme: themedDark.copyWith(
         scaffoldBackgroundColor: Colors.grey[1000],

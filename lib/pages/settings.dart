@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:settings_ui/settings_ui.dart';
 
 import '../provider/api_provider.dart';
-import '../provider/theme_provider.dart';
+import '../provider/settings.dart';
 import '../shared_config.dart';
 import '../widgets/auth.dart';
 import '../widgets/utils.dart';
@@ -23,7 +23,7 @@ class Settings extends StatelessWidget {
       settingsListBackground: Theme.of(context).scaffoldBackgroundColor,
     );
 
-    final themeProvider = context.watch<ThemeProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       appBar: AppBar(title: TText("nav-settings")),
@@ -39,7 +39,7 @@ class Settings extends StatelessWidget {
                   SettingsTile.navigation(
                     leading: const Icon(Icons.brightness_6),
                     title: TText("settings-appearance-theme-mode"),
-                    value: getThemeLabel(themeProvider.themeMode),
+                    value: getThemeLabel(settingsProvider.themeMode),
                     onPressed: (context) async {
                       await _showThemeSelection(context);
                     },
@@ -47,9 +47,9 @@ class Settings extends StatelessWidget {
                   SettingsTile.switchTile(
                     activeSwitchColor: Theme.of(context).colorScheme.primary,
                     leading: const Icon(Icons.color_lens),
-                    initialValue: themeProvider.automaticColors,
+                    initialValue: settingsProvider.automaticColors,
                     onToggle: (value) =>
-                        themeProvider.set(automaticColors: value),
+                        settingsProvider.set(automaticColors: value),
                     title: TText("settings-appearance-theme-automatic-colors"),
                   ),
                   SettingsTile.navigation(
@@ -97,8 +97,8 @@ class Settings extends StatelessWidget {
   }
 
   Future<void> _showThemeSelection(BuildContext context) async {
-    final themeProvider = context.read<ThemeProvider>();
-    final currentTheme = themeProvider.themeMode;
+    final settingsProvider = context.read<SettingsProvider>();
+    final currentTheme = settingsProvider.themeMode;
 
     final theme = await showPicker(
       context: context,
@@ -107,7 +107,7 @@ class Settings extends StatelessWidget {
       labelBuilder: getThemeLabel,
     );
     if (theme != null) {
-      themeProvider.set(mode: theme);
+      settingsProvider.set(mode: theme);
     }
   }
 

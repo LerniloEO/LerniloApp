@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/course.dart';
-import '../provider/theme_provider.dart';
+import '../provider/settings.dart';
 
 class TText extends StatelessWidget {
   final String messageId;
@@ -282,7 +282,7 @@ Color? currentUnitColorForCourse(Course? course) {
 ThemeData themeFromColor(BuildContext context, Color? color) {
   final theme = Theme.of(context);
 
-  if (color != null && context.watch<ThemeProvider>().automaticColors) {
+  if (color != null && context.watch<SettingsProvider>().automaticColors) {
     return theme.copyWith(
       colorScheme: ColorScheme.fromSeed(
         seedColor: color,

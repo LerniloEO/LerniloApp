@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'provider/api_provider.dart';
-import 'provider/theme_provider.dart';
+import 'provider/settings.dart';
 import 'shared_config.dart';
 
 Future<void> main() async {
@@ -26,7 +26,7 @@ Future<void> main() async {
             ChangeNotifierProvider(
               create: (context) => APIProvider(baseUrl: baseUrl),
             ),
-          ChangeNotifierProvider(create: (context) => ThemeProvider()),
+          ChangeNotifierProvider(create: (context) => SettingsProvider()),
         ],
         child: App(serverFound: baseUrl != null),
       ),

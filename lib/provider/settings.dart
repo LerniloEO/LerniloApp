@@ -23,7 +23,7 @@ String themeModeToString(ThemeMode mode) {
   }
 }
 
-class ThemeProvider extends ChangeNotifier {
+class SettingsProvider extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _autoColors = true;
 
@@ -31,7 +31,7 @@ class ThemeProvider extends ChangeNotifier {
 
   bool get automaticColors => _autoColors;
 
-  ThemeProvider() {
+  SettingsProvider() {
     _load();
   }
 
