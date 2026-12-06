@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../models/course.dart';
+import '../database.dart';
 import '../provider/api_provider.dart';
 import '../widgets/utils.dart';
 
@@ -108,25 +108,27 @@ class _LikedSentencesPageState extends State<LikedSentencesPage> {
           padding: const EdgeInsets.all(12),
           child: Loader(
             future: _sentencesFuture,
-            builder: (context, sentences) => ListView.builder(
-              itemCount: sentences.length,
-              itemBuilder: (context, index) {
-                final sentence = sentences[index];
-                final id = sentence.id;
+            builder: (context, sentences) => sentences.isNotEmpty
+                ? ListView.builder(
+                    itemCount: sentences.length,
+                    itemBuilder: (context, index) {
+                      final sentence = sentences[index];
+                      final id = sentence.id;
 
-                return ListTile(
-                  title: Text(sentence.content),
-                  onTap: isSelecting ? () => _toggle(id) : null,
-                  onLongPress: () => _toggle(id),
-                  leading: isSelecting
-                      ? Checkbox(
-                          value: selected.contains(id),
-                          onChanged: (value) => _toggle(id),
-                        )
-                      : null,
-                );
-              },
-            ),
+                      return ListTile(
+                        title: Text(sentence.content),
+                        onTap: isSelecting ? () => _toggle(id) : null,
+                        onLongPress: () => _toggle(id),
+                        leading: isSelecting
+                            ? Checkbox(
+                                value: selected.contains(id),
+                                onChanged: (value) => _toggle(id),
+                              )
+                            : null,
+                      );
+                    },
+                  )
+                : Center(child: TText("liked-sentences-empty")),
           ),
         ),
       ),

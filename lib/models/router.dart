@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'course.dart';
+import '../database.dart';
 
 class SentenceInformationRouterArguments {
   final List<Sentence> sentences;

@@ -158,6 +158,7 @@ class ErrorDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.error_outline, size: 64, color: Colors.red),
         const SizedBox(height: 16),
@@ -269,28 +270,32 @@ Color? currentUnitColorForCourse(Course? course) {
     return null;
   }
 
-  final index = course.units.indexWhere(
-    (unit) => unit.id == course.currentUnit,
-  );
-  if (index < 0) {
+  if (course.currentUnitIndex < 0) {
     return null;
   }
 
-  return colors[index % colors.length];
+  return colors[course.currentUnitIndex % colors.length];
 }
 
-ThemeData themeFromColor(BuildContext context, Color? color) {
-  final theme = Theme.of(context);
+ThemeData themeFromColor(
+  BuildContext context,
+  Color? color, {
+  Brightness? brightness,
+}) {
+  brightness = brightness ?? Theme.of(context).brightness;
 
   if (color != null && context.watch<SettingsProvider>().automaticColors) {
-    return theme.copyWith(
+    return ThemeData(
+      brightness: brightness,
       colorScheme: ColorScheme.fromSeed(
         seedColor: color,
-        brightness: theme.brightness,
+        brightness: brightness,
       ),
     );
   } else {
-    return theme;
+    return (brightness) == Brightness.dark
+        ? ThemeData.dark()
+        : ThemeData.light();
   }
 }
 
@@ -298,8 +303,8 @@ Future<bool?> _showGenericDialog(
   BuildContext context,
   Widget content,
   Widget title, {
-  Widget trueChild = const TText("button-ok"),
-  Widget falseChild = const TText("button-cancel"),
+  Widget? trueChild = const TText("button-ok"),
+  Widget? falseChild = const TText("button-cancel"),
   bool dismissable = false,
 }) async {
   return showDialog(
@@ -309,10 +314,14 @@ Future<bool?> _showGenericDialog(
       title: title,
       content: content,
       actions: [
-        TextButton(onPressed: () => context.pop(false), child: falseChild),
-        ElevatedButton(onPressed: () => context.pop(true), child: trueChild),
+        if (falseChild != null)
+          TextButton(onPressed: () => context.pop(false), child: falseChild),
+        if (trueChild != null)
+          ElevatedButton(onPressed: () => context.pop(true), child: trueChild),
       ],
-      actionsAlignment: MainAxisAlignment.spaceBetween,
+      actionsAlignment: trueChild == null
+          ? MainAxisAlignment.end
+          : MainAxisAlignment.spaceBetween,
     ),
   );
 }
@@ -353,8 +362,23 @@ Future<bool?> showEndPracticeDialog(BuildContext context) {
     context,
     const TText("practice-close-message"),
     const TText("practice-close-title"),
-    trueChild: const TText("practice-close-stay"),
-    falseChild: const TText("practice-close-close"),
+    trueChild: const TText("button-stay"),
+    falseChild: const TText("button-close"),
     dismissable: true,
+  );
+}
+
+Future<void> showErrorDialog(
+  BuildContext context,
+  String message, {
+  String? error,
+  Function()? retry,
+}) {
+  return _showGenericDialog(
+    context,
+    ErrorDisplay(message: message, error: error, retry: retry),
+    TText("error-title"),
+    falseChild: const TText("button-dismiss"),
+    trueChild: null,
   );
 }

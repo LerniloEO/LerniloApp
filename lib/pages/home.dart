@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-import '../models/course.dart';
+import '../database.dart';
 import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../widgets/utils.dart';
@@ -28,112 +28,104 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
     final course = apiProvider.course!;
-    final currentUnitIndex = course.units.indexWhere(
-      (unit) => unit.id == course.currentUnit,
-    );
-    final currentUnitOrderId = currentUnitIndex >= 0
-        ? course.units[currentUnitIndex].orderId
+    final currentUnitOrderId = course.currentUnitIndex >= 0
+        ? course.units[course.currentUnitIndex].orderId
         : null;
 
-    final currentUnitColor = currentUnitColorForCourse(course);
+    return Scaffold(
+      appBar: AppBar(
+        title: TText("nav-home"),
+        actions: [
+          IconButton(
+            onPressed: () {
+              apiProvider.resetPracticeState();
+              context.push("/practice");
+            },
+            icon: Icon(Icons.play_arrow),
+            tooltip: context.tr("practice-start"),
+          ),
+        ],
+      ),
+      floatingActionButton: ValueListenableBuilder(
+        valueListenable: _positionsListener.itemPositions,
+        builder: (context, positions, child) {
+          final visibility = getItemVisibility(
+            course.currentUnitIndex,
+            positions,
+          );
 
-    return Theme(
-      data: themeFromColor(context, currentUnitColor),
-      child: Scaffold(
-        appBar: AppBar(
-          title: TText("nav-home"),
-          actions: [
-            IconButton(
-              onPressed: () {
-                apiProvider.resetPracticeState();
-                context.push("/practice");
-              },
-              icon: Icon(Icons.play_arrow),
-              tooltip: context.tr("nav-practice"),
-            ),
-          ],
-        ),
-        floatingActionButton: ValueListenableBuilder(
-          valueListenable: _positionsListener.itemPositions,
-          builder: (context, positions, child) {
-            final visibility = getItemVisibility(currentUnitIndex, positions);
+          if (visibility == ItemVisibility.visible) {
+            return const SizedBox.shrink();
+          }
 
-            if (visibility == ItemVisibility.visible) {
-              return const SizedBox.shrink();
-            }
+          return FloatingActionButton(
+            onPressed:
+                course.currentUnitIndex < 0 || !_scrollController.isAttached
+                ? null
+                : () => _scrollController.scrollTo(
+                    index: course.currentUnitIndex,
+                    duration: Duration(seconds: 1),
+                    curve: Curves.easeInOut,
+                  ),
+            child: Icon(switch (visibility) {
+              ItemVisibility.above => Icons.arrow_upward,
+              ItemVisibility.below => Icons.arrow_downward,
+              _ => Icons.my_location,
+            }),
+          );
+        },
+      ),
+      body: SafeArea(
+        child: ScrollablePositionedList.builder(
+          itemScrollController: _scrollController,
+          itemPositionsListener: _positionsListener,
+          initialScrollIndex: course.currentUnitIndex,
+          itemCount: course.units.length,
+          itemBuilder: (context, index) {
+            final unit = course.units[index];
+            final color = colors[index % colors.length];
 
-            return FloatingActionButton(
-              onPressed: currentUnitIndex < 0 || !_scrollController.isAttached
-                  ? null
-                  : () => _scrollController.scrollTo(
-                      index: currentUnitIndex,
-                      duration: Duration(seconds: 1),
-                      curve: Curves.easeInOut,
+            final icon =
+                currentUnitOrderId != null && currentUnitOrderId <= unit.orderId
+                ? currentUnitOrderId == unit.orderId
+                      ? Icon(Icons.play_arrow, color: color, size: 64)
+                      : Icon(Icons.circle, color: color, size: 48)
+                : Icon(Icons.remove, color: Colors.grey, size: 48);
+
+            final left = 0.7 * sin(index / 2);
+
+            return ListTile(
+              title: Row(
+                mainAxisSize: .max,
+                children: [
+                  Text("${index + 1}"),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Align(alignment: Alignment(left, 0), child: icon),
                     ),
-              child: Icon(switch (visibility) {
-                ItemVisibility.above => Icons.arrow_upward,
-                ItemVisibility.below => Icons.arrow_downward,
-                _ => Icons.my_location,
-              }),
+                  ),
+                ],
+              ),
+              onTap: () => showUnitDialog(
+                context,
+                course.currentUnitIndex == index
+                    ? () {
+                        apiProvider.resetPracticeState();
+                        context.push("/practice", extra: color);
+                      }
+                    : null,
+                () async {
+                  final sentences = await apiProvider.getSentenceInformation(
+                    unit.exampleSentences.split(","),
+                  );
+                  if (context.mounted) {
+                    showUsedSentences(context, color, sentences);
+                  }
+                },
+              ),
             );
           },
-        ),
-        body: SafeArea(
-          child: ScrollablePositionedList.builder(
-            itemScrollController: _scrollController,
-            itemPositionsListener: _positionsListener,
-            initialScrollIndex: currentUnitIndex,
-            itemCount: course.units.length,
-            itemBuilder: (context, index) {
-              final unit = course.units[index];
-              final color = colors[index % colors.length];
-
-              final icon =
-                  currentUnitOrderId != null &&
-                      currentUnitOrderId <= unit.orderId
-                  ? currentUnitOrderId == unit.orderId
-                        ? Icon(Icons.play_arrow, color: color, size: 64)
-                        : Icon(Icons.circle, color: color, size: 48)
-                  : Icon(Icons.remove, color: Colors.grey, size: 48);
-
-              final left = 0.7 * sin(index / 2);
-
-              return ListTile(
-                title: Row(
-                  mainAxisSize: .max,
-                  children: [
-                    Text("${index + 1}"),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Align(
-                          alignment: Alignment(left, 0),
-                          child: icon,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                onTap: () => showUnitDialog(
-                  context,
-                  course.currentUnit == course.units[index].id
-                      ? () {
-                          apiProvider.resetPracticeState();
-                          context.push("/practice", extra: color);
-                        }
-                      : null,
-                  () async {
-                    final sentences = await apiProvider.getSentenceInformation(
-                      unit.exampleSentences,
-                    );
-                    if (context.mounted) {
-                      showUsedSentences(context, color, sentences);
-                    }
-                  },
-                ),
-              );
-            },
-          ),
         ),
       ),
     );
@@ -173,7 +165,7 @@ class _HomePageState extends State<HomePage> {
                       practice.call();
                     }
                   : null,
-              child: TText("nav-practice"),
+              child: TText("practice-start"),
             ),
             SizedBox(height: 16),
             Row(

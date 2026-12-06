@@ -55,6 +55,7 @@ class _PracticePageState extends State<PracticePage> {
     await showModalBottomSheet(
       enableDrag: false,
       context: context,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
         child: FeedbackWidget(
           feedback: feedback,
@@ -92,7 +93,7 @@ class _PracticePageState extends State<PracticePage> {
         ),
       ),
       body: apiProvider.practiceError != null
-          ? ErrorDisplay(message: context.tr("error-generic"))
+          ? Center(child: ErrorDisplay(message: context.tr("error-generic")))
           : PopScope(
               canPop: false,
               onPopInvokedWithResult: ((didPop, result) async {

@@ -1,89 +1,58 @@
+import 'package:rapidfuzz/rapidfuzz.dart';
+
 sealed class PracticeQuestion {
   final List<String> usedSentences;
+  final dynamic correct;
 
-  const PracticeQuestion({required this.usedSentences});
+  const PracticeQuestion({required this.usedSentences, required this.correct});
 
-  factory PracticeQuestion.fromJson(Map<String, dynamic> json) {
-    final type = json["type"] as String;
-
-    switch (type) {
-      case "multiple_choice":
-        return PracticeMultipleChoiceQuestion.fromJson(json);
-      case "word_missing":
-        return PracticeWordMissingQuestion.fromJson(json);
-      default:
-        throw ArgumentError("Unknown practice type: $type");
-    }
-  }
+  bool isCorrect(dynamic answer) => false;
 }
 
 class PracticeMultipleChoiceQuestion extends PracticeQuestion {
-  final String type;
   final String question;
   final List<String> options;
 
   const PracticeMultipleChoiceQuestion({
-    required this.type,
     required this.question,
     required this.options,
+    required super.correct,
     required super.usedSentences,
   });
 
-  factory PracticeMultipleChoiceQuestion.fromJson(Map<String, dynamic> json) {
-    return PracticeMultipleChoiceQuestion(
-      type: json["type"] as String,
-      question: json["question"] as String,
-      options: List<String>.from(json["options"] as List),
-      usedSentences: List<String>.from(json["used_sentences"] as List),
-    );
-  }
+  @override
+  bool isCorrect(answer) => (answer as int) == correct;
 }
 
 class PracticeWordMissingQuestion extends PracticeQuestion {
-  final String type;
   final String question;
   final List<String> parts;
   final bool capitalized;
 
   const PracticeWordMissingQuestion({
-    required this.type,
     required this.question,
     required this.parts,
     required this.capitalized,
+    required super.correct,
     required super.usedSentences,
   });
 
-  factory PracticeWordMissingQuestion.fromJson(Map<String, dynamic> json) {
-    return PracticeWordMissingQuestion(
-      type: json["type"] as String,
-      question: json["question"] as String,
-      parts: List<String>.from(json["text_parts"] as List),
-      capitalized: json["capitalized"] as bool,
-      usedSentences: List<String>.from(json["used_sentences"] as List),
+  @override
+  bool isCorrect(answer) {
+    final answerRatio = ratio(
+      ((answer as String).toLowerCase()),
+      correct.toLowerCase(),
     );
+
+    return answerRatio > 75;
   }
 }
 
-sealed class PracticeWSMessage {
-  const PracticeWSMessage();
-
-  factory PracticeWSMessage.fromJson(Map<String, dynamic> json) {
-    final type = json["type"] as String;
-
-    switch (type) {
-      case "question":
-        return PracticeQuestionMessage.fromJson(json);
-      case "feedback":
-        return PracticeFeedbackMessage.fromJson(json);
-      case "finish":
-        return PracticeFinishMessage.fromJson(json);
-      default:
-        throw ArgumentError("Unknown message type: $type");
-    }
-  }
+sealed class Message {
+  const Message();
 }
 
-class PracticeQuestionMessage extends PracticeWSMessage {
+class PracticeQuestionMessage extends Message {
   final int questionId;
   final int total;
   final PracticeQuestion payload;
@@ -93,19 +62,9 @@ class PracticeQuestionMessage extends PracticeWSMessage {
     required this.total,
     required this.payload,
   });
-
-  factory PracticeQuestionMessage.fromJson(Map<String, dynamic> json) {
-    return PracticeQuestionMessage(
-      questionId: json["question_id"] as int,
-      total: json["total"] as int,
-      payload: PracticeQuestion.fromJson(
-        json["payload"] as Map<String, dynamic>,
-      ),
-    );
-  }
 }
 
-class PracticeFeedbackMessage extends PracticeWSMessage {
+class PracticeFeedbackMessage extends Message {
   final int questionId;
   final bool correct;
   final dynamic correctAnswer;
@@ -115,29 +74,9 @@ class PracticeFeedbackMessage extends PracticeWSMessage {
     required this.correct,
     required this.correctAnswer,
   });
-
-  factory PracticeFeedbackMessage.fromJson(Map<String, dynamic> json) {
-    return PracticeFeedbackMessage(
-      questionId: json["question_id"] as int,
-      correct: json["correct"] as bool,
-      correctAnswer: json["correct_answer"],
-    );
-  }
 }
 
-class PracticeUnitDoneMessage extends PracticeWSMessage {
-  final bool courseFinished;
-
-  const PracticeUnitDoneMessage({required this.courseFinished});
-
-  factory PracticeUnitDoneMessage.fromJson(Map<String, dynamic> json) {
-    return PracticeUnitDoneMessage(
-      courseFinished: json["course_finished"] as bool,
-    );
-  }
-}
-
-class PracticeFinishMessage extends PracticeWSMessage {
+class PracticeFinishMessage extends Message {
   final bool unitDone;
   final bool courseFinished;
 
@@ -145,11 +84,4 @@ class PracticeFinishMessage extends PracticeWSMessage {
     required this.unitDone,
     required this.courseFinished,
   });
-
-  factory PracticeFinishMessage.fromJson(Map<String, dynamic> json) {
-    return PracticeFinishMessage(
-      unitDone: json["unit_done"] as bool,
-      courseFinished: json["course_finished"] as bool,
-    );
-  }
 }

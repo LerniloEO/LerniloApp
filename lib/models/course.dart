@@ -1,76 +1,64 @@
-class Sentence {
-  final String id;
-  final String content;
-  final String author;
-  final String lang;
-
-  const Sentence({
-    required this.id,
-    required this.content,
-    required this.author,
-    required this.lang,
-  });
-
-  factory Sentence.fromJson(Map<String, dynamic> json) {
-    return Sentence(
-      id: json["id"] as String,
-      content: json["content"] as String,
-      author: json["author"] as String,
-      lang: json["lang"] as String,
-    );
-  }
-}
-
-class Language {
-  final String id;
-  final String name;
-
-  Language({required this.id, required this.name});
-
-  factory Language.fromJson(Map<String, dynamic> json) {
-    return Language(id: json["id"] as String, name: json["name"] as String);
-  }
-
-  Map<String, dynamic> toJson() {
-    return {"id": id, "name": name};
-  }
-}
-
-class Unit {
-  final int orderId;
-  final String name;
-  final String id;
-  final List<String> exampleSentences;
-
-  const Unit({
-    required this.orderId,
-    required this.name,
-    required this.id,
-    required this.exampleSentences,
-  });
-
-  factory Unit.fromJson(Map<String, dynamic> json) {
-    return Unit(
-      orderId: json["order_id"] as int,
-      name: json["name"] as String,
-      id: json["id"] as String,
-      exampleSentences: List<String>.from(json["example_sentences"] as List),
-    );
-  }
-}
+import '../database.dart';
 
 class Course {
   final List<Unit> units;
-  final String currentUnit;
+  final int currentUnitIndex;
+  final String lang;
 
-  const Course({required this.units, required this.currentUnit});
+  const Course({
+    required this.units,
+    required this.currentUnitIndex,
+    required this.lang,
+  });
+}
 
-  factory Course.fromJson(Map<String, dynamic> json) {
-    return Course(
-      units: List<Unit>.from(
-        (json["units"] as List).map((e) => Unit.fromJson(e)).toList(),
-      ),
-      currentUnit: json["current_unit"] as String,
+class Manifest {
+  final int version;
+  final List<ManifestLanguage> languages;
+
+  const Manifest({required this.version, required this.languages});
+
+  factory Manifest.fromJson(Map<String, dynamic> json) {
+    return Manifest(
+      version: json["version"] as int,
+      languages: (json["languages"] as List<dynamic>)
+          .map((lang) => ManifestLanguage.fromJson(lang))
+          .toList(),
+    );
+  }
+}
+
+class ManifestLanguage {
+  final String id;
+  final String name;
+  final String assetName;
+  final String version;
+  final String sha256;
+  final int size;
+  String? downloadUrl;
+
+  ManifestLanguage({
+    required this.id,
+    required this.name,
+    required this.assetName,
+    required this.version,
+    required this.sha256,
+    required this.size,
+    required this.downloadUrl,
+  });
+
+  factory ManifestLanguage.fromJson(
+    Map<String, dynamic> json, {
+    String? downloadUrl,
+  }) {
+    return ManifestLanguage(
+      id: json["id"] as String,
+      name: json["name"] as String,
+      assetName: json["asset_name"] as String,
+      version: json["version"] as String,
+      sha256: json["sha256"] as String,
+      size: json["size"] as int,
+      downloadUrl: downloadUrl,
     );
   }
 }

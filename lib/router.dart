@@ -2,13 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'database.dart';
 import 'models/router.dart';
-import 'pages/auth.dart';
-import 'pages/debug.dart';
 import 'pages/home.dart';
 import 'pages/lists.dart';
 import 'pages/practice.dart';
 import 'pages/settings.dart';
+import 'pages/setup.dart';
 import 'provider/api_provider.dart';
 import 'shared_config.dart';
 import 'widgets/course.dart';
@@ -17,26 +17,23 @@ import 'widgets/utils.dart';
 class APIProviderRouterRefresh extends ChangeNotifier {
   APIProviderRouterRefresh(this.apiProvider)
     : _isLoading = apiProvider.isLoading,
-      _isLoggedIn = apiProvider.isLoggedIn {
+      _supportedLanguages = apiProvider.supportedLanguages {
     apiProvider.addListener(_onAPIProviderChanged);
   }
 
   final APIProvider apiProvider;
-
   bool _isLoading;
-  bool _isLoggedIn;
+  List<SupportedLanguage> _supportedLanguages;
 
   void _onAPIProviderChanged() {
     final isLoading = apiProvider.isLoading;
-    final isLoggedIn = apiProvider.isLoggedIn;
+    final supportedLanguages = apiProvider.supportedLanguages;
 
-    if (_isLoading == isLoading && _isLoggedIn == isLoggedIn) {
+    if (_isLoading == isLoading && _supportedLanguages == supportedLanguages) {
       return;
     }
-
     _isLoading = isLoading;
-    _isLoggedIn = isLoggedIn;
-
+    _supportedLanguages = supportedLanguages;
     notifyListeners();
   }
 
@@ -47,34 +44,22 @@ class APIProviderRouterRefresh extends ChangeNotifier {
   }
 }
 
-GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
-  final publicRoutes = ["/login", "/signup", "/loading", "/offline-info"];
-
+GoRouter createRouter(APIProvider apiProvider) {
   return GoRouter(
     navigatorKey: appNavigatorKey,
-    refreshListenable: apiProvider != null
-        ? APIProviderRouterRefresh(apiProvider)
-        : null,
+    refreshListenable: APIProviderRouterRefresh(apiProvider),
     initialLocation: "/home",
     redirect: ((context, state) {
       final location = state.matchedLocation;
 
-      if (!serverFound) {
-        return "/offline-info";
-      }
-
-      if (apiProvider!.isLoading && location != "/loading") {
+      if (apiProvider.isLoading && location != "/loading") {
         return "/loading";
       } else if (!apiProvider.isLoading && location == "/loading") {
-        if (apiProvider.isLoggedIn) {
-          return "/home";
-        } else {
-          return "/login";
-        }
+        return "/home";
       }
 
-      if (!apiProvider.isLoggedIn && !publicRoutes.contains(location)) {
-        return "/login";
+      if (!apiProvider.isLoading && apiProvider.supportedLanguages.isEmpty) {
+        return "/setup";
       }
 
       if (location == "/") return "/home";
@@ -101,11 +86,6 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: "/debug", builder: (context, state) => DebugPage()),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
               GoRoute(
                 path: "/settings",
                 builder: (context, state) => Settings(),
@@ -125,8 +105,6 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
           );
         },
       ),
-      GoRoute(path: "/login", builder: (context, state) => LoginPage()),
-      GoRoute(path: "/signup", builder: (context, state) => SignupPage()),
       GoRoute(
         path: "/loading",
         builder: (context, state) => Scaffold(
@@ -137,25 +115,13 @@ GoRouter createRouter(APIProvider? apiProvider, bool serverFound) {
           ),
         ),
       ),
-      GoRoute(
-        path: "/offline-info",
-        builder: (context, state) => ErrorScaffold(
-          message: context.tr("error-offline"),
-          error: context.tr("error-offline-subtitle"),
-          useAppBar: false,
-        ),
-      ),
-      GoRoute(
-        path: "/practice",
-        builder: (context, state) {
-          return PracticePage();
-        },
-      ),
+      GoRoute(path: "/practice", builder: (context, state) => PracticePage()),
       GoRoute(
         path: "/licences",
         builder: (context, state) =>
             LicensePage(applicationName: "Lernilo", applicationVersion: "1.0"),
       ),
+      GoRoute(path: "/setup", builder: (context, state) => SetupPage()),
     ],
   );
 }
@@ -180,10 +146,6 @@ class AppView extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.favorite),
             label: context.tr("nav-liked-sentences"),
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bug_report),
-            label: context.tr("nav-debug"),
           ),
           NavigationDestination(
             icon: Icon(Icons.settings),

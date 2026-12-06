@@ -4,15 +4,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'database.dart';
 import 'provider/api_provider.dart';
 import 'provider/settings.dart';
 import 'shared_config.dart';
+import 'src/rust/frb_generated.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  final baseUrl = await resolveBaseUrl();
+  await RustLib.init();
+
+  final database = Database();
+
+  await getCurrentVersionManifest();
+
   await loadLocales();
 
   runApp(
@@ -22,13 +29,16 @@ Future<void> main() async {
       fallbackLocale: defaultLocale,
       child: MultiProvider(
         providers: [
-          if (baseUrl != null)
-            ChangeNotifierProvider(
-              create: (context) => APIProvider(baseUrl: baseUrl),
-            ),
+          ChangeNotifierProvider(
+            create: (context) => APIProvider(database: database),
+          ),
           ChangeNotifierProvider(create: (context) => SettingsProvider()),
+          Provider(
+            create: (context) => database,
+            dispose: (context, database) => database.close(),
+          ),
         ],
-        child: App(serverFound: baseUrl != null),
+        child: App(),
       ),
     ),
   );

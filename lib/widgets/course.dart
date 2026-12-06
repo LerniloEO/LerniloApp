@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../models/course.dart';
+import '../database.dart';
 import '../widgets/utils.dart';
 
 Future<void> _openSentenceUrl(String sentenceId) async {

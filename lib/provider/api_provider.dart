@@ -1,25 +1,21 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:dio/dio.dart';
-import 'package:dio_refresh/dio_refresh.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
+import '../database.dart';
 import '../models/course.dart';
 import '../models/practice.dart';
-import '../models/user.dart';
-import '../services/auth_service.dart';
 import '../services/practice_service.dart';
 
-final TokenStore _emptyTokenStore = TokenStore(
-  accessToken: null,
-  refreshToken: null,
-);
-
 class APIProvider extends ChangeNotifier {
-  User? user;
   bool isLoading = true;
 
-  List<Language> supportedLanguages = [];
+  List<SupportedLanguage> supportedLanguages = [];
   Course? course;
 
   bool isPracticeRunning = false;
@@ -29,72 +25,13 @@ class APIProvider extends ChangeNotifier {
 
   List<String> likedSentences = [];
 
-  final Dio dio;
-  final AuthService authService;
+  final PracticeService practiceService = const PracticeService();
 
-  late final PracticeSocketClient practiceSocketClient;
+  final Database database;
 
-  final String baseUrl;
-
-  APIProvider({required String baseUrl})
-    : dio = Dio(BaseOptions(baseUrl: baseUrl)),
-      authService = AuthService(baseUrl: baseUrl),
-      baseUrl = baseUrl {
-    _initializeAuth();
-
-    practiceSocketClient = PracticeSocketClient(
-      baseUrl: Uri.parse(baseUrl).replace(scheme: "ws").toString(),
-      accessTokenProvider: () async => authService.tokenManager.accessToken,
-      onRejected: () async {
-        authService.tokenManager.setToken(await _refreshToken());
-      },
-    );
-
-    dio.interceptors.add(
-      DioRefreshInterceptor(
-        tokenManager: authService.tokenManager,
-        authHeader: (tokenStore) {
-          if (tokenStore.accessToken == null) {
-            return {};
-          }
-
-          return {'Authorization': 'Bearer ${tokenStore.accessToken}'};
-        },
-        shouldRefresh: (response) =>
-            response?.statusCode == 401 || response?.statusCode == 403,
-        onRefresh: (dio, tokenStore) => _refreshToken(),
-      ),
-    );
+  APIProvider({required this.database}) {
+    _startup();
   }
-
-  Future<TokenStore> _refreshToken() async {
-    try {
-      final newTokenStore = await authService.handleRefresh();
-      if (newTokenStore.accessToken == null) {
-        user = null;
-        notifyListeners();
-      }
-      return newTokenStore;
-    } catch (e) {
-      user = null;
-      notifyListeners();
-      return _emptyTokenStore;
-    }
-  }
-
-  Future<void> _initializeAuth() async {
-    await authService.loadRefreshToken();
-
-    await _startup();
-    if (isLoggedIn) {
-      user = await _getUserData();
-      await _startupLogin();
-    }
-
-    _stopLoading();
-  }
-
-  bool get isLoggedIn => authService.isLoggedIn;
 
   void _startLoading() {
     isLoading = true;
@@ -106,10 +43,8 @@ class APIProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<Language>> getSupportedLanguages() async {
-    final response = await dio.get("/course/languages");
-    final body = response.data;
-    return (body as List).map((e) => Language.fromJson(e)).toList();
+  Future<List<SupportedLanguage>> getSupportedLanguages() async {
+    return await database.select(database.supportedLanguages).get();
   }
 
   String getLanguageName(String langCode) {
@@ -121,54 +56,43 @@ class APIProvider extends ChangeNotifier {
   }
 
   Future<List<Sentence>> getSentenceInformation(List<String> ids) async {
-    final response = await dio.get(
-      "/course/sentences",
-      queryParameters: {"ids": ids},
-    );
-    final body = response.data;
-    return (body as List).map((e) => Sentence.fromJson(e)).toList();
+    return await (database.select(
+      database.sentences,
+    )
+      ..where((s) => s.id.isIn(ids))).get();
   }
 
   Future<Course> getCourse() async {
-    final response = await dio.get("/course/structure");
-    final body = response.data;
-    return Course.fromJson(body);
-  }
+    final progress = await database.getOrCreateCourseProgress();
+    final loadedUnits = await (database.select(
+      database.units,
+    )
+      ..where((u) => u.lang.equals(progress.lang))).get();
 
-  Future<void> login(String email, String password) async {
-    _startLoading();
-
-    try {
-      await authService.login(email, password);
-      user = await _getUserData();
-      await _startupLogin();
-    } finally {
-      _stopLoading();
+    late final int current;
+    if (progress.currentUnit == null) {
+      current = 0;
+    } else {
+      current = max(
+        0,
+        loadedUnits.indexWhere((u) => u.id == progress.currentUnit),
+      );
     }
-  }
 
-  Future<void> signup(
-    String email,
-    String name,
-    String password,
-    String lang,
-  ) async {
-    _startLoading();
-    try {
-      user = await authService.signup(email, name, password, lang);
-      await login(email, password);
-    } finally {
-      _stopLoading();
-    }
+    return Course(
+      units: loadedUnits,
+      currentUnitIndex: current,
+      lang: progress.lang,
+    );
   }
 
   Future<void> _startup() async {
+    _startLoading();
     supportedLanguages = await getSupportedLanguages();
-  }
 
-  Future<void> _startupLogin() async {
     await refreshCourse(notify: false);
     await refreshLikedSentences(notify: false);
+    _stopLoading();
   }
 
   Future<void> refreshCourse({bool notify = true}) async {
@@ -176,51 +100,6 @@ class APIProvider extends ChangeNotifier {
     if (notify) {
       notifyListeners();
     }
-  }
-
-  Future<bool> testConnection() async {
-    _startLoading();
-    final data = authService.testConnection();
-    _stopLoading();
-    return data;
-  }
-
-  Future<User> _getUserData() async {
-    final response = await dio.get("/me");
-    final body = response.data;
-    return User.fromJson(body);
-  }
-
-  Future<void> updateUser({String? name, String? email, String? lang}) async {
-    final response = await dio.patch(
-      "/me",
-      data: {"name": ?name, "email": ?email, "lang": ?lang},
-    );
-    final body = response.data;
-    user = User.fromJson(body);
-    notifyListeners();
-  }
-
-  Future<void> changePassword({
-    required String current,
-    required String newPassword,
-  }) async {
-    await dio.post(
-      "/login/change-password",
-      data: {"current_password": current, "new_password": newPassword},
-    );
-  }
-
-  Future<void> deleteAccount() async {
-    await dio.delete("/me");
-    logout(callServer: false);
-  }
-
-  Future<void> logout({bool callServer = true}) async {
-    _startLoading();
-    await authService.logout(callServer: callServer);
-    user = null;
-    _stopLoading();
   }
 
   void resetPracticeState() {
@@ -240,7 +119,8 @@ class APIProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await practiceSocketClient.run(
+      await practiceService.run(
+        database,
         answerForQuestion: answerForQuestion,
         onQuestion: (message) {
           currentPracticeQuestion = message;
@@ -264,10 +144,12 @@ class APIProvider extends ChangeNotifier {
   }
 
   Future<List<String>> getLikedSentences() async {
-    final response = await dio.get("/liked-sentences");
-    final body = response.data;
+    final query = database.selectOnly(database.likedSentences)
+      ..addColumns([database.likedSentences.sentenceId]);
 
-    return List<String>.from(body as List);
+    return (await query.get())
+        .map((row) => row.read(database.likedSentences.sentenceId)!)
+        .toList();
   }
 
   Future<void> refreshLikedSentences({bool notify = true}) async {
@@ -279,16 +161,97 @@ class APIProvider extends ChangeNotifier {
   }
 
   Future<void> addLikedSentence(String sentenceId) async {
-    await dio.post(
-      "/liked-sentences",
-      queryParameters: {"sentence_id": sentenceId},
+    await database
+        .into(database.likedSentences)
+        .insert(
+      LikedSentencesCompanion.insert(
+        sentenceId: sentenceId,
+        date: DateTime.now(),
+      ),
     );
   }
 
   Future<void> deleteLikedSentence(String sentenceId) async {
-    await dio.delete(
-      "/liked-sentences",
-      queryParameters: {"sentence_id": sentenceId},
+    await (database.delete(
+      database.likedSentences,
+    )
+      ..where((like) => like.sentenceId.equals(sentenceId))).go();
+  }
+
+  Stream<int> installLanguage(ManifestLanguage language) {
+    late final StreamController<int> controller;
+    controller = StreamController<int>(
+      onListen: () async {
+        try {
+          final downloadUrl = language.downloadUrl;
+          if (downloadUrl == null) {
+            throw StateError('Language ${language.id} has no download URL');
+          }
+
+          final directory = await getTemporaryDirectory();
+          final tempFile = File(
+            p.join(
+              directory.path,
+              'course-import-${DateTime
+                  .now()
+                  .microsecondsSinceEpoch}.sqlite',
+            ),
+          );
+          if (await tempFile.exists()) {
+            await tempFile.delete();
+          }
+
+          try {
+            await Dio().download(
+              downloadUrl,
+              tempFile.path,
+              deleteOnError: true,
+              onReceiveProgress: (received, total) {
+                if (total > 0) {
+                  controller.add((received / total * 100).round());
+                }
+              },
+            );
+            controller.add(100);
+            await database.importCourseDatabase(tempFile, language.id);
+            supportedLanguages = await getSupportedLanguages();
+            notifyListeners();
+          } finally {
+            if (await tempFile.exists()) {
+              await tempFile.delete();
+            }
+          }
+        } catch (error, stackTrace) {
+          controller.addError(error, stackTrace);
+        } finally {
+          await controller.close();
+        }
+      },
     );
+
+    return controller.stream;
+  }
+
+  Stream<int> uninstallLanguage(ManifestLanguage language) {
+    late final StreamController<int> controller;
+    controller = StreamController<int>(
+      onListen: () async {
+        try {
+          controller.add(0);
+          await database.deleteLanguage(language.id);
+          controller.add(100);
+
+          supportedLanguages = await getSupportedLanguages();
+          notifyListeners();
+        } catch (error, stackTrace) {
+          controller.addError(error, stackTrace);
+        } finally {
+          controller.close();
+        }
+      },
+    );
+
+    return controller.stream;
   }
 }
+

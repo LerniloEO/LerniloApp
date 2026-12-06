@@ -3,11 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../models/course.dart';
+import '../database.dart';
 import '../models/practice.dart';
 import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../widgets/utils.dart';
+import 'operations.dart';
 
 class PracticeQuestionWidget extends StatelessWidget {
   const PracticeQuestionWidget({
@@ -261,9 +262,8 @@ class FeedbackWidget extends StatelessWidget {
                         await showModalBottomSheet(
                           enableDrag: false,
                           context: context,
-                          builder: (context) => SafeArea(
-                            child: SaveSentenceWidget(sentences: sentences),
-                          ),
+                          builder: (context) =>
+                              SaveSentenceWidget(sentences: sentences),
                         );
                       }
                     }
@@ -370,117 +370,41 @@ class FinishWidget extends StatelessWidget {
   }
 }
 
-class SaveSentenceWidget extends StatefulWidget {
+class SaveSentenceWidget extends StatelessWidget {
   final List<Sentence> sentences;
 
   const SaveSentenceWidget({super.key, required this.sentences});
 
   @override
-  State<SaveSentenceWidget> createState() => _SaveSentenceWidgetState();
-}
-
-class _SaveSentenceWidgetState extends State<SaveSentenceWidget> {
-  final Set<int> selected = {};
-
-  final Set<int> initiallySelected = {};
-
-  @override
-  void initState() {
-    super.initState();
-
-    final apiProvider = context.read<APIProvider>();
-    for (var i = 0; i < widget.sentences.length; i++) {
-      if (apiProvider.likedSentences.contains(widget.sentences[i].id)) {
-        selected.add(i);
-        initiallySelected.add(i);
-      }
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(12),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: TText(
-                "practice-feedback-favorites",
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: widget.sentences.length,
-                itemBuilder: (context, index) {
-                  return CheckboxListTile(
-                    value: selected.contains(index),
-                    title: Text(widget.sentences[index].content),
-                    onChanged: (value) {
-                      setState(() {
-                        if (value ?? false) {
-                          selected.add(index);
-                        } else {
-                          selected.remove(index);
-                        }
-                      });
-                    },
-                  );
-                },
-              ),
-            ),
+    final apiProvider = context.read<APIProvider>();
 
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      context.pop();
-                    },
-                    child: TText("button-cancel"),
-                  ),
-                ),
-                SizedBox(width: 16),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () async {
-                      final apiProvider = context.read<APIProvider>();
-
-                      await Future.wait([
-                        for (final index in selected.difference(
-                          initiallySelected,
-                        ))
-                          apiProvider.addLikedSentence(
-                            widget.sentences[index].id,
-                          ),
-                        for (final index in initiallySelected.difference(
-                          selected,
-                        ))
-                          apiProvider.deleteLikedSentence(
-                            widget.sentences[index].id,
-                          ),
-                      ]);
-
-                      if (selected.isNotEmpty || initiallySelected.isNotEmpty) {
-                        await apiProvider.refreshLikedSentences();
-                      }
-
-                      if (context.mounted) {
-                        context.pop();
-                      }
-                    },
-                    child: TText("button-ok"),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+    return SelectionDialog<Sentence>(
+      items: sentences,
+      initiallySelected: sentences
+          .where((s) => apiProvider.likedSentences.contains(s.id))
+          .toSet(),
+      labelBuilder: (item) => Text(item.content),
+      title: TText(
+        "practice-feedback-favorites",
+        style: Theme.of(context).textTheme.headlineMedium,
       ),
+      onDone: (changes) async {
+        await Future.wait([
+          for (final added in changes.additions)
+            apiProvider.addLikedSentence(added.id),
+          for (final deleted in changes.deletions)
+            apiProvider.deleteLikedSentence(deleted.id),
+        ]);
+
+        if (changes.additions.isNotEmpty || changes.deletions.isNotEmpty) {
+          await apiProvider.refreshLikedSentences();
+        }
+
+        if (context.mounted) {
+          context.pop();
+        }
+      },
     );
   }
 }

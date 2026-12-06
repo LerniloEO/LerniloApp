@@ -1,36 +1,16 @@
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:http_cache_file_store/http_cache_file_store.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'models/course.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
-
-const List<String> _candidateBaseUrls = [
-  'http://192.168.178.43:9000/',
-  'http://192.168.178.57:9000/',
-  'http://192.168.178.59:9000/',
-  'https://lernilotest.scaui.dev/',
-];
-
-Future<String?> resolveBaseUrl() async {
-  for (final candidate in _candidateBaseUrls) {
-    try {
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: candidate,
-          connectTimeout: const Duration(seconds: 5),
-          receiveTimeout: const Duration(seconds: 3),
-        ),
-      );
-      final response = await dio.get('/health');
-      if (response.statusCode == 200 && response.data["health"] == true) {
-        return candidate;
-      }
-    } catch (_) {}
-  }
-  return null;
-}
 
 Map<Locale, String> supportedLocales = {};
 Locale? defaultLocale;
@@ -46,4 +26,78 @@ Future<void> loadLocales() async {
       supportedLocales[Locale(entry.key)] = entry.value as String;
     }
   }
+}
+
+Manifest? currentManifest;
+
+Future<void> getCurrentVersionManifest() async {
+  final dio = await _getCachedDio();
+
+  final connectivity = await Connectivity().checkConnectivity();
+
+  if (connectivity.contains(ConnectivityResult.none)) {
+    print("No connection; no manifest");
+    return;
+  }
+
+  try {
+    final response = await dio.get(
+      "https://api.github.com/repos/LerniloEO/Lernilo/releases/latest",
+      options: Options(
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2026-03-10",
+        },
+      ),
+    );
+    final assets = response.data!["assets"] as List;
+
+    final manifestUrl =
+        assets.firstWhere(
+              (asset) => asset["name"] == "manifest.json",
+            )["browser_download_url"]
+            as String;
+
+    final manifestResponse = await dio.get(
+      manifestUrl,
+      options: Options(responseType: ResponseType.plain),
+    );
+
+    final manifest = Manifest.fromJson(
+      jsonDecode(manifestResponse.data!) as Map<String, dynamic>,
+    );
+
+    for (final lang in manifest.languages) {
+      final asset = assets.firstWhere(
+        (asset) => asset["name"] == lang.assetName,
+      );
+      lang.downloadUrl = asset["browser_download_url"] as String;
+    }
+
+    currentManifest = manifest;
+  } on DioException {
+    // Do nothing
+  }
+}
+
+Future<Dio> _getCachedDio() async {
+  final directory = await getApplicationCacheDirectory();
+  final cacheStore = FileCacheStore("${directory.path}/cache");
+
+  final cacheOptions = CacheOptions(
+    store: cacheStore,
+    policy: CachePolicy.refreshForceCache,
+    hitCacheOnNetworkFailure: true,
+    hitCacheOnErrorCodes: [403, 429, 500, 502, 503, 504],
+    maxStale: const Duration(hours: 24),
+  );
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: Duration(seconds: 10),
+      receiveTimeout: Duration(seconds: 10),
+    ),
+  );
+  dio.interceptors.add(DioCacheInterceptor(options: cacheOptions));
+
+  return dio;
 }

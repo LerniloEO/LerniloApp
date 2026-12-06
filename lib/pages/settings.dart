@@ -1,14 +1,18 @@
-import 'package:dio/dio.dart';
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:settings_ui/settings_ui.dart';
 
+import '../database.dart';
+import '../models/course.dart';
 import '../provider/api_provider.dart';
 import '../provider/settings.dart';
+import '../services/practice/progress.dart';
 import '../shared_config.dart';
-import '../widgets/auth.dart';
+import '../widgets/operations.dart';
 import '../widgets/utils.dart';
 
 class Settings extends StatelessWidget {
@@ -24,6 +28,7 @@ class Settings extends StatelessWidget {
     );
 
     final settingsProvider = context.watch<SettingsProvider>();
+    final apiProvider = context.watch<APIProvider>();
 
     return Scaffold(
       appBar: AppBar(title: TText("nav-settings")),
@@ -65,7 +70,28 @@ class Settings extends StatelessWidget {
                   ),
                 ],
               ),
-              _buildAccountSettings(context),
+              SettingsSection(
+                title: TText("settings-course"),
+                tiles: [
+                  SettingsTile.navigation(
+                    title: TText("settings-course-language"),
+                    leading: Icon(Icons.language),
+                    value: apiProvider.course != null
+                        ? Text(
+                            apiProvider.getLanguageName(
+                              apiProvider.course!.lang,
+                            ),
+                          )
+                        : null,
+                    onPressed: apiProvider.course != null
+                        ? (context) => buildLanguageSettings(
+                            context,
+                            apiProvider.course!.lang,
+                          )
+                        : null,
+                  ),
+                ],
+              ),
               SettingsSection(
                 title: TText("settings-about"),
                 tiles: [
@@ -136,28 +162,30 @@ class Settings extends StatelessWidget {
       builder: (context) => AlertDialog(
         contentPadding: EdgeInsets.only(top: 16, right: 8, left: 8),
         actionsPadding: EdgeInsets.only(right: 20, left: 20, bottom: 12),
-        content: RadioGroup<T>(
-          groupValue: currentValue,
-          onChanged: (value) => context.pop(value),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (title != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      top: 16,
-                      right: 16,
-                      left: 24,
-                      bottom: 16,
+        content: SingleChildScrollView(
+          child: RadioGroup<T>(
+            groupValue: currentValue,
+            onChanged: (value) => context.pop(value),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        top: 16,
+                        right: 16,
+                        left: 24,
+                        bottom: 16,
+                      ),
+                      child: title,
                     ),
-                    child: title,
                   ),
-                ),
-              for (final value in values)
-                RadioListTile<T>(value: value, title: labelBuilder(value)),
-            ],
+                for (final value in values)
+                  RadioListTile<T>(value: value, title: labelBuilder(value)),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -170,254 +198,199 @@ class Settings extends StatelessWidget {
     );
   }
 
-  Future<T?> _showFormDialog<T>(
-    BuildContext context, {
-    required Widget Function(BuildContext context, VoidCallback submit)
-    contentBuilder,
-    required T Function() onSave,
-  }) {
-    final formKey = GlobalKey<FormState>();
-
-    return showDialog<T>(
+  Future<void> buildLanguageSettings(
+    BuildContext context,
+    String currentLang,
+  ) async {
+    return await showDialog(
       context: context,
-      builder: (context) {
-        void submit() {
-          if (formKey.currentState?.validate() ?? false) {
-            context.pop<T>(onSave());
-          }
-        }
-
-        return AlertDialog(
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                contentBuilder(context, submit),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                      onPressed: () => context.pop(),
-                      child: TText("button-cancel"),
-                    ),
-                    ElevatedButton(
-                      onPressed: submit,
-                      child: TText("button-save"),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (context) => LanguageSettings(initialLang: currentLang),
     );
   }
+}
 
-  Future<String?> _showUsernameDialog(BuildContext context, String default_) {
-    final controller = TextEditingController(text: default_);
+class LanguageSettings extends StatefulWidget {
+  final String initialLang;
 
-    return _showFormDialog(
-      context,
-      contentBuilder: (context, submit) =>
-          UsernameInput(controller: controller, submit: submit, focus: true),
-      onSave: () => controller.text,
-    );
-  }
+  const LanguageSettings({super.key, required this.initialLang});
 
-  Future<String?> _showEmailDialog(BuildContext context, String default_) {
-    final controller = TextEditingController(text: default_);
+  @override
+  State<LanguageSettings> createState() => _LanguageSettingsState();
+}
 
-    return _showFormDialog(
-      context,
-      contentBuilder: (context, submit) =>
-          EmailInput(controller: controller, submit: submit, focus: true),
-      onSave: () => controller.text,
-    );
-  }
+class _LanguageSettingsState extends State<LanguageSettings> {
+  SupportedLanguage? currentValue;
+  SupportedLanguage? initialValue;
 
-  Future<String?> _showLanguageDialog(BuildContext context, String default_) {
+  @override
+  void initState() {
+    super.initState();
+
     final apiProvider = context.read<APIProvider>();
 
-    String selectedLanguage = default_;
-
-    return _showFormDialog(
-      context,
-      contentBuilder: (context, submit) => DropdownButtonFormField(
-        decoration: InputDecoration(label: TText("settings-account-language")),
-        initialValue: selectedLanguage,
-        items: [
-          for (var lang in apiProvider.supportedLanguages)
-            DropdownMenuItem(value: lang.id, child: Text(lang.name)),
-        ],
-        onChanged: (value) {
-          if (value == null) return;
-          selectedLanguage = value;
-        },
-      ),
-      onSave: () => selectedLanguage,
+    currentValue = apiProvider.supportedLanguages.firstWhere(
+      (l) => l.id == widget.initialLang,
     );
+    initialValue = currentValue;
   }
 
-  Future<({String currentPassword, String newPassword})?> _showPasswordDialog(
-    BuildContext context,
-  ) {
-    final oldPasswordController = TextEditingController();
-    final newPasswordController = TextEditingController();
-    final newPasswordConfirmController = TextEditingController();
-
-    return _showFormDialog(
-      context,
-      contentBuilder: (context, submit) => Column(
-        children: [
-          PasswordInput(
-            controller: oldPasswordController,
-            hintText: context.tr("auth-password-old-label"),
-            focus: true,
-          ),
-          PasswordInput(
-            controller: newPasswordController,
-            hintText: context.tr("auth-password-label"),
-            isNewPassword: true,
-            validator: (value) {
-              if (value == oldPasswordController.text) {
-                return context.tr("auth-validation-password-not-new");
-              }
-              return null;
-            },
-          ),
-          PasswordInput(
-            controller: newPasswordConfirmController,
-            hintText: context.tr("auth-password-confirm-label"),
-            isNewPassword: true,
-            validator: (value) {
-              if (value != newPasswordController.text) {
-                return context.tr("auth-validation-passwords-no-match");
-              }
-              return null;
-            },
-            onSubmit: () => submit,
-          ),
-        ],
-      ),
-      onSave: () => (
-        currentPassword: oldPasswordController.text,
-        newPassword: newPasswordController.text,
-      ),
-    );
-  }
-
-  SettingsSection _buildAccountSettings(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
 
-    final user = apiProvider.user;
-
-    return SettingsSection(
-      title: TText("settings-account"),
-      tiles: [
-        if (user != null) ...[
-          SettingsTile.navigation(
-            title: TText("auth-username-label"),
-            leading: Icon(Icons.person),
-            value: Text(user.name),
-            onPressed: (context) async {
-              final newUsername = await _showUsernameDialog(context, user.name);
-
-              if (newUsername != user.name) {
-                await apiProvider.updateUser(name: newUsername);
-              }
+    return AlertDialog(
+      contentPadding: EdgeInsets.only(top: 16, right: 8, left: 8, bottom: 8),
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TText("settings-course-language"),
+          IconButton(
+            onPressed: () async {
+              await showDownloadLanguages(context);
             },
-          ),
-          SettingsTile.navigation(
-            title: TText("auth-email-label"),
-            leading: Icon(Icons.email),
-            value: Text(user.email),
-            onPressed: (context) async {
-              final newEmail = await _showEmailDialog(context, user.email);
-
-              if (newEmail != user.email) {
-                await apiProvider.updateUser(email: newEmail);
-              }
-            },
-          ),
-          SettingsTile.navigation(
-            title: TText("settings-account-language"),
-            leading: Icon(Icons.language),
-            value: Text(apiProvider.getLanguageName(user.lang)),
-            onPressed: (context) async {
-              final newLanguage = await _showLanguageDialog(context, user.lang);
-
-              if (newLanguage != user.lang) {
-                await apiProvider.updateUser(lang: newLanguage);
-              }
-            },
-          ),
-
-          SettingsTile.navigation(
-            title: TText("settings-account-change-password"),
-            leading: Icon(Icons.password),
-            value: Text("******"),
-            onPressed: (context) async {
-              final changes = await _showPasswordDialog(context);
-              if (changes != null &&
-                  changes.currentPassword != changes.newPassword) {
-                try {
-                  await apiProvider.changePassword(
-                    current: changes.currentPassword,
-                    newPassword: changes.newPassword,
-                  );
-                } on DioException {
-                  if (context.mounted) {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: TText("settings-account-change-password-failed"),
-                        content: TText(
-                          "settings-account-change-password-failed-message",
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => context.pop(),
-                            child: TText("button-dismiss"),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                }
-              }
-            },
+            icon: Icon(Icons.download),
           ),
         ],
-
-        SettingsTile.navigation(
-          title: TText("auth-logout"),
-          leading: Icon(Icons.logout),
-          onPressed: (context) async {
-            await apiProvider.logout();
-          },
+      ),
+      content: RadioGroup<SupportedLanguage>(
+        onChanged: (value) => setState(() {
+          currentValue = value;
+        }),
+        groupValue: currentValue,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final supportedLanguage in apiProvider.supportedLanguages)
+                RadioListTile(
+                  value: supportedLanguage,
+                  title: Text(supportedLanguage.name),
+                ),
+            ],
+          ),
         ),
-        // SettingsTile.navigation(
-        //   title: TText("settings-account-export-data"),
-        //   leading: Icon(Icons.download),
-        //   onPressed: (context) async {},
-        // ),
-        SettingsTile.navigation(
-          title: TText("settings-account-delete"),
-          leading: Icon(Icons.delete),
-          onPressed: (context) async {
-            final confirm = await showDeleteConfirmationDialog(
-              context,
-              TText("confirm-delete-message-account"),
-            );
-            if (confirm != null && confirm) {
-              await apiProvider.deleteAccount();
+      ),
+      actions: [
+        TextButton(
+          child: TText("button-cancel"),
+          onPressed: () => context.pop(),
+        ),
+        ElevatedButton(
+          child: TText("button-ok"),
+          onPressed: () async {
+            if (currentValue != null &&
+                currentValue != initialValue &&
+                (await showUpdateLanguageDialog(context) ?? false) &&
+                context.mounted) {
+              await showDialog(
+                context: context,
+                builder: (context) => WorkingDialog(
+                  task: Future.wait([
+                    changeCourseLanguage(
+                      context.read<Database>(),
+                      currentValue!.id,
+                    ),
+
+                    apiProvider.refreshCourse(),
+                  ]),
+                  progressMessage: TText(
+                    "settings-course-language-change-progress",
+                  ),
+                  errorMessage: context.tr(
+                    "settings-course-language-change-failed",
+                  ),
+                ),
+              );
+            }
+
+            if (context.mounted) {
+              context.pop();
             }
           },
         ),
       ],
+      actionsAlignment: MainAxisAlignment.spaceBetween,
     );
+  }
+
+  Future<void> showDownloadLanguages(BuildContext context) async {
+    final apiProvider = context.read<APIProvider>();
+    final supportedLanguages = apiProvider.supportedLanguages
+        .map((l) => l.id)
+        .toSet();
+    final manifest = currentManifest;
+
+    if (manifest == null) {
+      await showErrorDialog(
+        context,
+        context.tr("error-offline-language"),
+        error: context.tr("error-offline-subtitle"),
+      );
+      return;
+    }
+
+    final changes = await showModalBottomSheet<Changes<ManifestLanguage>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return SelectionDialog<ManifestLanguage>(
+          items: manifest.languages,
+          initiallySelected: manifest.languages
+              .where((l) => supportedLanguages.contains(l.id))
+              .toSet(),
+          labelBuilder: (item) => Text(item.name),
+          title: TText(
+            "settings-course-language-download",
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          onDone: (changes) {
+            Navigator.of(context).pop(changes);
+          },
+        );
+      },
+      useRootNavigator: true,
+    );
+
+    if (changes != null) {
+      if (changes.deletions.isNotEmpty && context.mounted) {
+        if (changes.deletions
+                .map((l) => l.id)
+                .contains(apiProvider.course!.lang) &&
+            context.mounted) {
+          await showErrorDialog(
+            context,
+            context.tr("settings-course-language-download-error-current"),
+            error: context.tr(
+              "settings-course-language-download-error-current-subtitle",
+            ),
+          );
+          changes.deletions.remove(
+            changes.deletions.firstWhere(
+              (l) => l.id == apiProvider.course!.lang,
+            ),
+          );
+        }
+      }
+
+      if ((changes.additions.isNotEmpty || changes.deletions.isNotEmpty) &&
+          context.mounted) {
+        final tasks = [
+          for (final language in changes.additions)
+            () => apiProvider.installLanguage(language),
+          for (final language in changes.deletions)
+            () => apiProvider.uninstallLanguage(language),
+        ];
+
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => ProgressDialog(
+            title: TText("settings-course-language-update-progress"),
+            failedMessage: context.tr("settings-course-language-update-failed"),
+            tasks: tasks,
+          ),
+        );
+      }
+    }
   }
 }

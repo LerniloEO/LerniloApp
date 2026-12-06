@@ -10,9 +10,7 @@ import 'router.dart';
 import 'widgets/utils.dart';
 
 class App extends StatefulWidget {
-  final bool serverFound;
-
-  const App({super.key, required this.serverFound});
+  const App({super.key});
 
   @override
   State<App> createState() => _AppState();
@@ -25,13 +23,8 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
 
-    APIProvider? apiProvider;
-    try {
-      apiProvider = context.read<APIProvider>();
-    } on ProviderNotFoundException {
-      apiProvider = null;
-    }
-    router = createRouter(apiProvider, widget.serverFound);
+    final apiProvider = context.read<APIProvider>();
+    router = createRouter(apiProvider);
   }
 
   @override
@@ -42,37 +35,25 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    APIProvider? apiProvider;
-    try {
-      apiProvider = context.watch<APIProvider>();
-    } on ProviderNotFoundException {
-      apiProvider = null;
-    }
-
+    final apiProvider = context.watch<APIProvider>();
     final settingsProvider = context.watch<SettingsProvider>();
 
     ThemeData themedLight = ThemeData.light();
     ThemeData themedDark = ThemeData.dark();
 
     if (settingsProvider.automaticColors) {
-      final unitColor = currentUnitColorForCourse(apiProvider?.course);
+      final unitColor = currentUnitColorForCourse(apiProvider.course);
 
-      if (unitColor != null) {
-        themedLight = ThemeData(
-          brightness: Brightness.light,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: unitColor,
-            brightness: Brightness.light,
-          ),
-        );
-        themedDark = ThemeData(
-          brightness: Brightness.dark,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: unitColor,
-            brightness: Brightness.dark,
-          ),
-        );
-      }
+      themedLight = themeFromColor(
+        context,
+        unitColor,
+        brightness: Brightness.light,
+      );
+      themedDark = themeFromColor(
+        context,
+        unitColor,
+        brightness: Brightness.dark,
+      );
     }
 
     return MaterialApp.router(

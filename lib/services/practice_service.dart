@@ -1,109 +1,138 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
+import 'dart:math';
 
-import 'package:web_socket_channel/io.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:fsrs/fsrs.dart';
 
+import '../database.dart';
 import '../models/practice.dart';
+import '../src/rust/api/disvortilo.dart';
+import 'poly_fsrs.dart';
+import 'practice/progress.dart';
+import 'practice/study.dart';
 
-class PracticeSocketClient {
-  PracticeSocketClient({
-    required this.baseUrl,
-    required this.accessTokenProvider,
-    required this.onRejected,
-  });
+class PracticeService {
+  const PracticeService();
 
-  final String baseUrl;
-  final Future<String?> Function() accessTokenProvider;
-  final Future<void> Function() onRejected;
-
-  Future<void> run({
+  Future<void> run(
+    Database database, {
     required FutureOr<dynamic> Function(PracticeQuestion question)
     answerForQuestion,
     void Function(PracticeQuestionMessage message)? onQuestion,
     FutureOr<void> Function(PracticeFeedbackMessage message)? onFeedback,
-    void Function(PracticeUnitDoneMessage message)? onUnitDone,
     void Function(PracticeFinishMessage message)? onFinished,
-    void Function(Object error)? onError,
   }) async {
-    final uri = Uri.parse(
-      baseUrl,
-    ).replace(path: '/course/practice', queryParameters: null);
+    final polyFSRS = PolyFSRS(database: database);
+    print("Init done.");
 
-    var rejectedHandled = false;
+    final progress = await database.getOrCreateCourseProgress();
 
-    while (true) {
-      final token = await accessTokenProvider();
+    if (progress.currentUnit == null) {
+      await introduceNextUnit(database);
+      print("First unit introduced");
+    }
 
-      final channel = IOWebSocketChannel.connect(
-        uri,
-        headers: token == null ? null : {'Authorization': 'Bearer $token'},
+    final numSentences = min(await polyFSRS.numOptions(), sentencesPerLesson);
+    print("Num sentences: $numSentences");
+
+    final practiceSentences = await polyFSRS.getNextBest(n: numSentences);
+    practiceSentences.shuffle();
+    for (final (i, sentence) in practiceSentences.indexed) {
+      final translation = await getTranslation(
+        database,
+        sentence,
+        progress.lang,
       );
 
-      try {
-        await channel.ready;
-
-        await for (final event in channel.stream) {
-          final message = PracticeWSMessage.fromJson(_decodeEvent(event));
-
-          if (message is PracticeQuestionMessage) {
-            onQuestion?.call(message);
-
-            final answer = await answerForQuestion(message.payload);
-
-            channel.sink.add(
-              jsonEncode({
-                'type': 'answer',
-                'question_id': message.questionId,
-                'answer': answer,
-              }),
-            );
-          } else if (message is PracticeFeedbackMessage) {
-            await onFeedback?.call(message);
-          } else if (message is PracticeUnitDoneMessage) {
-            onUnitDone?.call(message);
-          } else if (message is PracticeFinishMessage) {
-            onFinished?.call(message);
-            return;
-          }
-        }
-      } on WebSocketChannelException catch (error) {
-        final inner = error.inner;
-
-        final statusCode = inner is WebSocketException
-            ? inner.httpStatusCode
-            : null;
-
-        if ((statusCode == 401 || statusCode == 403) && !rejectedHandled) {
-          rejectedHandled = true;
-
-          await onRejected();
-          continue;
-        }
-
-        // If already handled or wrong error
-        onError?.call(error);
-        rethrow;
-      } catch (error) {
-        onError?.call(error);
-        rethrow;
+      if (translation == null) {
+        await polyFSRS.polyReview(sentence, Rating.easy);
+        continue;
       }
-    }
-  }
 
-  Map<String, dynamic> _decodeEvent(dynamic event) {
-    if (event is String) {
-      return jsonDecode(event) as Map<String, dynamic>;
+      final questionType = randomQuestionType();
+
+      late final PracticeQuestion question;
+
+      switch (questionType) {
+        case QuestionType.multipleChoice:
+          {
+            final options = await getRandomTranslations(
+              database,
+              optionsPerSentence,
+              progress.lang,
+              sentence.id,
+            );
+            options.add(translation);
+            options.shuffle();
+            final correctIndex = options.indexOf(translation);
+
+            question = PracticeMultipleChoiceQuestion(
+              question: sentence.content,
+              options: options.map((o) => o.content).toList(),
+              correct: correctIndex,
+              usedSentences: options.map((o) => o.id).toList() + [sentence.id],
+            );
+          }
+        case QuestionType.wordMissing:
+          {
+            final weakestTag = await polyFSRS.weakestTag(sentence);
+            final weakestWords = <String>{};
+
+            for (final word in splitSentence(sentence.content)) {
+              final tags = await getTags(word: [word.toLowerCase()]);
+              if (tags != null && tags.contains(weakestTag)) {
+                weakestWords.add(word);
+              }
+            }
+
+            final splitter = getRandomElement(weakestWords.toList());
+            final (beforeSplit, afterSplit) = splitSentenceAtWord(
+              sentence.content,
+              splitter,
+            );
+
+            question = PracticeWordMissingQuestion(
+              question: translation.content,
+              parts: [beforeSplit, afterSplit],
+              capitalized: splitter[0] == splitter[0].toUpperCase(),
+              correct: splitter,
+              usedSentences: [sentence.id, translation.id],
+            );
+          }
+      }
+
+      final message = PracticeQuestionMessage(
+        questionId: i,
+        total: numSentences,
+        payload: question,
+      );
+      onQuestion?.call(message);
+
+      final answer = await answerForQuestion(message.payload);
+      final isCorrect = message.payload.isCorrect(answer);
+      await Future.wait<void>([
+        (() async {
+          await onFeedback?.call(
+            PracticeFeedbackMessage(
+              questionId: message.questionId,
+              correct: isCorrect,
+              correctAnswer: message.payload.correct,
+            ),
+          );
+        })(),
+        polyFSRS.polyReview(sentence, isCorrect ? Rating.hard : Rating.again),
+      ]);
     }
 
-    if (event is List<int>) {
-      final text = utf8.decode(event);
-      return jsonDecode(text) as Map<String, dynamic>;
+    final nextUnit = await shouldIntroduceNextUnit(database);
+    late final bool courseFinished;
+    if (nextUnit) {
+      courseFinished = await introduceNextUnit(database);
+    } else {
+      courseFinished = false;
     }
 
-    throw FormatException(
-      'Unsupported websocket event type: ${event.runtimeType}',
+    onFinished?.call(
+      PracticeFinishMessage(unitDone: nextUnit, courseFinished: courseFinished),
     );
   }
 }
