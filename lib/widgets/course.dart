@@ -1,63 +1,47 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../database.dart';
 import '../widgets/utils.dart';
-
-Future<void> _openSentenceUrl(String sentenceId) async {
-  final uri = Uri.parse("https://tatoeba.org/sentences/show/$sentenceId");
-  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-    throw Exception("Could not launch $uri");
-  }
-}
 
 class SentenceInformationEntry extends StatelessWidget {
   const SentenceInformationEntry({
     super.key,
     required this.id,
     required this.content,
-    required this.author,
-    this.lang,
+    required this.translation,
   });
 
   final String id;
   final String content;
-  final String author;
-  final String? lang;
+  final Sentence? translation;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: () => _openSentenceUrl(id),
-      style: OutlinedButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(20),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsGeometry.symmetric(vertical: 12),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      content,
-                      style: Theme.of(context).textTheme.titleMedium,
-                      softWrap: true,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(lang == null ? author : "$author · $lang"),
-                  ],
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: 16,
+            horizontal: 24,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: .spaceBetween,
+              children: [
+                Text(
+                  content,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  softWrap: true,
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.open_in_new, size: 32),
-            ],
+                if (translation != null) ...[
+                  SizedBox(height: 8),
+                  Text(translation!.content),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -68,7 +52,7 @@ class SentenceInformationEntry extends StatelessWidget {
 class SentenceInformationWidget extends StatelessWidget {
   const SentenceInformationWidget({super.key, required this.sentences});
 
-  final List<Sentence> sentences;
+  final Map<Sentence, Sentence?> sentences;
 
   @override
   Widget build(BuildContext context) {
@@ -79,14 +63,11 @@ class SentenceInformationWidget extends StatelessWidget {
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
-              for (var sentence in sentences)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SentenceInformationEntry(
-                    id: sentence.id,
-                    content: sentence.content,
-                    author: sentence.author,
-                  ),
+              for (var entry in sentences.entries)
+                SentenceInformationEntry(
+                  id: entry.key.id,
+                  content: entry.key.content,
+                  translation: entry.value,
                 ),
             ],
           ),

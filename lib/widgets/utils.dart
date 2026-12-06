@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/course.dart';
+import '../models/router.dart';
+import '../provider/api_provider.dart';
 import '../provider/settings.dart';
 
 class TText extends StatelessWidget {
@@ -381,4 +383,30 @@ Future<void> showErrorDialog(
     falseChild: const TText("button-dismiss"),
     trueChild: null,
   );
+}
+
+Future<void> showUsedSentences(
+  BuildContext context,
+  Color color,
+  List<String> sentenceIds, {
+  String? language,
+}) async {
+  final apiProvider = context.read<APIProvider>();
+
+  final lang = language ?? apiProvider.course!.lang;
+
+  final sentences = await apiProvider.getSentenceInformation(sentenceIds);
+  final translations = await apiProvider.getTranslations(sentenceIds, lang);
+  final merged = {
+    for (final sentence in sentences) sentence: translations[sentence.id],
+  };
+  if (context.mounted) {
+    context.push(
+      "/used-sentences",
+      extra: SentenceInformationRouterArguments(
+        sentences: merged,
+        color: color,
+      ),
+    );
+  }
 }

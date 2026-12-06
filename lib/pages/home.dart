@@ -6,8 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-import '../database.dart';
-import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../widgets/utils.dart';
 
@@ -115,32 +113,16 @@ class _HomePageState extends State<HomePage> {
                         context.push("/practice", extra: color);
                       }
                     : null,
-                () async {
-                  final sentences = await apiProvider.getSentenceInformation(
-                    unit.exampleSentences.split(","),
-                  );
-                  if (context.mounted) {
-                    showUsedSentences(context, color, sentences);
-                  }
-                },
+                () => showUsedSentences(
+                  context,
+                  color,
+                  unit.exampleSentences.split(","),
+                  language: unit.lang,
+                ),
               ),
             );
           },
         ),
-      ),
-    );
-  }
-
-  void showUsedSentences(
-    BuildContext context,
-    Color color,
-    List<Sentence> sentences,
-  ) {
-    context.push(
-      "/used-sentences",
-      extra: SentenceInformationRouterArguments(
-        sentences: sentences,
-        color: color,
       ),
     );
   }

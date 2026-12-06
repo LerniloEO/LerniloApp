@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -11,6 +12,7 @@ import '../database.dart';
 import '../models/course.dart';
 import '../models/practice.dart';
 import '../services/practice_service.dart';
+import '../util.dart';
 
 class APIProvider extends ChangeNotifier {
   bool isLoading = true;
@@ -60,6 +62,57 @@ class APIProvider extends ChangeNotifier {
       database.sentences,
     )
       ..where((s) => s.id.isIn(ids))).get();
+  }
+
+  Future<Map<String, Sentence>> getTranslations(List<String> ids,
+      String lang,) async {
+    // 1. select links in `lang`
+    final rows =
+    await (database.select(database.sentenceTranslationLinks).join([
+      innerJoin(
+        database.sentences,
+        database.sentences.id.equalsExp(
+          database.sentenceTranslationLinks.translationId,
+        ),
+      ),
+    ])
+      ..where(
+        database.sentenceTranslationLinks.sentenceId.isIn(ids) &
+        (database.sentences.lang.equals(lang) |
+        database.sentences.lang.equals("epo")),
+      ))
+        .get();
+
+    // 2. select 1 translation id per given sentence id
+    final candidates = <String, List<String>>{};
+
+    for (final row in rows) {
+      final link = row.readTable(database.sentenceTranslationLinks);
+
+      (candidates[link.sentenceId] ??= []).add(link.translationId);
+    }
+
+    final selected = {
+      for (final sentenceId in candidates.keys.toList()
+        ..sort())
+        sentenceId: getRandomElement(candidates[sentenceId]!, seed: 42),
+    };
+
+    // 3. load translations
+    final translations = await (database.select(
+      database.sentences,
+    )
+      ..where((s) => s.id.isIn(selected.values.toSet()))).get();
+
+    final translationById = {
+      for (final translation in translations) translation.id: translation,
+    };
+
+    return {
+      for (final entry in selected.entries)
+        if (translationById.containsKey(entry.value))
+          entry.key: translationById[entry.value]!,
+    };
   }
 
   Future<Course> getCourse() async {
@@ -254,4 +307,3 @@ class APIProvider extends ChangeNotifier {
     return controller.stream;
   }
 }
-

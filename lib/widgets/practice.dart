@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../database.dart';
 import '../models/practice.dart';
-import '../models/router.dart';
 import '../provider/api_provider.dart';
 import '../widgets/utils.dart';
 import 'operations.dart';
@@ -269,24 +268,6 @@ class FeedbackWidget extends StatelessWidget {
                     }
                   },
                   icon: Icon(Icons.favorite_outline),
-                ),
-                IconButton(
-                  onPressed: () async {
-                    final sentences = await apiProvider.getSentenceInformation(
-                      currentQuestion!.payload.usedSentences,
-                    );
-
-                    if (context.mounted) {
-                      context.push(
-                        "/used-sentences",
-                        extra: SentenceInformationRouterArguments(
-                          sentences: sentences,
-                        ),
-                      );
-                    }
-                  },
-                  icon: Icon(Icons.info_outline),
-                  tooltip: context.tr("practice-used-sentences-header"),
                 ),
               ],
             ],

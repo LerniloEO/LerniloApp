@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../database.dart';
 
 class SentenceInformationRouterArguments {
-  final List<Sentence> sentences;
+  final Map<Sentence, Sentence?> sentences;
   final Color? color;
 
   const SentenceInformationRouterArguments({
