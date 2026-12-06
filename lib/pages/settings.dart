@@ -285,7 +285,7 @@ class _LanguageSettingsState extends State<LanguageSettings> {
               await showDialog(
                 context: context,
                 builder: (context) => WorkingDialog(
-                  task: Future.wait([
+                  task: () => Future.wait([
                     changeCourseLanguage(
                       context.read<Database>(),
                       currentValue!.id,

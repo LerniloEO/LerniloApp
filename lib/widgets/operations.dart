@@ -275,7 +275,7 @@ class WorkingDialog extends StatefulWidget {
     this.errorMessage,
   });
 
-  final Future<dynamic> task;
+  final Future<void> Function() task;
 
   final Widget progressMessage;
   final String? errorMessage;
@@ -293,7 +293,7 @@ class _WorkingDialogState extends State<WorkingDialog> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!started) {
+      if (mounted && !started) {
         started = true;
         _run();
       }
@@ -302,7 +302,7 @@ class _WorkingDialogState extends State<WorkingDialog> {
 
   Future<void> _run() async {
     try {
-      await widget.task;
+      await widget.task();
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
