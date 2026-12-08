@@ -46,7 +46,7 @@ class $SentencesTable extends Sentences
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('epo'),
+    defaultValue: const Constant("epo"),
   );
   @override
   List<GeneratedColumn> get $columns => [id, content, author, lang];
@@ -2744,6 +2744,250 @@ class TagCardCompanion extends UpdateCompanion<TagCardData> {
   }
 }
 
+class $LicenseTable extends License with TableInfo<$LicenseTable, LicenseData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LicenseTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseTextMeta = const VerificationMeta(
+    'licenseText',
+  );
+  @override
+  late final GeneratedColumn<String> licenseText = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _useMeta = const VerificationMeta('use');
+  @override
+  late final GeneratedColumn<String> use = GeneratedColumn<String>(
+    'use',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant("Lernilo Content"),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, licenseText, use];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'licence';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LicenseData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _licenseTextMeta,
+        licenseText.isAcceptableOrUnknown(data['text']!, _licenseTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_licenseTextMeta);
+    }
+    if (data.containsKey('use')) {
+      context.handle(
+        _useMeta,
+        use.isAcceptableOrUnknown(data['use']!, _useMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LicenseData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LicenseData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      licenseText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      )!,
+      use: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}use'],
+      )!,
+    );
+  }
+
+  @override
+  $LicenseTable createAlias(String alias) {
+    return $LicenseTable(attachedDatabase, alias);
+  }
+}
+
+class LicenseData extends DataClass implements Insertable<LicenseData> {
+  final int id;
+  final String licenseText;
+  final String use;
+  const LicenseData({
+    required this.id,
+    required this.licenseText,
+    required this.use,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['text'] = Variable<String>(licenseText);
+    map['use'] = Variable<String>(use);
+    return map;
+  }
+
+  LicenseCompanion toCompanion(bool nullToAbsent) {
+    return LicenseCompanion(
+      id: Value(id),
+      licenseText: Value(licenseText),
+      use: Value(use),
+    );
+  }
+
+  factory LicenseData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LicenseData(
+      id: serializer.fromJson<int>(json['id']),
+      licenseText: serializer.fromJson<String>(json['licenseText']),
+      use: serializer.fromJson<String>(json['use']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'licenseText': serializer.toJson<String>(licenseText),
+      'use': serializer.toJson<String>(use),
+    };
+  }
+
+  LicenseData copyWith({int? id, String? licenseText, String? use}) =>
+      LicenseData(
+        id: id ?? this.id,
+        licenseText: licenseText ?? this.licenseText,
+        use: use ?? this.use,
+      );
+  LicenseData copyWithCompanion(LicenseCompanion data) {
+    return LicenseData(
+      id: data.id.present ? data.id.value : this.id,
+      licenseText: data.licenseText.present
+          ? data.licenseText.value
+          : this.licenseText,
+      use: data.use.present ? data.use.value : this.use,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LicenseData(')
+          ..write('id: $id, ')
+          ..write('licenseText: $licenseText, ')
+          ..write('use: $use')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, licenseText, use);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LicenseData &&
+          other.id == this.id &&
+          other.licenseText == this.licenseText &&
+          other.use == this.use);
+}
+
+class LicenseCompanion extends UpdateCompanion<LicenseData> {
+  final Value<int> id;
+  final Value<String> licenseText;
+  final Value<String> use;
+  const LicenseCompanion({
+    this.id = const Value.absent(),
+    this.licenseText = const Value.absent(),
+    this.use = const Value.absent(),
+  });
+  LicenseCompanion.insert({
+    this.id = const Value.absent(),
+    required String licenseText,
+    this.use = const Value.absent(),
+  }) : licenseText = Value(licenseText);
+  static Insertable<LicenseData> custom({
+    Expression<int>? id,
+    Expression<String>? licenseText,
+    Expression<String>? use,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (licenseText != null) 'text': licenseText,
+      if (use != null) 'use': use,
+    });
+  }
+
+  LicenseCompanion copyWith({
+    Value<int>? id,
+    Value<String>? licenseText,
+    Value<String>? use,
+  }) {
+    return LicenseCompanion(
+      id: id ?? this.id,
+      licenseText: licenseText ?? this.licenseText,
+      use: use ?? this.use,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (licenseText.present) {
+      map['text'] = Variable<String>(licenseText.value);
+    }
+    if (use.present) {
+      map['use'] = Variable<String>(use.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LicenseCompanion(')
+          ..write('id: $id, ')
+          ..write('licenseText: $licenseText, ')
+          ..write('use: $use')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Database extends GeneratedDatabase {
   _$Database(QueryExecutor e) : super(e);
   $DatabaseManager get managers => $DatabaseManager(this);
@@ -2762,6 +3006,7 @@ abstract class _$Database extends GeneratedDatabase {
     this,
   );
   late final $TagCardTable tagCard = $TagCardTable(this);
+  late final $LicenseTable license = $LicenseTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2777,6 +3022,7 @@ abstract class _$Database extends GeneratedDatabase {
     likedSentences,
     learnedSentences,
     tagCard,
+    license,
   ];
 }
 
@@ -5958,6 +6204,163 @@ typedef $$TagCardTableProcessedTableManager =
       TagCardData,
       PrefetchHooks Function()
     >;
+typedef $$LicenseTableCreateCompanionBuilder =
+    LicenseCompanion Function({
+      Value<int> id,
+      required String licenseText,
+      Value<String> use,
+    });
+typedef $$LicenseTableUpdateCompanionBuilder =
+    LicenseCompanion Function({
+      Value<int> id,
+      Value<String> licenseText,
+      Value<String> use,
+    });
+
+class $$LicenseTableFilterComposer extends Composer<_$Database, $LicenseTable> {
+  $$LicenseTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get licenseText => $composableBuilder(
+    column: $table.licenseText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get use => $composableBuilder(
+    column: $table.use,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LicenseTableOrderingComposer
+    extends Composer<_$Database, $LicenseTable> {
+  $$LicenseTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get licenseText => $composableBuilder(
+    column: $table.licenseText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get use => $composableBuilder(
+    column: $table.use,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LicenseTableAnnotationComposer
+    extends Composer<_$Database, $LicenseTable> {
+  $$LicenseTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get licenseText => $composableBuilder(
+    column: $table.licenseText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get use =>
+      $composableBuilder(column: $table.use, builder: (column) => column);
+}
+
+class $$LicenseTableTableManager
+    extends
+        RootTableManager<
+          _$Database,
+          $LicenseTable,
+          LicenseData,
+          $$LicenseTableFilterComposer,
+          $$LicenseTableOrderingComposer,
+          $$LicenseTableAnnotationComposer,
+          $$LicenseTableCreateCompanionBuilder,
+          $$LicenseTableUpdateCompanionBuilder,
+          (LicenseData, BaseReferences<_$Database, $LicenseTable, LicenseData>),
+          LicenseData,
+          PrefetchHooks Function()
+        > {
+  $$LicenseTableTableManager(_$Database db, $LicenseTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LicenseTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LicenseTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LicenseTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> licenseText = const Value.absent(),
+                Value<String> use = const Value.absent(),
+              }) =>
+                  LicenseCompanion(id: id, licenseText: licenseText, use: use),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String licenseText,
+                Value<String> use = const Value.absent(),
+              }) => LicenseCompanion.insert(
+                id: id,
+                licenseText: licenseText,
+                use: use,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LicenseTable, LicenseData>(table),
+                  BaseReferences<_$Database, $LicenseTable, LicenseData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LicenseTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Database,
+      $LicenseTable,
+      LicenseData,
+      $$LicenseTableFilterComposer,
+      $$LicenseTableOrderingComposer,
+      $$LicenseTableAnnotationComposer,
+      $$LicenseTableCreateCompanionBuilder,
+      $$LicenseTableUpdateCompanionBuilder,
+      (LicenseData, BaseReferences<_$Database, $LicenseTable, LicenseData>),
+      LicenseData,
+      PrefetchHooks Function()
+    >;
 
 class $DatabaseManager {
   final _$Database _db;
@@ -5985,4 +6388,6 @@ class $DatabaseManager {
       $$LearnedSentencesTableTableManager(_db, _db.learnedSentences);
   $$TagCardTableTableManager get tagCard =>
       $$TagCardTableTableManager(_db, _db.tagCard);
+  $$LicenseTableTableManager get license =>
+      $$LicenseTableTableManager(_db, _db.license);
 }

@@ -1,10 +1,10 @@
-import 'dart:io';
+import "dart:io";
 
-import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
-import 'package:path_provider/path_provider.dart';
+import "package:drift/drift.dart";
+import "package:drift_flutter/drift_flutter.dart";
+import "package:path_provider/path_provider.dart";
 
-part 'database.g.dart';
+part "database.g.dart";
 
 class CurrentLanguageDeletionException implements Exception {
   final String language;
@@ -18,7 +18,7 @@ class CurrentLanguageDeletionException implements Exception {
 
 class Sentences extends Table {
   @override
-  String get tableName => 'sentence';
+  String get tableName => "sentence";
 
   TextColumn get id => text()();
 
@@ -26,7 +26,7 @@ class Sentences extends Table {
 
   TextColumn get author => text()();
 
-  TextColumn get lang => text().withDefault(const Constant('epo'))();
+  TextColumn get lang => text().withDefault(const Constant("epo"))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -34,7 +34,7 @@ class Sentences extends Table {
 
 class SentenceTags extends Table {
   @override
-  String get tableName => 'sentencetag';
+  String get tableName => "sentencetag";
 
   TextColumn get sentenceKey => text().references(Sentences, #id)();
 
@@ -46,7 +46,7 @@ class SentenceTags extends Table {
 
 class SentenceTranslationLinks extends Table {
   @override
-  String get tableName => 'sentencetranslationlink';
+  String get tableName => "sentencetranslationlink";
 
   TextColumn get sentenceId => text().references(Sentences, #id)();
 
@@ -58,7 +58,7 @@ class SentenceTranslationLinks extends Table {
 
 class SupportedLanguages extends Table {
   @override
-  String get tableName => 'supportedlanguage';
+  String get tableName => "supportedlanguage";
 
   TextColumn get id => text()();
 
@@ -70,7 +70,7 @@ class SupportedLanguages extends Table {
 
 class Units extends Table {
   @override
-  String get tableName => 'unit';
+  String get tableName => "unit";
 
   IntColumn get orderId => integer()();
 
@@ -92,7 +92,7 @@ class Units extends Table {
 
 class DictionaryEntries extends Table {
   @override
-  String get tableName => 'dictionaryentry';
+  String get tableName => "dictionaryentry";
 
   TextColumn get word => text()();
 
@@ -152,12 +152,26 @@ class TagCard extends Table {
 
 class LearnedSentences extends Table {
   @override
-  String get tableName => 'learnedsentence';
+  String get tableName => "learnedsentence";
 
   TextColumn get sentenceKey => text().references(Sentences, #id)();
 
   @override
   Set<Column> get primaryKey => {sentenceKey};
+}
+
+class License extends Table {
+  @override
+  String get tableName => "licence";
+
+  IntColumn get id => integer()();
+
+  TextColumn get licenseText => text().named("text")();
+
+  TextColumn get use => text().withDefault(Constant("Lernilo Content"))();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 @DriftDatabase(
@@ -172,6 +186,7 @@ class LearnedSentences extends Table {
     LikedSentences,
     LearnedSentences,
     TagCard,
+    License,
   ],
 )
 class Database extends _$Database {
@@ -207,7 +222,7 @@ class Database extends _$Database {
   Future<void> importCourseDatabase(File sourceFile, String lang) async {
     if (!await sourceFile.exists()) {
       throw FileSystemException(
-        'Course database does not exist',
+        "Course database does not exist",
         sourceFile.path,
       );
     }
@@ -220,11 +235,11 @@ class Database extends _$Database {
       await handle.close();
     }
 
-    if (String.fromCharCodes(header) != 'SQLite format 3\u0000') {
-      throw FormatException('Invalid SQLite database: ${sourceFile.path}');
+    if (String.fromCharCodes(header) != "SQLite format 3\u0000") {
+      throw FormatException("Invalid SQLite database: ${sourceFile.path}");
     }
 
-    await customStatement('ATTACH DATABASE ? AS course_import', [
+    await customStatement("ATTACH DATABASE ? AS course_import", [
       sourceFile.path,
     ]);
 
@@ -311,6 +326,11 @@ class Database extends _$Database {
         await customStatement(
           "INSERT INTO dictionaryentry (word, lang, translation) "
           "SELECT word, lang, translation FROM course_import.dictionaryentry",
+        );
+        await customStatement(
+          "INSERT INTO licence (id, text)"
+          "SELECT id, text FROM course_import.licence",
+          // "ON CONFLICE(id) DO NOTHING",
         );
 
         if (preservedCurrentUnit != null) {

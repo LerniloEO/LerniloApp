@@ -12,6 +12,8 @@ import 'models/course.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
+const String version = "1.0";
+
 Map<Locale, String> supportedLocales = {};
 Locale? defaultLocale;
 

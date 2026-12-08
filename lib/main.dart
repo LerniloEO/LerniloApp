@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +18,8 @@ Future<void> main() async {
   await RustLib.init();
 
   final database = Database();
+
+  registerLicenses(database);
 
   await getCurrentVersionManifest();
 
@@ -44,4 +47,14 @@ Future<void> main() async {
   );
 
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+}
+
+void registerLicenses(Database database) {
+  LicenseRegistry.addLicense(() async* {
+    final licences = await database.select(database.license).get();
+
+    for (final license in licences) {
+      yield LicenseEntryWithLineBreaks([license.use], license.licenseText);
+    }
+  });
 }

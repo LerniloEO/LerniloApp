@@ -60,28 +60,28 @@ class APIProvider extends ChangeNotifier {
   Future<List<Sentence>> getSentenceInformation(List<String> ids) async {
     return await (database.select(
       database.sentences,
-    )
-      ..where((s) => s.id.isIn(ids))).get();
+    )..where((s) => s.id.isIn(ids))).get();
   }
 
-  Future<Map<String, Sentence>> getTranslations(List<String> ids,
-      String lang,) async {
+  Future<Map<String, Sentence>> getTranslations(
+    List<String> ids,
+    String lang,
+  ) async {
     // 1. select links in `lang`
     final rows =
-    await (database.select(database.sentenceTranslationLinks).join([
-      innerJoin(
-        database.sentences,
-        database.sentences.id.equalsExp(
-          database.sentenceTranslationLinks.translationId,
-        ),
-      ),
-    ])
-      ..where(
-        database.sentenceTranslationLinks.sentenceId.isIn(ids) &
-        (database.sentences.lang.equals(lang) |
-        database.sentences.lang.equals("epo")),
-      ))
-        .get();
+        await (database.select(database.sentenceTranslationLinks).join([
+              innerJoin(
+                database.sentences,
+                database.sentences.id.equalsExp(
+                  database.sentenceTranslationLinks.translationId,
+                ),
+              ),
+            ])..where(
+              database.sentenceTranslationLinks.sentenceId.isIn(ids) &
+                  (database.sentences.lang.equals(lang) |
+                      database.sentences.lang.equals("epo")),
+            ))
+            .get();
 
     // 2. select 1 translation id per given sentence id
     final candidates = <String, List<String>>{};
@@ -93,16 +93,14 @@ class APIProvider extends ChangeNotifier {
     }
 
     final selected = {
-      for (final sentenceId in candidates.keys.toList()
-        ..sort())
+      for (final sentenceId in candidates.keys.toList()..sort())
         sentenceId: getRandomElement(candidates[sentenceId]!, seed: 42),
     };
 
     // 3. load translations
     final translations = await (database.select(
       database.sentences,
-    )
-      ..where((s) => s.id.isIn(selected.values.toSet()))).get();
+    )..where((s) => s.id.isIn(selected.values.toSet()))).get();
 
     final translationById = {
       for (final translation in translations) translation.id: translation,
@@ -115,12 +113,22 @@ class APIProvider extends ChangeNotifier {
     };
   }
 
+  Future<List<Sentence>> getSentences(int limit, String? afterId) async {
+    final query = database.select(database.sentences)
+      ..orderBy([(s) => OrderingTerm.asc(s.id)])
+      ..limit(limit);
+    if (afterId != null) {
+      query.where((s) => s.id.isBiggerThanValue(afterId));
+    }
+
+    return (await query.get()).toList();
+  }
+
   Future<Course> getCourse() async {
     final progress = await database.getOrCreateCourseProgress();
     final loadedUnits = await (database.select(
       database.units,
-    )
-      ..where((u) => u.lang.equals(progress.lang))).get();
+    )..where((u) => u.lang.equals(progress.lang))).get();
 
     late final int current;
     if (progress.currentUnit == null) {
@@ -217,18 +225,17 @@ class APIProvider extends ChangeNotifier {
     await database
         .into(database.likedSentences)
         .insert(
-      LikedSentencesCompanion.insert(
-        sentenceId: sentenceId,
-        date: DateTime.now(),
-      ),
-    );
+          LikedSentencesCompanion.insert(
+            sentenceId: sentenceId,
+            date: DateTime.now(),
+          ),
+        );
   }
 
   Future<void> deleteLikedSentence(String sentenceId) async {
     await (database.delete(
       database.likedSentences,
-    )
-      ..where((like) => like.sentenceId.equals(sentenceId))).go();
+    )..where((like) => like.sentenceId.equals(sentenceId))).go();
   }
 
   Stream<int> installLanguage(ManifestLanguage language) {
@@ -245,9 +252,7 @@ class APIProvider extends ChangeNotifier {
           final tempFile = File(
             p.join(
               directory.path,
-              'course-import-${DateTime
-                  .now()
-                  .microsecondsSinceEpoch}.sqlite',
+              'course-import-${DateTime.now().microsecondsSinceEpoch}.sqlite',
             ),
           );
           if (await tempFile.exists()) {

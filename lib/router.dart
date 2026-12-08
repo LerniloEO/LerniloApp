@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'database.dart';
 import 'models/router.dart';
+import 'pages/about.dart';
 import 'pages/home.dart';
 import 'pages/lists.dart';
 import 'pages/practice.dart';
@@ -118,10 +119,23 @@ GoRouter createRouter(APIProvider apiProvider) {
       GoRoute(path: "/practice", builder: (context, state) => PracticePage()),
       GoRoute(
         path: "/licences",
-        builder: (context, state) =>
-            LicensePage(applicationName: "Lernilo", applicationVersion: "1.0"),
+        builder: (context, state) => LicensePage(
+          applicationName: "Lernilo",
+          applicationVersion: version,
+          applicationIcon: SizedBox(
+            width: 40,
+            height: 40,
+            child: Image(
+              image: AssetImage("assets/images/runtime/icon_inverted.png"),
+            ),
+          ),
+        ),
       ),
       GoRoute(path: "/setup", builder: (context, state) => SetupPage()),
+      GoRoute(
+        path: "/about-sentences",
+        builder: (context, state) => AboutSentencesPage(),
+      ),
     ],
   );
 }

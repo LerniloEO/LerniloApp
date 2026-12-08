@@ -69,9 +69,14 @@ class _LikedSentencesPageState extends State<LikedSentencesPage> {
     if ((confirmed ?? false) && mounted) {
       final apiProvider = context.read<APIProvider>();
 
-      for (final id in selected) {
-        await apiProvider.deleteLikedSentence(id);
-        await apiProvider.refreshLikedSentences();
+      await Future.wait([
+        for (final id in selected) apiProvider.deleteLikedSentence(id),
+      ]);
+
+      await apiProvider.refreshLikedSentences();
+
+      if (mounted) {
+        _clearSelection();
       }
     }
   }

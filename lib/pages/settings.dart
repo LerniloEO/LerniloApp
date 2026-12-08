@@ -99,6 +99,10 @@ class Settings extends StatelessWidget {
                     title: TText("settings-about-mission"),
                   ),
                   SettingsTile.navigation(
+                    title: TText("settings-about-sentences"),
+                    onPressed: (context) => context.push("/about-sentences"),
+                  ),
+                  SettingsTile.navigation(
                     title: TText("settings-about-licences"),
                     onPressed: (context) => context.push("/licences"),
                   ),
