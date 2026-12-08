@@ -21,10 +21,7 @@ class SentenceInformationEntry extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 16,
-            horizontal: 24,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Column(

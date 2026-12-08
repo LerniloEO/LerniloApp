@@ -4,35 +4,39 @@ import 'package:randomness/randomness.dart';
 import '../../database.dart';
 import '../../util.dart';
 
-Future<Sentence?> getTranslation(Database database,
-    Sentence sentence,
-    String lang,) async {
+Future<Sentence?> getTranslation(
+  Database database,
+  Sentence sentence,
+  String lang,
+) async {
   final query =
-  database.select(database.sentences).join([
-    innerJoin(
-      database.sentenceTranslationLinks,
-      database.sentenceTranslationLinks.translationId.equalsExp(
-        database.sentences.id,
-      ),
-    ),
-  ])
-    ..where(
-      database.sentenceTranslationLinks.sentenceId.equals(sentence.id) &
-      database.sentences.lang.equals(lang),
-    )
-    ..orderBy([OrderingTerm.random()])
-    ..limit(1);
+      database.select(database.sentences).join([
+          innerJoin(
+            database.sentenceTranslationLinks,
+            database.sentenceTranslationLinks.translationId.equalsExp(
+              database.sentences.id,
+            ),
+          ),
+        ])
+        ..where(
+          database.sentenceTranslationLinks.sentenceId.equals(sentence.id) &
+              database.sentences.lang.equals(lang),
+        )
+        ..orderBy([OrderingTerm.random()])
+        ..limit(1);
   return (await query.getSingleOrNull())?.readTable(database.sentences);
 }
 
-Future<List<Sentence>> getRandomTranslations(Database database,
-    int n,
-    String lang,
-    String invalidId,) async {
+Future<List<Sentence>> getRandomTranslations(
+  Database database,
+  int n,
+  String lang,
+  String invalidId,
+) async {
   return await (database.select(database.sentences)
-    ..where((row) => row.id.equals(invalidId).not() & row.lang.equals(lang))
-    ..orderBy([(_) => OrderingTerm.random()])
-    ..limit(n))
+        ..where((row) => row.id.equals(invalidId).not() & row.lang.equals(lang))
+        ..orderBy([(_) => OrderingTerm.random()])
+        ..limit(n))
       .get();
 }
 
@@ -51,7 +55,8 @@ List<String> splitSentence(String sentence) {
 }
 
 List<({String part, int start, int end})> splitSentenceWithPositions(
-    String sentence,) {
+  String sentence,
+) {
   return sentenceSplitRegex
       .allMatches(sentence)
       .map((m) => (part: m.group(0)!, start: m.start, end: m.end))
@@ -77,8 +82,8 @@ const optionsPerSentence = 4;
 
   for (final match in splitSentenceWithPositions(sentence)) {
     words.putIfAbsent(match.part, () => <(int, int)>{}).add((
-    match.start,
-    match.end,
+      match.start,
+      match.end,
     ));
   }
 
