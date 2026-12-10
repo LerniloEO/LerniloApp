@@ -134,7 +134,7 @@ class LikedSentences extends Table {
   Set<Column> get primaryKey => {sentenceId};
 }
 
-class TagCard extends Table {
+class TagCards extends Table {
   @override
   String? get tableName => "tagcard";
 
@@ -160,7 +160,7 @@ class LearnedSentences extends Table {
   Set<Column> get primaryKey => {sentenceKey};
 }
 
-class License extends Table {
+class Licenses extends Table {
   @override
   String get tableName => "licence";
 
@@ -185,8 +185,8 @@ class License extends Table {
     DictionaryEntries,
     LikedSentences,
     LearnedSentences,
-    TagCard,
-    License,
+    TagCards,
+    Licenses,
   ],
 )
 class Database extends _$Database {
@@ -328,9 +328,9 @@ class Database extends _$Database {
           "SELECT word, lang, translation FROM course_import.dictionaryentry",
         );
         await customStatement(
-          "INSERT INTO licence (id, text)"
-          "SELECT id, text FROM course_import.licence",
-          // "ON CONFLICE(id) DO NOTHING",
+          "INSERT INTO licence (id, text) "
+          "SELECT id, text FROM course_import.licence WHERE 1 "
+          "ON CONFLICT(id) DO NOTHING",
         );
 
         if (preservedCurrentUnit != null) {

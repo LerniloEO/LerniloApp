@@ -2433,11 +2433,11 @@ class LearnedSentencesCompanion extends UpdateCompanion<LearnedSentence> {
   }
 }
 
-class $TagCardTable extends TagCard with TableInfo<$TagCardTable, TagCardData> {
+class $TagCardsTable extends TagCards with TableInfo<$TagCardsTable, TagCard> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $TagCardTable(this.attachedDatabase, [this._alias]);
+  $TagCardsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _tagMeta = const VerificationMeta('tag');
   @override
   late final GeneratedColumn<String> tag = GeneratedColumn<String>(
@@ -2488,7 +2488,7 @@ class $TagCardTable extends TagCard with TableInfo<$TagCardTable, TagCardData> {
   static const String $name = 'tagcard';
   @override
   VerificationContext validateIntegrity(
-    Insertable<TagCardData> instance, {
+    Insertable<TagCard> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -2531,9 +2531,9 @@ class $TagCardTable extends TagCard with TableInfo<$TagCardTable, TagCardData> {
   @override
   Set<GeneratedColumn> get $primaryKey => {tag};
   @override
-  TagCardData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  TagCard map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return TagCardData(
+    return TagCard(
       tag: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tag'],
@@ -2554,17 +2554,17 @@ class $TagCardTable extends TagCard with TableInfo<$TagCardTable, TagCardData> {
   }
 
   @override
-  $TagCardTable createAlias(String alias) {
-    return $TagCardTable(attachedDatabase, alias);
+  $TagCardsTable createAlias(String alias) {
+    return $TagCardsTable(attachedDatabase, alias);
   }
 }
 
-class TagCardData extends DataClass implements Insertable<TagCardData> {
+class TagCard extends DataClass implements Insertable<TagCard> {
   final String tag;
   final DateTime due;
   final String cardJson;
   final bool isNew;
-  const TagCardData({
+  const TagCard({
     required this.tag,
     required this.due,
     required this.cardJson,
@@ -2580,8 +2580,8 @@ class TagCardData extends DataClass implements Insertable<TagCardData> {
     return map;
   }
 
-  TagCardCompanion toCompanion(bool nullToAbsent) {
-    return TagCardCompanion(
+  TagCardsCompanion toCompanion(bool nullToAbsent) {
+    return TagCardsCompanion(
       tag: Value(tag),
       due: Value(due),
       cardJson: Value(cardJson),
@@ -2589,12 +2589,12 @@ class TagCardData extends DataClass implements Insertable<TagCardData> {
     );
   }
 
-  factory TagCardData.fromJson(
+  factory TagCard.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return TagCardData(
+    return TagCard(
       tag: serializer.fromJson<String>(json['tag']),
       due: serializer.fromJson<DateTime>(json['due']),
       cardJson: serializer.fromJson<String>(json['cardJson']),
@@ -2612,19 +2612,19 @@ class TagCardData extends DataClass implements Insertable<TagCardData> {
     };
   }
 
-  TagCardData copyWith({
+  TagCard copyWith({
     String? tag,
     DateTime? due,
     String? cardJson,
     bool? isNew,
-  }) => TagCardData(
+  }) => TagCard(
     tag: tag ?? this.tag,
     due: due ?? this.due,
     cardJson: cardJson ?? this.cardJson,
     isNew: isNew ?? this.isNew,
   );
-  TagCardData copyWithCompanion(TagCardCompanion data) {
-    return TagCardData(
+  TagCard copyWithCompanion(TagCardsCompanion data) {
+    return TagCard(
       tag: data.tag.present ? data.tag.value : this.tag,
       due: data.due.present ? data.due.value : this.due,
       cardJson: data.cardJson.present ? data.cardJson.value : this.cardJson,
@@ -2634,7 +2634,7 @@ class TagCardData extends DataClass implements Insertable<TagCardData> {
 
   @override
   String toString() {
-    return (StringBuffer('TagCardData(')
+    return (StringBuffer('TagCard(')
           ..write('tag: $tag, ')
           ..write('due: $due, ')
           ..write('cardJson: $cardJson, ')
@@ -2648,27 +2648,27 @@ class TagCardData extends DataClass implements Insertable<TagCardData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is TagCardData &&
+      (other is TagCard &&
           other.tag == this.tag &&
           other.due == this.due &&
           other.cardJson == this.cardJson &&
           other.isNew == this.isNew);
 }
 
-class TagCardCompanion extends UpdateCompanion<TagCardData> {
+class TagCardsCompanion extends UpdateCompanion<TagCard> {
   final Value<String> tag;
   final Value<DateTime> due;
   final Value<String> cardJson;
   final Value<bool> isNew;
   final Value<int> rowid;
-  const TagCardCompanion({
+  const TagCardsCompanion({
     this.tag = const Value.absent(),
     this.due = const Value.absent(),
     this.cardJson = const Value.absent(),
     this.isNew = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  TagCardCompanion.insert({
+  TagCardsCompanion.insert({
     required String tag,
     required DateTime due,
     required String cardJson,
@@ -2678,7 +2678,7 @@ class TagCardCompanion extends UpdateCompanion<TagCardData> {
        due = Value(due),
        cardJson = Value(cardJson),
        isNew = Value(isNew);
-  static Insertable<TagCardData> custom({
+  static Insertable<TagCard> custom({
     Expression<String>? tag,
     Expression<DateTime>? due,
     Expression<String>? cardJson,
@@ -2694,14 +2694,14 @@ class TagCardCompanion extends UpdateCompanion<TagCardData> {
     });
   }
 
-  TagCardCompanion copyWith({
+  TagCardsCompanion copyWith({
     Value<String>? tag,
     Value<DateTime>? due,
     Value<String>? cardJson,
     Value<bool>? isNew,
     Value<int>? rowid,
   }) {
-    return TagCardCompanion(
+    return TagCardsCompanion(
       tag: tag ?? this.tag,
       due: due ?? this.due,
       cardJson: cardJson ?? this.cardJson,
@@ -2733,7 +2733,7 @@ class TagCardCompanion extends UpdateCompanion<TagCardData> {
 
   @override
   String toString() {
-    return (StringBuffer('TagCardCompanion(')
+    return (StringBuffer('TagCardsCompanion(')
           ..write('tag: $tag, ')
           ..write('due: $due, ')
           ..write('cardJson: $cardJson, ')
@@ -2744,11 +2744,11 @@ class TagCardCompanion extends UpdateCompanion<TagCardData> {
   }
 }
 
-class $LicenseTable extends License with TableInfo<$LicenseTable, LicenseData> {
+class $LicensesTable extends Licenses with TableInfo<$LicensesTable, License> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $LicenseTable(this.attachedDatabase, [this._alias]);
+  $LicensesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -2788,7 +2788,7 @@ class $LicenseTable extends License with TableInfo<$LicenseTable, LicenseData> {
   static const String $name = 'licence';
   @override
   VerificationContext validateIntegrity(
-    Insertable<LicenseData> instance, {
+    Insertable<License> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -2816,9 +2816,9 @@ class $LicenseTable extends License with TableInfo<$LicenseTable, LicenseData> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  LicenseData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  License map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return LicenseData(
+    return License(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -2835,16 +2835,16 @@ class $LicenseTable extends License with TableInfo<$LicenseTable, LicenseData> {
   }
 
   @override
-  $LicenseTable createAlias(String alias) {
-    return $LicenseTable(attachedDatabase, alias);
+  $LicensesTable createAlias(String alias) {
+    return $LicensesTable(attachedDatabase, alias);
   }
 }
 
-class LicenseData extends DataClass implements Insertable<LicenseData> {
+class License extends DataClass implements Insertable<License> {
   final int id;
   final String licenseText;
   final String use;
-  const LicenseData({
+  const License({
     required this.id,
     required this.licenseText,
     required this.use,
@@ -2858,20 +2858,20 @@ class LicenseData extends DataClass implements Insertable<LicenseData> {
     return map;
   }
 
-  LicenseCompanion toCompanion(bool nullToAbsent) {
-    return LicenseCompanion(
+  LicensesCompanion toCompanion(bool nullToAbsent) {
+    return LicensesCompanion(
       id: Value(id),
       licenseText: Value(licenseText),
       use: Value(use),
     );
   }
 
-  factory LicenseData.fromJson(
+  factory License.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return LicenseData(
+    return License(
       id: serializer.fromJson<int>(json['id']),
       licenseText: serializer.fromJson<String>(json['licenseText']),
       use: serializer.fromJson<String>(json['use']),
@@ -2887,14 +2887,13 @@ class LicenseData extends DataClass implements Insertable<LicenseData> {
     };
   }
 
-  LicenseData copyWith({int? id, String? licenseText, String? use}) =>
-      LicenseData(
-        id: id ?? this.id,
-        licenseText: licenseText ?? this.licenseText,
-        use: use ?? this.use,
-      );
-  LicenseData copyWithCompanion(LicenseCompanion data) {
-    return LicenseData(
+  License copyWith({int? id, String? licenseText, String? use}) => License(
+    id: id ?? this.id,
+    licenseText: licenseText ?? this.licenseText,
+    use: use ?? this.use,
+  );
+  License copyWithCompanion(LicensesCompanion data) {
+    return License(
       id: data.id.present ? data.id.value : this.id,
       licenseText: data.licenseText.present
           ? data.licenseText.value
@@ -2905,7 +2904,7 @@ class LicenseData extends DataClass implements Insertable<LicenseData> {
 
   @override
   String toString() {
-    return (StringBuffer('LicenseData(')
+    return (StringBuffer('License(')
           ..write('id: $id, ')
           ..write('licenseText: $licenseText, ')
           ..write('use: $use')
@@ -2918,27 +2917,27 @@ class LicenseData extends DataClass implements Insertable<LicenseData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is LicenseData &&
+      (other is License &&
           other.id == this.id &&
           other.licenseText == this.licenseText &&
           other.use == this.use);
 }
 
-class LicenseCompanion extends UpdateCompanion<LicenseData> {
+class LicensesCompanion extends UpdateCompanion<License> {
   final Value<int> id;
   final Value<String> licenseText;
   final Value<String> use;
-  const LicenseCompanion({
+  const LicensesCompanion({
     this.id = const Value.absent(),
     this.licenseText = const Value.absent(),
     this.use = const Value.absent(),
   });
-  LicenseCompanion.insert({
+  LicensesCompanion.insert({
     this.id = const Value.absent(),
     required String licenseText,
     this.use = const Value.absent(),
   }) : licenseText = Value(licenseText);
-  static Insertable<LicenseData> custom({
+  static Insertable<License> custom({
     Expression<int>? id,
     Expression<String>? licenseText,
     Expression<String>? use,
@@ -2950,12 +2949,12 @@ class LicenseCompanion extends UpdateCompanion<LicenseData> {
     });
   }
 
-  LicenseCompanion copyWith({
+  LicensesCompanion copyWith({
     Value<int>? id,
     Value<String>? licenseText,
     Value<String>? use,
   }) {
-    return LicenseCompanion(
+    return LicensesCompanion(
       id: id ?? this.id,
       licenseText: licenseText ?? this.licenseText,
       use: use ?? this.use,
@@ -2979,7 +2978,7 @@ class LicenseCompanion extends UpdateCompanion<LicenseData> {
 
   @override
   String toString() {
-    return (StringBuffer('LicenseCompanion(')
+    return (StringBuffer('LicensesCompanion(')
           ..write('id: $id, ')
           ..write('licenseText: $licenseText, ')
           ..write('use: $use')
@@ -3005,8 +3004,8 @@ abstract class _$Database extends GeneratedDatabase {
   late final $LearnedSentencesTable learnedSentences = $LearnedSentencesTable(
     this,
   );
-  late final $TagCardTable tagCard = $TagCardTable(this);
-  late final $LicenseTable license = $LicenseTable(this);
+  late final $TagCardsTable tagCards = $TagCardsTable(this);
+  late final $LicensesTable licenses = $LicensesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3021,8 +3020,8 @@ abstract class _$Database extends GeneratedDatabase {
     dictionaryEntries,
     likedSentences,
     learnedSentences,
-    tagCard,
-    license,
+    tagCards,
+    licenses,
   ];
 }
 
@@ -6021,16 +6020,16 @@ typedef $$LearnedSentencesTableProcessedTableManager =
       LearnedSentence,
       PrefetchHooks Function({bool sentenceKey})
     >;
-typedef $$TagCardTableCreateCompanionBuilder =
-    TagCardCompanion Function({
+typedef $$TagCardsTableCreateCompanionBuilder =
+    TagCardsCompanion Function({
       required String tag,
       required DateTime due,
       required String cardJson,
       required bool isNew,
       Value<int> rowid,
     });
-typedef $$TagCardTableUpdateCompanionBuilder =
-    TagCardCompanion Function({
+typedef $$TagCardsTableUpdateCompanionBuilder =
+    TagCardsCompanion Function({
       Value<String> tag,
       Value<DateTime> due,
       Value<String> cardJson,
@@ -6038,8 +6037,9 @@ typedef $$TagCardTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$TagCardTableFilterComposer extends Composer<_$Database, $TagCardTable> {
-  $$TagCardTableFilterComposer({
+class $$TagCardsTableFilterComposer
+    extends Composer<_$Database, $TagCardsTable> {
+  $$TagCardsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6067,9 +6067,9 @@ class $$TagCardTableFilterComposer extends Composer<_$Database, $TagCardTable> {
   );
 }
 
-class $$TagCardTableOrderingComposer
-    extends Composer<_$Database, $TagCardTable> {
-  $$TagCardTableOrderingComposer({
+class $$TagCardsTableOrderingComposer
+    extends Composer<_$Database, $TagCardsTable> {
+  $$TagCardsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6097,9 +6097,9 @@ class $$TagCardTableOrderingComposer
   );
 }
 
-class $$TagCardTableAnnotationComposer
-    extends Composer<_$Database, $TagCardTable> {
-  $$TagCardTableAnnotationComposer({
+class $$TagCardsTableAnnotationComposer
+    extends Composer<_$Database, $TagCardsTable> {
+  $$TagCardsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6119,32 +6119,32 @@ class $$TagCardTableAnnotationComposer
       $composableBuilder(column: $table.isNew, builder: (column) => column);
 }
 
-class $$TagCardTableTableManager
+class $$TagCardsTableTableManager
     extends
         RootTableManager<
           _$Database,
-          $TagCardTable,
-          TagCardData,
-          $$TagCardTableFilterComposer,
-          $$TagCardTableOrderingComposer,
-          $$TagCardTableAnnotationComposer,
-          $$TagCardTableCreateCompanionBuilder,
-          $$TagCardTableUpdateCompanionBuilder,
-          (TagCardData, BaseReferences<_$Database, $TagCardTable, TagCardData>),
-          TagCardData,
+          $TagCardsTable,
+          TagCard,
+          $$TagCardsTableFilterComposer,
+          $$TagCardsTableOrderingComposer,
+          $$TagCardsTableAnnotationComposer,
+          $$TagCardsTableCreateCompanionBuilder,
+          $$TagCardsTableUpdateCompanionBuilder,
+          (TagCard, BaseReferences<_$Database, $TagCardsTable, TagCard>),
+          TagCard,
           PrefetchHooks Function()
         > {
-  $$TagCardTableTableManager(_$Database db, $TagCardTable table)
+  $$TagCardsTableTableManager(_$Database db, $TagCardsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$TagCardTableFilterComposer($db: db, $table: table),
+              $$TagCardsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$TagCardTableOrderingComposer($db: db, $table: table),
+              $$TagCardsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$TagCardTableAnnotationComposer($db: db, $table: table),
+              $$TagCardsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> tag = const Value.absent(),
@@ -6152,7 +6152,7 @@ class $$TagCardTableTableManager
                 Value<String> cardJson = const Value.absent(),
                 Value<bool> isNew = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => TagCardCompanion(
+              }) => TagCardsCompanion(
                 tag: tag,
                 due: due,
                 cardJson: cardJson,
@@ -6166,7 +6166,7 @@ class $$TagCardTableTableManager
                 required String cardJson,
                 required bool isNew,
                 Value<int> rowid = const Value.absent(),
-              }) => TagCardCompanion.insert(
+              }) => TagCardsCompanion.insert(
                 tag: tag,
                 due: due,
                 cardJson: cardJson,
@@ -6176,8 +6176,8 @@ class $$TagCardTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$TagCardTable, TagCardData>(table),
-                  BaseReferences<_$Database, $TagCardTable, TagCardData>(
+                  e.readTable<$TagCardsTable, TagCard>(table),
+                  BaseReferences<_$Database, $TagCardsTable, TagCard>(
                     db,
                     table,
                     e,
@@ -6190,35 +6190,36 @@ class $$TagCardTableTableManager
       );
 }
 
-typedef $$TagCardTableProcessedTableManager =
+typedef $$TagCardsTableProcessedTableManager =
     ProcessedTableManager<
       _$Database,
-      $TagCardTable,
-      TagCardData,
-      $$TagCardTableFilterComposer,
-      $$TagCardTableOrderingComposer,
-      $$TagCardTableAnnotationComposer,
-      $$TagCardTableCreateCompanionBuilder,
-      $$TagCardTableUpdateCompanionBuilder,
-      (TagCardData, BaseReferences<_$Database, $TagCardTable, TagCardData>),
-      TagCardData,
+      $TagCardsTable,
+      TagCard,
+      $$TagCardsTableFilterComposer,
+      $$TagCardsTableOrderingComposer,
+      $$TagCardsTableAnnotationComposer,
+      $$TagCardsTableCreateCompanionBuilder,
+      $$TagCardsTableUpdateCompanionBuilder,
+      (TagCard, BaseReferences<_$Database, $TagCardsTable, TagCard>),
+      TagCard,
       PrefetchHooks Function()
     >;
-typedef $$LicenseTableCreateCompanionBuilder =
-    LicenseCompanion Function({
+typedef $$LicensesTableCreateCompanionBuilder =
+    LicensesCompanion Function({
       Value<int> id,
       required String licenseText,
       Value<String> use,
     });
-typedef $$LicenseTableUpdateCompanionBuilder =
-    LicenseCompanion Function({
+typedef $$LicensesTableUpdateCompanionBuilder =
+    LicensesCompanion Function({
       Value<int> id,
       Value<String> licenseText,
       Value<String> use,
     });
 
-class $$LicenseTableFilterComposer extends Composer<_$Database, $LicenseTable> {
-  $$LicenseTableFilterComposer({
+class $$LicensesTableFilterComposer
+    extends Composer<_$Database, $LicensesTable> {
+  $$LicensesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6241,9 +6242,9 @@ class $$LicenseTableFilterComposer extends Composer<_$Database, $LicenseTable> {
   );
 }
 
-class $$LicenseTableOrderingComposer
-    extends Composer<_$Database, $LicenseTable> {
-  $$LicenseTableOrderingComposer({
+class $$LicensesTableOrderingComposer
+    extends Composer<_$Database, $LicensesTable> {
+  $$LicensesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6266,9 +6267,9 @@ class $$LicenseTableOrderingComposer
   );
 }
 
-class $$LicenseTableAnnotationComposer
-    extends Composer<_$Database, $LicenseTable> {
-  $$LicenseTableAnnotationComposer({
+class $$LicensesTableAnnotationComposer
+    extends Composer<_$Database, $LicensesTable> {
+  $$LicensesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6287,45 +6288,45 @@ class $$LicenseTableAnnotationComposer
       $composableBuilder(column: $table.use, builder: (column) => column);
 }
 
-class $$LicenseTableTableManager
+class $$LicensesTableTableManager
     extends
         RootTableManager<
           _$Database,
-          $LicenseTable,
-          LicenseData,
-          $$LicenseTableFilterComposer,
-          $$LicenseTableOrderingComposer,
-          $$LicenseTableAnnotationComposer,
-          $$LicenseTableCreateCompanionBuilder,
-          $$LicenseTableUpdateCompanionBuilder,
-          (LicenseData, BaseReferences<_$Database, $LicenseTable, LicenseData>),
-          LicenseData,
+          $LicensesTable,
+          License,
+          $$LicensesTableFilterComposer,
+          $$LicensesTableOrderingComposer,
+          $$LicensesTableAnnotationComposer,
+          $$LicensesTableCreateCompanionBuilder,
+          $$LicensesTableUpdateCompanionBuilder,
+          (License, BaseReferences<_$Database, $LicensesTable, License>),
+          License,
           PrefetchHooks Function()
         > {
-  $$LicenseTableTableManager(_$Database db, $LicenseTable table)
+  $$LicensesTableTableManager(_$Database db, $LicensesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LicenseTableFilterComposer($db: db, $table: table),
+              $$LicensesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$LicenseTableOrderingComposer($db: db, $table: table),
+              $$LicensesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$LicenseTableAnnotationComposer($db: db, $table: table),
+              $$LicensesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> licenseText = const Value.absent(),
                 Value<String> use = const Value.absent(),
               }) =>
-                  LicenseCompanion(id: id, licenseText: licenseText, use: use),
+                  LicensesCompanion(id: id, licenseText: licenseText, use: use),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String licenseText,
                 Value<String> use = const Value.absent(),
-              }) => LicenseCompanion.insert(
+              }) => LicensesCompanion.insert(
                 id: id,
                 licenseText: licenseText,
                 use: use,
@@ -6333,8 +6334,8 @@ class $$LicenseTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LicenseTable, LicenseData>(table),
-                  BaseReferences<_$Database, $LicenseTable, LicenseData>(
+                  e.readTable<$LicensesTable, License>(table),
+                  BaseReferences<_$Database, $LicensesTable, License>(
                     db,
                     table,
                     e,
@@ -6347,18 +6348,18 @@ class $$LicenseTableTableManager
       );
 }
 
-typedef $$LicenseTableProcessedTableManager =
+typedef $$LicensesTableProcessedTableManager =
     ProcessedTableManager<
       _$Database,
-      $LicenseTable,
-      LicenseData,
-      $$LicenseTableFilterComposer,
-      $$LicenseTableOrderingComposer,
-      $$LicenseTableAnnotationComposer,
-      $$LicenseTableCreateCompanionBuilder,
-      $$LicenseTableUpdateCompanionBuilder,
-      (LicenseData, BaseReferences<_$Database, $LicenseTable, LicenseData>),
-      LicenseData,
+      $LicensesTable,
+      License,
+      $$LicensesTableFilterComposer,
+      $$LicensesTableOrderingComposer,
+      $$LicensesTableAnnotationComposer,
+      $$LicensesTableCreateCompanionBuilder,
+      $$LicensesTableUpdateCompanionBuilder,
+      (License, BaseReferences<_$Database, $LicensesTable, License>),
+      License,
       PrefetchHooks Function()
     >;
 
@@ -6386,8 +6387,8 @@ class $DatabaseManager {
       $$LikedSentencesTableTableManager(_db, _db.likedSentences);
   $$LearnedSentencesTableTableManager get learnedSentences =>
       $$LearnedSentencesTableTableManager(_db, _db.learnedSentences);
-  $$TagCardTableTableManager get tagCard =>
-      $$TagCardTableTableManager(_db, _db.tagCard);
-  $$LicenseTableTableManager get license =>
-      $$LicenseTableTableManager(_db, _db.license);
+  $$TagCardsTableTableManager get tagCards =>
+      $$TagCardsTableTableManager(_db, _db.tagCards);
+  $$LicensesTableTableManager get licenses =>
+      $$LicensesTableTableManager(_db, _db.licenses);
 }

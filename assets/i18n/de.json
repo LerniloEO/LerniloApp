@@ -42,6 +42,7 @@
   "error-offline": "Keine Verbindung zum Server möglich",
   "error-offline-language": "Neue Sprachen können nicht heruntergeladen werden",
   "error-offline-subtitle": "Bitte prüfe deine Internetverbindung und versuche es erneut.",
+  "error-building-question": "Übung kann nicht erstellt werden",
   "button-ok": "OK",
   "button-cancel": "Abbrechen",
   "button-delete": "Löschen",

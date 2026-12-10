@@ -42,6 +42,7 @@
   "error-offline": "Ne eblas konektiĝi al la servilo",
   "error-offline-language": "Ne povas elŝuti novajn lingvaĵojn",
   "error-offline-subtitle": "Bonvolu kontroli vian retkonekton kaj provi denove.",
+  "error-building-question": "Ne eblis kontrui ekcerado",
   "button-ok": "Bone",
   "button-cancel": "Nuligi",
   "button-delete": "Forigi",

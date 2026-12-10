@@ -5,8 +5,7 @@ import 'package:fsrs/fsrs.dart';
 
 import '../database.dart';
 import '../models/practice.dart';
-import '../src/rust/api/disvortilo.dart';
-import '../util.dart';
+import '../models/practice_questions.dart';
 import 'poly_fsrs.dart';
 import 'practice/progress.dart';
 import 'practice/study.dart';
@@ -49,57 +48,13 @@ class PracticeService {
         continue;
       }
 
-      final questionType = randomQuestionType();
-
-      late final PracticeQuestion question;
-
-      switch (questionType) {
-        case QuestionType.multipleChoice:
-          {
-            final options = await getRandomTranslations(
-              database,
-              optionsPerSentence,
-              progress.lang,
-              sentence.id,
-            );
-            options.add(translation);
-            options.shuffle();
-            final correctIndex = options.indexOf(translation);
-
-            question = PracticeMultipleChoiceQuestion(
-              question: sentence.content,
-              options: options.map((o) => o.content).toList(),
-              correct: correctIndex,
-              usedSentences: options.map((o) => o.id).toList() + [sentence.id],
-            );
-          }
-        case QuestionType.wordMissing:
-          {
-            final weakestTag = await polyFSRS.weakestTag(sentence);
-            final weakestWords = <String>{};
-
-            for (final word in splitSentence(sentence.content)) {
-              final tags = await getTags(word: [word.toLowerCase()]);
-              if (tags != null && tags.contains(weakestTag)) {
-                weakestWords.add(word);
-              }
-            }
-
-            final splitter = getRandomElement(weakestWords.toList());
-            final (beforeSplit, afterSplit) = splitSentenceAtWord(
-              sentence.content,
-              splitter,
-            );
-
-            question = PracticeWordMissingQuestion(
-              question: translation.content,
-              parts: [beforeSplit, afterSplit],
-              capitalized: splitter[0] == splitter[0].toUpperCase(),
-              correct: splitter,
-              usedSentences: [sentence.id, translation.id],
-            );
-          }
-      }
+      final question = await buildQuestion(
+        sentence,
+        polyFSRS,
+        database,
+        translation,
+        progress.lang,
+      );
 
       final message = PracticeQuestionMessage(
         questionId: i,
@@ -120,7 +75,7 @@ class PracticeService {
             ),
           );
         })(),
-        polyFSRS.polyReview(sentence, isCorrect ? Rating.hard : Rating.again),
+        reviewQuestion(polyFSRS, question, isCorrect),
       ]);
     }
 
@@ -135,5 +90,111 @@ class PracticeService {
     onFinished?.call(
       PracticeFinishMessage(unitDone: nextUnit, courseFinished: courseFinished),
     );
+  }
+}
+
+Future<PracticeQuestion> buildQuestion(
+  Sentence sentence,
+  PolyFSRS polyFSRS,
+  Database database,
+  Sentence translation,
+  String lang,
+) async {
+  final Set<QuestionType> usedTypes = {};
+
+  while (true) {
+    late final QuestionType type;
+    try {
+      type = randomQuestionType(usedTypes);
+    } on ArgumentError {
+      break;
+    }
+    print(usedTypes);
+    print(type);
+
+    try {
+      late final PracticeQuestion question;
+
+      switch (type) {
+        case QuestionType.multipleChoice:
+          question = await PracticeMultipleChoiceQuestion.build(
+            sentence,
+            polyFSRS,
+            database,
+            translation,
+            lang,
+          );
+        case QuestionType.wordMissing:
+          question = await PracticeWordMissingQuestion.build(
+            sentence,
+            polyFSRS,
+            database,
+            translation,
+            lang,
+          );
+        case QuestionType.wordAssign:
+          question = await PracticeWordAssignQuestion.build(
+            sentence,
+            polyFSRS,
+            database,
+            translation,
+            lang,
+          );
+        case QuestionType.none:
+          question = await PracticeEmptyQuestion.build(
+            sentence,
+            polyFSRS,
+            database,
+            translation,
+            lang,
+          );
+      }
+
+      return question;
+    } on QuestionBuildException {
+      usedTypes.add(type);
+      continue;
+    }
+  }
+
+  return PracticeEmptyQuestion.build(
+    sentence,
+    polyFSRS,
+    database,
+    translation,
+    lang,
+  );
+}
+
+Future<void> reviewQuestion(
+  PolyFSRS polyFSRS,
+  PracticeQuestion question,
+  bool correct,
+) async {
+  await polyFSRS.loadScheduler();
+
+  final ratings = question.getRatings(correct);
+  final individualTags = <String>{};
+
+  for (final entry in ratings.entries) {
+    print("Rating: ${entry.key}");
+    if (entry.value.tags.isNotEmpty) {
+      individualTags.addAll(entry.value.tags);
+      for (final tag in entry.value.tags) {
+        print("Review tag: $tag");
+        await polyFSRS.reviewTag(tag, entry.key);
+      }
+    }
+
+    if (entry.value.sentences.isNotEmpty) {
+      for (final sentence in entry.value.sentences) {
+        print("Review sentence: ${sentence.id} (no $individualTags}");
+        await polyFSRS.polyReview(
+          sentence,
+          entry.key,
+          ignoreTags: individualTags,
+        );
+      }
+    }
   }
 }

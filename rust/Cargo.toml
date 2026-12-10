@@ -9,3 +9,5 @@ crate-type = ["cdylib", "staticlib"]
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
 disvortilo = "0.1.1"
+rs-fsrs = "1.2.1"
+regex = "1.13.2"

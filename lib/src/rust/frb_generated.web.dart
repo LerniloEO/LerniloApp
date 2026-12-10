@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/dictionary.dart';
 import 'api/disvortilo.dart';
 import 'dart:async';
 import 'dart:convert';

@@ -1,9 +1,11 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../database.dart';
 import '../models/practice.dart';
+import '../models/practice_questions.dart';
 import '../provider/api_provider.dart';
 import '../widgets/utils.dart';
 import 'operations.dart';
@@ -35,6 +37,9 @@ class PracticeQuestionWidget extends StatelessWidget {
         :final capitalized,
       ) =>
         _buildWordMissing(context, question, parts, capitalized),
+      PracticeWordAssignQuestion(:final question, :final options) =>
+        _buildWordAssign(context, question, options),
+      PracticeEmptyQuestion() => _buildEmpty(context),
     };
   }
 
@@ -46,6 +51,18 @@ class PracticeQuestionWidget extends StatelessWidget {
         style: Theme.of(context).textTheme.headlineMedium,
         textAlign: TextAlign.center,
       ),
+    );
+  }
+
+  Widget _buildEmpty(BuildContext context) {
+    return Column(
+      children: [
+        ErrorDisplay(message: context.tr("error-building-question")),
+        TextButton(
+          onPressed: () => onAnswerSelected?.call(null),
+          child: TText("button-next"),
+        ),
+      ],
     );
   }
 
@@ -148,6 +165,60 @@ class PracticeQuestionWidget extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildWordAssign(
+    BuildContext context,
+    String question,
+    List<String> options,
+  ) {
+    return Column(
+      crossAxisAlignment: .center,
+      children: [
+        _buildQuestionHeader(question, context),
+        const SizedBox(height: 36),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var index = 0; index < options.length; index++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SizedBox(
+                  height: 72,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                    onPressed: () => onAnswerSelected?.call(index),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        options[index],
+                        maxLines: 1,
+                        softWrap: false,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color:
+                              userAnswer == index &&
+                                  currentAnswerCorrect != null
+                              ? currentAnswerCorrect!
+                                    ? Colors.green
+                                    : Colors.red
+                              : correctAnswer == index
+                              ? Colors.green
+                              : Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class FillInText extends StatefulWidget {
@@ -246,7 +317,8 @@ class FeedbackWidget extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Spacer(),
-              if (currentQuestion != null) ...[
+              if (currentQuestion != null &&
+                  currentQuestion!.payload.usedSentences.isNotEmpty) ...[
                 IconButton(
                   onPressed: () async {
                     final content = currentQuestion!.payload.usedSentences;

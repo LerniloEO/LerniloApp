@@ -51,7 +51,7 @@ Future<void> main() async {
 
 void registerLicenses(Database database) {
   LicenseRegistry.addLicense(() async* {
-    final licences = await database.select(database.license).get();
+    final licences = await database.select(database.licenses).get();
 
     for (final license in licences) {
       yield LicenseEntryWithLineBreaks([license.use], license.licenseText);

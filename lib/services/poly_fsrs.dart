@@ -11,15 +11,17 @@ class PolyFSRS {
 
   PolyFSRS({required this.database, this.scheduler});
 
-  Future<Scheduler> loadScheduler() async {
-    final progress = await database.getOrCreateCourseProgress();
+  Future<Scheduler> loadScheduler({bool force = false}) async {
+    if (scheduler == null || force) {
+      final progress = await database.getOrCreateCourseProgress();
 
-    if (progress.schedulerState != null) {
-      scheduler = Scheduler.fromMap(jsonDecode(progress.schedulerState!));
-      return scheduler!;
+      if (progress.schedulerState != null) {
+        scheduler = Scheduler.fromMap(jsonDecode(progress.schedulerState!));
+        return scheduler!;
+      }
+
+      scheduler = Scheduler();
     }
-
-    scheduler = Scheduler();
     return scheduler!;
   }
 
@@ -38,7 +40,7 @@ class PolyFSRS {
 
   Future<Card> loadCard(String tag) async {
     final row = await (database.select(
-      database.tagCard,
+      database.tagCards,
     )..where((card) => card.tag.equals(tag))).getSingleOrNull();
 
     if (row != null) return Card.fromMap(jsonDecode(row.cardJson));
@@ -52,9 +54,9 @@ class PolyFSRS {
     await database.transaction(() async {
       final updated =
           await (database.update(
-            database.tagCard,
+            database.tagCards,
           )..where((row) => row.tag.equals(tag))).write(
-            TagCardCompanion(
+            TagCardsCompanion(
               due: Value(card.due),
               cardJson: Value(payload),
               isNew: Value.absentIfNull(isNew),
@@ -63,9 +65,9 @@ class PolyFSRS {
 
       if (updated == 0) {
         await database
-            .into(database.tagCard)
+            .into(database.tagCards)
             .insert(
-              TagCardCompanion.insert(
+              TagCardsCompanion.insert(
                 tag: tag,
                 due: card.due,
                 cardJson: payload,
@@ -77,28 +79,34 @@ class PolyFSRS {
   }
 
   Future<void> registerOptions(
-    List<Sentence> options,
+    List<Sentence> sentences,
     List<String> tags,
   ) async {
-    if (options.isEmpty) return;
+    if (sentences.isEmpty) return;
 
-    final optionKeys = options.map((option) => option.id).toSet();
+    final sentenceIds = sentences.map((option) => option.id).toSet();
     final uniqueTags = tags.toSet();
 
     await database.transaction(() async {
       final existingCards = uniqueTags.isEmpty
-          ? <TagCardData>[]
+          ? <TagCard>[]
           : await (database.select(
-              database.tagCard,
+              database.tagCards,
             )..where((card) => card.tag.isIn(uniqueTags))).get();
       final existingTags = existingCards.map((card) => card.tag).toSet();
       final newTags = uniqueTags.difference(existingTags).toList();
       final newCards = await Future.wait(newTags.map((_) => Card.create()));
 
+      if (existingTags.isNotEmpty) {
+        await (database.update(database.tagCards)
+              ..where((card) => card.tag.isIn(existingTags)))
+            .write(const TagCardsCompanion(isNew: Value(true)));
+      }
+
       await database.batch((batch) {
         batch.insertAll(
           database.learnedSentences,
-          optionKeys.map(
+          sentenceIds.map(
             (sentenceKey) =>
                 LearnedSentencesCompanion.insert(sentenceKey: sentenceKey),
           ),
@@ -107,10 +115,10 @@ class PolyFSRS {
 
         if (newTags.isNotEmpty) {
           batch.insertAll(
-            database.tagCard,
+            database.tagCards,
             List.generate(
               newTags.length,
-              (index) => TagCardCompanion.insert(
+              (index) => TagCardsCompanion.insert(
                 tag: newTags[index],
                 due: newCards[index].due,
                 cardJson: jsonEncode(newCards[index].toMap()),
@@ -125,9 +133,9 @@ class PolyFSRS {
   }
 
   Future<void> markTagsAsOld() async {
-    await (database.update(database.tagCard)
-          ..where((row) => row.isNew.equals(false)))
-        .write(TagCardCompanion(isNew: Value(true)));
+    await (database.update(database.tagCards)
+          ..where((row) => row.isNew.equals(true)))
+        .write(TagCardsCompanion(isNew: Value(false)));
   }
 
   Future<int> numOptions() async {
@@ -141,29 +149,32 @@ class PolyFSRS {
   }
 
   Future<List<String>> getCurrentLearningTags() async {
-    final query = database.selectOnly(database.tagCard)
-      ..addColumns([database.tagCard.tag])
-      ..where(database.tagCard.isNew.equals(true));
+    final query = database.selectOnly(database.tagCards)
+      ..addColumns([database.tagCards.tag])
+      ..where(database.tagCards.isNew.equals(true));
 
     return (await query.get())
-        .map((row) => row.read(database.tagCard.tag)!)
+        .map((row) => row.read(database.tagCards.tag)!)
         .toList();
   }
 
-  Future<String?> weakestTag(Sentence sentence) async {
+  Future<List<String>> weakestTag(Sentence sentence, {int? n}) async {
     final query =
         database.select(database.sentenceTags).join([
             innerJoin(
-              database.tagCard,
-              database.tagCard.tag.equalsExp(database.sentenceTags.tag),
+              database.tagCards,
+              database.tagCards.tag.equalsExp(database.sentenceTags.tag),
             ),
           ])
           ..where(database.sentenceTags.sentenceKey.equals(sentence.id))
-          ..orderBy([OrderingTerm.asc(database.tagCard.due)])
-          ..limit(1);
+          ..orderBy([OrderingTerm.asc(database.tagCards.due)]);
 
-    final row = await query.getSingleOrNull();
-    return row?.readTable(database.tagCard).tag;
+    if (n != null) {
+      query.limit(n);
+    }
+
+    final rows = await query.get();
+    return rows.map((row) => row.readTable(database.tagCards).tag).toList();
   }
 
   Future<void> reviewTag(String tag, Rating rating) async {
@@ -176,7 +187,11 @@ class PolyFSRS {
     await saveCard(tag, result.card);
   }
 
-  Future<void> polyReview(Sentence option, Rating rating) async {
+  Future<void> polyReview(
+    Sentence option,
+    Rating rating, {
+    Set<String> ignoreTags = const <String>{},
+  }) async {
     await loadScheduler();
     final tags =
         (await (database.selectOnly(database.sentenceTags)
@@ -186,7 +201,11 @@ class PolyFSRS {
             .map((row) => row.read(database.sentenceTags.tag)!)
             .toList();
 
-    await Future.wait(tags.map((tag) => reviewTag(tag, rating)));
+    await Future.wait(
+      tags
+          .where((tag) => !ignoreTags.contains(tag))
+          .map((tag) => reviewTag(tag, rating)),
+    );
     await saveScheduler();
   }
 
@@ -201,7 +220,7 @@ class PolyFSRS {
 
     final sentenceTags = database.sentenceTags;
     final learnedSentences = database.learnedSentences;
-    final tagCards = database.tagCard;
+    final tagCards = database.tagCards;
 
     final query = database.select(database.sentences).join([
       innerJoin(

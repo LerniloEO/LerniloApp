@@ -42,6 +42,7 @@
   "error-offline": "Cannot connect to server",
   "error-offline-language": "Can't download new languages",
   "error-offline-subtitle": "Please check your network connection and try again.",
+  "error-building-question": "Can't build exercise",
   "button-ok": "OK",
   "button-cancel": "Cancel",
   "button-delete": "Delete",
