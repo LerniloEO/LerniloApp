@@ -55,14 +55,17 @@ class PracticeQuestionWidget extends StatelessWidget {
   }
 
   Widget _buildEmpty(BuildContext context) {
-    return Column(
-      children: [
-        ErrorDisplay(message: context.tr("error-building-question")),
-        TextButton(
-          onPressed: () => onAnswerSelected?.call(null),
-          child: TText("button-next"),
-        ),
-      ],
+    return Center(
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          ErrorDisplay(message: context.tr("error-building-question")),
+          TextButton(
+            onPressed: () => onAnswerSelected?.call(null),
+            child: TText("button-next"),
+          ),
+        ],
+      ),
     );
   }
 

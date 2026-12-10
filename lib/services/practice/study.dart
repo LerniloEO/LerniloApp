@@ -108,7 +108,7 @@ const optionsPerSentence = 4;
     ));
   }
 
-  final (start, end) = getRandomElement(words[splitter]!.toList());
+  final (start, end) = getRandomElement(words[splitter]!.toList())!;
 
   final before = sentence.substring(0, start);
   final after = sentence.substring(end);

@@ -130,7 +130,9 @@ class PracticeWordMissingQuestion extends PracticeQuestion {
       }
     }
 
-    final splitter = getRandomElement(weakestWords.toList());
+    if (weakestWords.isEmpty) throw QuestionBuildException();
+
+    final splitter = getRandomElement(weakestWords.toList())!;
     final (beforeSplit, afterSplit) = splitSentenceAtWord(
       sentence.content,
       splitter,

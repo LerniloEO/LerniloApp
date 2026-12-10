@@ -95,7 +95,7 @@ class APIProvider extends ChangeNotifier {
 
     final selected = {
       for (final sentenceId in candidates.keys.toList()..sort())
-        sentenceId: getRandomElement(candidates[sentenceId]!, seed: 42),
+        sentenceId: getRandomElement(candidates[sentenceId]!, seed: 42)!,
     };
 
     // 3. load translations

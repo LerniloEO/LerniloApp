@@ -70,6 +70,14 @@ class _PracticePageState extends State<PracticePage> {
     });
   }
 
+  void _answerSelected(dynamic answer) {
+    setState(() {
+      userAnswer = answer;
+    });
+    _answerCompleter.complete(answer);
+    _answerCompleter = Completer<dynamic>();
+  }
+
   @override
   Widget build(BuildContext context) {
     final apiProvider = context.watch<APIProvider>();
@@ -93,7 +101,18 @@ class _PracticePageState extends State<PracticePage> {
         ),
       ),
       body: apiProvider.practiceError != null
-          ? Center(child: ErrorDisplay(message: context.tr("error-generic")))
+          ? Center(
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  ErrorDisplay(message: context.tr("error-generic")),
+                  TextButton(
+                    onPressed: () => _answerSelected(null),
+                    child: TText("button-next"),
+                  ),
+                ],
+              ),
+            )
           : PopScope(
               canPop: false,
               onPopInvokedWithResult: ((didPop, result) async {
@@ -134,13 +153,7 @@ class _PracticePageState extends State<PracticePage> {
                                 userAnswer: userAnswer,
                                 correctAnswer: correctOption,
                                 currentAnswerCorrect: currentAnswerCorrect,
-                                onAnswerSelected: (answerIndex) {
-                                  setState(() {
-                                    userAnswer = answerIndex;
-                                  });
-                                  _answerCompleter.complete(answerIndex);
-                                  _answerCompleter = Completer<dynamic>();
-                                },
+                                onAnswerSelected: _answerSelected,
                               ),
                             ],
                           ],
