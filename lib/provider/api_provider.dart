@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
@@ -271,9 +272,23 @@ class APIProvider extends ChangeNotifier {
                 }
               },
             );
-            controller.add(100);
-            await database.importCourseDatabase(tempFile, language.id);
+            final actualSha256 = (await sha256.bind(tempFile.openRead()).first)
+                .toString()
+                .toLowerCase();
+            final expectedSha256 = language.sha256.trim().toLowerCase();
+
+            if (actualSha256 != expectedSha256) {
+              throw StateError('SHA-256 mismatch for language ${language.id}');
+            }
+
+            await database.importCourseDatabase(
+              tempFile,
+              language.id,
+              language.version,
+            );
             supportedLanguages = await getSupportedLanguages();
+            controller.add(100);
+            await refreshCourse(notify: false);
             notifyListeners();
           } finally {
             if (await tempFile.exists()) {
