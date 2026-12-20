@@ -1,4 +1,5 @@
 import 'package:fsrs/fsrs.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rapidfuzz/rapidfuzz.dart';
 
 import '../database.dart';
@@ -277,7 +278,7 @@ class PracticeEmptyQuestion extends PracticeQuestion {
   Map<Rating, ({List<Sentence> sentences, List<String> tags})> getRatings(
     bool correct,
   ) {
-    print(
+    debugPrint(
       "No question could be build for sentence (${_sentence.id}): '${_sentence.content}'",
     );
     return {

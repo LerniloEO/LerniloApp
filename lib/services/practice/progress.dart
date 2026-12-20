@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../database.dart';
 import '../poly_fsrs.dart';
@@ -85,7 +86,7 @@ Future<bool> shouldIntroduceNextUnit(Database database) async {
       currentDateTime: DateTime.now().add(Duration(days: 2)),
     );
 
-    print("$tag $retrievability");
+    debugPrint("$tag $retrievability");
     if (retrievability == null || retrievability < 0.9) {
       return false;
     }
@@ -167,8 +168,8 @@ Future<void> changeCourseLanguage(Database database, String lang) async {
   }
 
   if (newSentences.isNotEmpty) {
-    print(newSentences);
-    print(newTags);
+    debugPrint(newSentences.toString());
+    debugPrint(newTags.toString());
     await introduceSentences(database, newSentences.toList(), newTags.toList());
   }
 }

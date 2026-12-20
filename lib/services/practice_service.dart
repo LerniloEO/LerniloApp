@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:fsrs/fsrs.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../database.dart';
 import '../models/practice.dart';
@@ -22,17 +23,17 @@ class PracticeService {
     void Function(PracticeFinishMessage message)? onFinished,
   }) async {
     final polyFSRS = PolyFSRS(database: database);
-    print("Init done.");
+    debugPrint("Init done.");
 
     final progress = await database.getOrCreateCourseProgress();
 
     if (progress.currentUnit == null) {
       await introduceNextUnit(database);
-      print("First unit introduced");
+      debugPrint("First unit introduced");
     }
 
     final numSentences = min(await polyFSRS.numOptions(), sentencesPerLesson);
-    print("Num sentences: $numSentences");
+    debugPrint("Num sentences: $numSentences");
 
     final practiceSentences = await polyFSRS.getNextBest(n: numSentences);
     practiceSentences.shuffle();
@@ -109,8 +110,8 @@ Future<PracticeQuestion> buildQuestion(
     } on ArgumentError {
       break;
     }
-    print(usedTypes);
-    print(type);
+    debugPrint(usedTypes.toString());
+    debugPrint(type.toString());
 
     try {
       late final PracticeQuestion question;
@@ -177,18 +178,18 @@ Future<void> reviewQuestion(
   final individualTags = <String>{};
 
   for (final entry in ratings.entries) {
-    print("Rating: ${entry.key}");
+    debugPrint("Rating: ${entry.key}");
     if (entry.value.tags.isNotEmpty) {
       individualTags.addAll(entry.value.tags);
       for (final tag in entry.value.tags) {
-        print("Review tag: $tag");
+        debugPrint("Review tag: $tag");
         await polyFSRS.reviewTag(tag, entry.key);
       }
     }
 
     if (entry.value.sentences.isNotEmpty) {
       for (final sentence in entry.value.sentences) {
-        print("Review sentence: ${sentence.id} (no $individualTags}");
+        debugPrint("Review sentence: ${sentence.id} (no $individualTags}");
         await polyFSRS.polyReview(
           sentence,
           entry.key,
