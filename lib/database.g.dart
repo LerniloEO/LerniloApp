@@ -797,8 +797,19 @@ class $SupportedLanguagesTable extends SupportedLanguages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name];
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, version];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -824,6 +835,14 @@ class $SupportedLanguagesTable extends SupportedLanguages
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
     return context;
   }
 
@@ -841,6 +860,10 @@ class $SupportedLanguagesTable extends SupportedLanguages
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
     );
   }
 
@@ -854,17 +877,27 @@ class SupportedLanguage extends DataClass
     implements Insertable<SupportedLanguage> {
   final String id;
   final String name;
-  const SupportedLanguage({required this.id, required this.name});
+  final String version;
+  const SupportedLanguage({
+    required this.id,
+    required this.name,
+    required this.version,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    map['version'] = Variable<String>(version);
     return map;
   }
 
   SupportedLanguagesCompanion toCompanion(bool nullToAbsent) {
-    return SupportedLanguagesCompanion(id: Value(id), name: Value(name));
+    return SupportedLanguagesCompanion(
+      id: Value(id),
+      name: Value(name),
+      version: Value(version),
+    );
   }
 
   factory SupportedLanguage.fromJson(
@@ -875,6 +908,7 @@ class SupportedLanguage extends DataClass
     return SupportedLanguage(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      version: serializer.fromJson<String>(json['version']),
     );
   }
   @override
@@ -883,15 +917,21 @@ class SupportedLanguage extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'version': serializer.toJson<String>(version),
     };
   }
 
-  SupportedLanguage copyWith({String? id, String? name}) =>
-      SupportedLanguage(id: id ?? this.id, name: name ?? this.name);
+  SupportedLanguage copyWith({String? id, String? name, String? version}) =>
+      SupportedLanguage(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        version: version ?? this.version,
+      );
   SupportedLanguage copyWithCompanion(SupportedLanguagesCompanion data) {
     return SupportedLanguage(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      version: data.version.present ? data.version.value : this.version,
     );
   }
 
@@ -899,44 +939,52 @@ class SupportedLanguage extends DataClass
   String toString() {
     return (StringBuffer('SupportedLanguage(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('version: $version')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name);
+  int get hashCode => Object.hash(id, name, version);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SupportedLanguage &&
           other.id == this.id &&
-          other.name == this.name);
+          other.name == this.name &&
+          other.version == this.version);
 }
 
 class SupportedLanguagesCompanion extends UpdateCompanion<SupportedLanguage> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String> version;
   final Value<int> rowid;
   const SupportedLanguagesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.version = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SupportedLanguagesCompanion.insert({
     required String id,
     required String name,
+    required String version,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       name = Value(name);
+       name = Value(name),
+       version = Value(version);
   static Insertable<SupportedLanguage> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? version,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (version != null) 'version': version,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -944,11 +992,13 @@ class SupportedLanguagesCompanion extends UpdateCompanion<SupportedLanguage> {
   SupportedLanguagesCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<String>? version,
     Value<int>? rowid,
   }) {
     return SupportedLanguagesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      version: version ?? this.version,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -962,6 +1012,9 @@ class SupportedLanguagesCompanion extends UpdateCompanion<SupportedLanguage> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -973,6 +1026,7 @@ class SupportedLanguagesCompanion extends UpdateCompanion<SupportedLanguage> {
     return (StringBuffer('SupportedLanguagesCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('version: $version, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4140,12 +4194,14 @@ typedef $$SupportedLanguagesTableCreateCompanionBuilder =
     SupportedLanguagesCompanion Function({
       required String id,
       required String name,
+      required String version,
       Value<int> rowid,
     });
 typedef $$SupportedLanguagesTableUpdateCompanionBuilder =
     SupportedLanguagesCompanion Function({
       Value<String> id,
       Value<String> name,
+      Value<String> version,
       Value<int> rowid,
     });
 
@@ -4219,6 +4275,11 @@ class $$SupportedLanguagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> unitsRefs(
     Expression<bool> Function($$UnitsTableFilterComposer f) f,
   ) {
@@ -4288,6 +4349,11 @@ class $$SupportedLanguagesTableOrderingComposer
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SupportedLanguagesTableAnnotationComposer
@@ -4304,6 +4370,9 @@ class $$SupportedLanguagesTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
 
   Expression<T> unitsRefs<T extends Object>(
     Expression<T> Function($$UnitsTableAnnotationComposer a) f,
@@ -4391,17 +4460,24 @@ class $$SupportedLanguagesTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> version = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) =>
-                  SupportedLanguagesCompanion(id: id, name: name, rowid: rowid),
+              }) => SupportedLanguagesCompanion(
+                id: id,
+                name: name,
+                version: version,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String id,
                 required String name,
+                required String version,
                 Value<int> rowid = const Value.absent(),
               }) => SupportedLanguagesCompanion.insert(
                 id: id,
                 name: name,
+                version: version,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

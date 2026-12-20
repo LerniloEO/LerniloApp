@@ -53,6 +53,7 @@
   "button-stay": "Resti",
   "button-download": "Elŝuti",
   "button-next": "Plu",
+  "button-update": "Ĝisdatigi",
   "confirm-delete-title": "Konfirmi forigon",
   "confirm-delete-message-generic": "Ĉu vi certe volas forigi tion?",
   "confirm-delete-message-liked-sentences": {
@@ -75,5 +76,10 @@
   "practice-done-unit-done": "Lernunuo finita!",
   "practice-done-course-finished": "Kurso finiĝis!",
   "practice-done-finish": "Finiĝi",
-  "liked-sentences-empty": "Vi ne jam havas ŝatatajn frazojn"
+  "liked-sentences-empty": "Vi ne jam havas ŝatatajn frazojn",
+  "updates-available": {
+    "one": "La jena lingvo havas pli novan version: {}",
+    "other": "La jenaj lingvoj havas pli novajn versiojn: {}"
+  },
+  "outdated-app-version": "Via aplikaĵversio estas malaktuala. Vi ne recevos kursĝisdatigojn. Bonvolu ĝistagigi al pli nova versio."
 }

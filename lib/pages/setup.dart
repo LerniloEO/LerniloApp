@@ -60,7 +60,9 @@ class _LanguageSelectionPage extends StatelessWidget {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        for (final lang in currentManifest!.languages)
+                        for (final lang
+                            in currentManifest!.languages
+                              ..sort((a, b) => a.name.compareTo(b.name)))
                           RadioListTile(value: lang, title: Text(lang.name)),
                       ],
                     ),

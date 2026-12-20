@@ -2,11 +2,15 @@ import 'dart:math';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl4x/list_format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+import '../database.dart';
 import '../provider/api_provider.dart';
+import '../shared_config.dart';
+import '../widgets/operations.dart';
 import '../widgets/utils.dart';
 
 class HomePage extends StatefulWidget {
@@ -21,6 +25,81 @@ class _HomePageState extends State<HomePage> {
 
   final ItemPositionsListener _positionsListener =
       ItemPositionsListener.create();
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => checkForUpdates());
+  }
+
+  void checkForUpdates() async {
+    if (incompatibleManifestVersion) {
+      ScaffoldMessenger.of(context).showMaterialBanner(
+        MaterialBanner(
+          content: TText("outdated-app-version"),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  ScaffoldMessenger.of(context).hideCurrentMaterialBanner(),
+              child: TText("button-dismiss"),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    final updates = await context.read<APIProvider>().checkForLanguageUpdates(
+      context.read<Database>(),
+    );
+
+    if (updates.isNotEmpty && mounted) {
+      final updateList = updates
+          .map((l) => l.name)
+          .toList(growable: false)
+          .joinAnd(locale: Locale.parse(context.locale.languageCode));
+
+      final apiProvider = context.read<APIProvider>();
+
+      final tasks = [
+        for (final language in updates)
+          () => apiProvider.installLanguage(language),
+      ];
+
+      ScaffoldMessenger.of(context).showMaterialBanner(
+        MaterialBanner(
+          content: Text(
+            context.plural(
+              "updates-available",
+              updates.length,
+              args: [updateList],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await showDialog(
+                  context: context,
+                  builder: (context) => ProgressDialog(
+                    title: TText("settings-course-language-update-progress"),
+                    failedMessage: context.tr(
+                      "settings-course-language-update-failed",
+                    ),
+                    tasks: tasks,
+                  ),
+                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
+                }
+              },
+              child: TText("button-update"),
+            ),
+          ],
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -338,7 +338,7 @@ class _LanguageSettingsState extends State<LanguageSettings> {
       isScrollControlled: true,
       builder: (context) {
         return SelectionDialog<ManifestLanguage>(
-          items: manifest.languages,
+          items: manifest.languages..sort((a, b) => a.name.compareTo(b.name)),
           initiallySelected: manifest.languages
               .where((l) => supportedLanguages.contains(l.id))
               .toSet(),
@@ -382,7 +382,7 @@ class _LanguageSettingsState extends State<LanguageSettings> {
           for (final language in changes.additions)
             () => apiProvider.installLanguage(language),
           for (final language in changes.deletions)
-            () => apiProvider.uninstallLanguage(language),
+            () => apiProvider.uninstallLanguage(language.id),
         ];
 
         await showDialog<void>(

@@ -121,7 +121,7 @@ GoRouter createRouter(APIProvider apiProvider) {
         path: "/licences",
         builder: (context, state) => LicensePage(
           applicationName: "Lernilo",
-          applicationVersion: version,
+          applicationVersion: appVersion,
           applicationIcon: SizedBox(
             width: 40,
             height: 40,

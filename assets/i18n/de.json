@@ -53,6 +53,7 @@
   "button-stay": "Bleiben",
   "button-download": "Herunterladen",
   "button-next": "Weiter",
+  "button-update": "Aktualisieren",
   "confirm-delete-title": "Löschen bestätigen",
   "confirm-delete-message-generic": "Möchtest du das wirklich löschen?",
   "confirm-delete-message-liked-sentences": {
@@ -75,5 +76,10 @@
   "practice-done-unit-done": "Einheit abgeschlossen!",
   "practice-done-course-finished": "Kurs beendet!",
   "practice-done-finish": "Beenden",
-  "liked-sentences-empty": "Du hast aktuell noch keine Favoriten"
+  "liked-sentences-empty": "Du hast aktuell noch keine Favoriten",
+  "updates-available": {
+    "one": "Die folgende Sprache hat eine neuere Version: {}",
+    "other": "Die folgenden Sprachen haben neuere Versionen: {}"
+  },
+  "outdated-app-version": "Diese Programmversion ist veraltet. Du wirst keine Kursaktualisierungen mehr erhalten. Bitte aktualisiere auf eine neuere Verison."
 }

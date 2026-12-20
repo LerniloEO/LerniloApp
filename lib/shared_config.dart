@@ -12,7 +12,7 @@ import 'models/course.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
-const String version = "1.0";
+const String appVersion = "1.0";
 
 Map<Locale, String> supportedLocales = {};
 Locale? defaultLocale;
@@ -30,7 +30,10 @@ Future<void> loadLocales() async {
   }
 }
 
+final supportedManifestVersion = 2;
+
 Manifest? currentManifest;
+bool incompatibleManifestVersion = false;
 
 Future<void> getCurrentVersionManifest() async {
   final dio = await _getCachedDio();
@@ -64,10 +67,15 @@ Future<void> getCurrentVersionManifest() async {
       manifestUrl,
       options: Options(responseType: ResponseType.plain),
     );
+    final manifestJson =
+        jsonDecode(manifestResponse.data!) as Map<String, dynamic>;
 
-    final manifest = Manifest.fromJson(
-      jsonDecode(manifestResponse.data!) as Map<String, dynamic>,
-    );
+    if (manifestJson["version"] as int > supportedManifestVersion) {
+      incompatibleManifestVersion = true;
+      return;
+    }
+
+    final manifest = Manifest.fromJson(manifestJson);
 
     for (final lang in manifest.languages) {
       final asset = assets.firstWhere(

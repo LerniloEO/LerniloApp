@@ -64,6 +64,8 @@ class SupportedLanguages extends Table {
 
   TextColumn get name => text()();
 
+  TextColumn get version => text()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -219,7 +221,11 @@ class Database extends _$Database {
     return await select(courseProgress).getSingle();
   }
 
-  Future<void> importCourseDatabase(File sourceFile, String lang) async {
+  Future<void> importCourseDatabase(
+    File sourceFile,
+    String lang,
+    String version,
+  ) async {
     if (!await sourceFile.exists()) {
       throw FileSystemException(
         "Course database does not exist",
@@ -296,9 +302,11 @@ class Database extends _$Database {
         ]);
         // Insert new data
         await customStatement(
-          "INSERT INTO supportedlanguage (id, name) "
-          "SELECT id, name FROM course_import.supportedlanguage WHERE 1 "
-          "ON CONFLICT(id) DO UPDATE SET name=excluded.name",
+          "INSERT INTO supportedlanguage (id, name, version) "
+          "SELECT id, name, ? FROM course_import.supportedlanguage WHERE 1 "
+          "ON CONFLICT(id) "
+          "DO UPDATE SET name=excluded.name, version=?",
+          [version, version],
         );
         await customStatement(
           "INSERT INTO sentence (id, content, author, lang) "

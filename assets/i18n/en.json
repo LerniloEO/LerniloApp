@@ -53,6 +53,7 @@
   "button-stay": "Stay",
   "button-download": "Download",
   "button-next": "Next",
+  "button-update": "Update",
   "confirm-delete-title": "Confirm Deletion",
   "confirm-delete-message-generic": "Are you sure you want to delete that?",
   "confirm-delete-message-liked-sentences": {
@@ -75,5 +76,10 @@
   "practice-done-unit-done": "Unit done!",
   "practice-done-course-finished": "Course finished!",
   "practice-done-finish": "Finish",
-  "liked-sentences-empty": "You currently do not yet have a liked sentences."
+  "liked-sentences-empty": "You currently do not yet have a liked sentences.",
+  "updates-available": {
+    "one": "The following language has a newer version: {}",
+    "other": "The following languages have newer versions: {}"
+  },
+  "outdated-app-version": "Your app version is outdated. You will not receive course updates. Please upgrade to a newer version."
 }

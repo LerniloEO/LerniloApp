@@ -14,6 +14,7 @@ import '../models/course.dart';
 import '../models/practice.dart';
 import '../models/practice_questions.dart';
 import '../services/practice_service.dart';
+import '../shared_config.dart';
 import '../util.dart';
 
 class APIProvider extends ChangeNotifier {
@@ -306,13 +307,13 @@ class APIProvider extends ChangeNotifier {
     return controller.stream;
   }
 
-  Stream<int> uninstallLanguage(ManifestLanguage language) {
+  Stream<int> uninstallLanguage(String language) {
     late final StreamController<int> controller;
     controller = StreamController<int>(
       onListen: () async {
         try {
           controller.add(0);
-          await database.deleteLanguage(language.id);
+          await database.deleteLanguage(language);
           controller.add(100);
 
           supportedLanguages = await getSupportedLanguages();
@@ -326,5 +327,35 @@ class APIProvider extends ChangeNotifier {
     );
 
     return controller.stream;
+  }
+
+  Future<List<ManifestLanguage>> checkForLanguageUpdates(
+    Database database,
+  ) async {
+    if (currentManifest == null) return [];
+
+    final languages = await database.select(database.supportedLanguages).get();
+
+    final manifestLanguages = {
+      for (final lang in currentManifest!.languages) lang.id: lang,
+    };
+
+    final updates = <ManifestLanguage>[];
+
+    for (final language in languages) {
+      final manifestLanguage = manifestLanguages[language.id];
+
+      if (manifestLanguage != null) {
+        final versionComparison = manifestLanguage.version.compareTo(
+          language.version,
+        );
+        // We need to use .compareTo since the values are too big for ints
+
+        if (versionComparison > 0) {
+          updates.add(manifestLanguage);
+        }
+      }
+    }
+    return updates;
   }
 }
