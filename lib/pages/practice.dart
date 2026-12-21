@@ -129,36 +129,38 @@ class _PracticePageState extends State<PracticePage> {
                   }
                 }
               }),
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: finishMessage != null
-                    ? FinishWidget(
-                        finishMessage: finishMessage,
-                        onFinish: () async {
-                          if (finishMessage.unitDone) {
-                            await apiProvider.refreshCourse();
-                          }
-                          if (context.mounted) {
-                            context.pop();
-                          }
-                        },
-                      )
-                    : SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            if (currentQuestion != null) ...[
-                              const SizedBox(height: 16),
-                              PracticeQuestionWidget(
-                                question: currentQuestion.payload,
-                                userAnswer: userAnswer,
-                                correctAnswer: correctOption,
-                                currentAnswerCorrect: currentAnswerCorrect,
-                                onAnswerSelected: _answerSelected,
-                              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: finishMessage != null
+                      ? FinishWidget(
+                          finishMessage: finishMessage,
+                          onFinish: () async {
+                            if (finishMessage.unitDone) {
+                              await apiProvider.refreshCourse();
+                            }
+                            if (context.mounted) {
+                              context.pop();
+                            }
+                          },
+                        )
+                      : SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              if (currentQuestion != null) ...[
+                                const SizedBox(height: 16),
+                                PracticeQuestionWidget(
+                                  question: currentQuestion.payload,
+                                  userAnswer: userAnswer,
+                                  correctAnswer: correctOption,
+                                  currentAnswerCorrect: currentAnswerCorrect,
+                                  onAnswerSelected: _answerSelected,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
     );
