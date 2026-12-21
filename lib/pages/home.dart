@@ -161,6 +161,17 @@ class _HomePageState extends State<HomePage> {
           itemBuilder: (context, index) {
             final unit = course.units[index];
             final color = colors[index % colors.length];
+            final unitStatusKey = currentUnitOrderId == null
+                ? "home-unit-not-started"
+                : currentUnitOrderId == unit.orderId
+                ? "home-unit-current"
+                : currentUnitOrderId < unit.orderId
+                ? "home-unit-upcoming"
+                : "home-unit-previous";
+            final semanticLabel = context.tr(
+              unitStatusKey,
+              args: ["${index + 1}"],
+            );
 
             final icon =
                 currentUnitOrderId != null && currentUnitOrderId <= unit.orderId
@@ -171,32 +182,44 @@ class _HomePageState extends State<HomePage> {
 
             final left = 0.7 * sin(index / 2);
 
-            return ListTile(
-              title: Row(
-                mainAxisSize: .max,
-                children: [
-                  Text("${index + 1}"),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Align(alignment: Alignment(left, 0), child: icon),
-                    ),
-                  ),
-                ],
-              ),
-              onTap: () => showUnitDialog(
+            void onTap() => showUnitDialog(
+              context,
+              course.currentUnitIndex == index
+                  ? () {
+                      apiProvider.resetPracticeState();
+                      context.push("/practice", extra: color);
+                    }
+                  : null,
+              () => showUsedSentences(
                 context,
-                course.currentUnitIndex == index
-                    ? () {
-                        apiProvider.resetPracticeState();
-                        context.push("/practice", extra: color);
-                      }
-                    : null,
-                () => showUsedSentences(
-                  context,
-                  color,
-                  unit.exampleSentences.split(","),
-                  language: unit.lang,
+                color,
+                unit.exampleSentences.split(","),
+                language: unit.lang,
+              ),
+            );
+
+            return Semantics(
+              label: semanticLabel,
+              button: true,
+              onTap: onTap,
+              child: ExcludeSemantics(
+                child: ListTile(
+                  title: Row(
+                    mainAxisSize: .max,
+                    children: [
+                      Text("${index + 1}"),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Align(
+                            alignment: Alignment(left, 0),
+                            child: icon,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  onTap: onTap,
                 ),
               ),
             );

@@ -342,6 +342,7 @@ class FeedbackWidget extends StatelessWidget {
                     }
                   },
                   icon: Icon(Icons.favorite_outline),
+                  tooltip: context.tr("practice-feedback-favorites"),
                 ),
               ],
             ],

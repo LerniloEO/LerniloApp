@@ -253,6 +253,7 @@ class _LanguageSettingsState extends State<LanguageSettings> {
               await showDownloadLanguages(context);
             },
             icon: Icon(Icons.download),
+            tooltip: context.tr("settings-course-language-download"),
           ),
         ],
       ),
