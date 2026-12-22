@@ -50,3 +50,6 @@ app.*.map.json
 windows/
 macos/
 linux/
+
+# Signing keys
+upload-keystore.jks
