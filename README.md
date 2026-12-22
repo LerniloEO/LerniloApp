@@ -4,7 +4,7 @@ Lernilo is the next-generation app for learning Esperanto.
 
 > [!TIP]
 > This repository contains the mobile app. For the documentation, see
-> the [Lernilo Docs Website](https://scaui.dev/lernilo/) and for course
+> the [Lernilo Docs Website](https://lernilo.scaui.dev/) and for course
 > the [LerniloApp repo](https://github.com/LerniloEO/Lernilo).
 
 ## Build
