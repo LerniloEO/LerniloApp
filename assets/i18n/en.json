@@ -37,6 +37,7 @@
   "settings-about-sentences-origin-open": "Open sentence on Tatoeba?",
   "settings-about-sentences-origin-open-button": "OPEN",
   "settings-about-sentences-failed": "Failed to load sentences",
+  "settings-about-sentences-author": "By {}", 
   "settings-about-licences": "Licences",
   "error-title": "Error",
   "error-generic": "An error has occurred",

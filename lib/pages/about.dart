@@ -129,7 +129,7 @@ class _SentenceListState extends State<SentenceList> {
 
             return ListTile(
               title: Text(sentence.content),
-              subtitle: Text("By ${sentence.author}"),
+              subtitle: TText("settings-about-sentences-author", args: [sentence.author]),
               onTap: () {
                 final messenger = ScaffoldMessenger.of(context);
 

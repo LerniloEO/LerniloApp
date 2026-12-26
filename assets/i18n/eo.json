@@ -37,6 +37,7 @@
   "settings-about-sentences-origin-open": "Malfermi frazon en Tatoeba?",
   "settings-about-sentences-origin-open-button": "MALFERMI",
   "settings-about-sentences-failed": "Ŝargo malsukcesis",
+  "settings-about-sentences-author" : "De {}", 
   "settings-about-licences": "Licencoj",
   "error-title": "Eraro",
   "error-generic": "Okazis eraro",
