@@ -2,7 +2,7 @@ name: lernilo
 description: "Lernilo is the next-generation app for learning Esperanto."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+1
+version: 0.0.3+3
 
 environment:
   sdk: ^3.10.0
